@@ -8,31 +8,46 @@ Mobile-first tool to help volunteers organise Corsican fairs: programme and stan
 .
 ├── back/                     FastAPI REST API (Python 3.13, uv)
 │   ├── app/
-│   │   ├── main.py           App factory: CORS, routers
+│   │   ├── main.py           App factory: CORS, error handlers, routers
+│   │   ├── cli.py            Admin commands (create-admin, seed-demo, purge-personal-data)
 │   │   ├── api/
 │   │   │   ├── router.py     /api/v1 aggregator
-│   │   │   ├── deps.py       Shared dependencies: DB session, current JWT subject
-│   │   │   └── routes/       One module per resource (health.py for now)
-│   │   ├── core/
-│   │   │   ├── config.py     Settings from the environment / root .env
-│   │   │   └── security.py   Password hashing (Argon2), JWT encode/decode
-│   │   └── db/
-│   │       ├── base.py       SQLAlchemy declarative base with naming convention
-│   │       └── session.py    Engine and request-scoped session
+│   │   │   ├── deps.py       DB session, current user, admin, access token, rate limits
+│   │   │   ├── scope.py      Tenant isolation: every row resolves to its organization and fair
+│   │   │   ├── crud.py       Generic CRUD router (nested collections, reference checks)
+│   │   │   ├── resources.py  The module resources served by the generic router
+│   │   │   ├── hooks.py      Business rules run by the generic router (fees, stands...)
+│   │   │   ├── files.py      Upload and download helpers
+│   │   │   └── routes/       Dedicated routes: auth, organizations, users, exhibitors,
+│   │   │                     fairs, files, public fairs, account-free links, survey
+│   │   ├── core/             Settings, security (Argon2, JWT, opaque tokens), error format
+│   │   ├── db/               Declarative base, column helpers, session
+│   │   ├── models/           SQLAlchemy models, one module per domain
+│   │   ├── schemas/          Pydantic input and output models
+│   │   └── services/         Mail, storage, pricing, legal IDs, privacy, rate limit, demo data
 │   ├── migrations/           Alembic environment, revisions in versions/
-│   └── tests/                Pytest
+│   └── tests/                Pytest, against a dedicated test database and Mailpit
 ├── front/fierelink/          Next.js PWA (React, TypeScript, Tailwind)
 ├── doc/                      Challenge material (contains personal data: keep private)
-├── docker-compose.yml        db (PostgreSQL 18), back (:8000), front (:3000)
+├── docker-compose.yml        db (PostgreSQL 18), mailpit, back (:8000), front (:3000)
 └── .github/workflows/ci.yml  Lint, types, migrations, tests, builds
 ```
 
-API endpoints are versioned under `/api/v1`. Interactive docs are at `http://localhost:8000/docs` outside production.
+API endpoints are versioned under `/api/v1`. Interactive docs are at `http://localhost:8000/docs` outside production. The data model is described in [doc/05-database-schema.md](doc/05-database-schema.md).
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /api/v1/health` | Liveness, no dependency |
-| `GET /api/v1/health/ready` | Readiness, checks the database |
+| Area | Endpoints | Access |
+| --- | --- | --- |
+| Health | `/health`, `/health/ready` | Open |
+| Auth | `/auth/login`, `/auth/me`, `/auth/me/password`, `/auth/invitations/accept`, `/auth/invitations/join` | Login and invitation acceptance are open, the rest needs a JWT |
+| Organizations | `/organizations`, members, invitations, document types | Members of the organization; creation and member management by platform admins |
+| Fair modules | `/organizations/{id}/fairs`, then nested collections such as `/fairs/{id}/registrations`, `/fairs/{id}/shifts`, `/zones/{id}/stands`; each item at `/{resource}/{id}` | Members of the owning organization |
+| Exhibitors | `/exhibitors`, `/exhibitors/lookup`, quality labels | Shared across organizations, visible through registrations |
+| Files | Covers, logos, visuals, documents (`PUT` or `POST` to upload, `GET` to download) | Members of the owning organization |
+| Public | `/public/fairs`, `/public/fairs/{slug}`, registration, partnership and booking forms, `/public/*/me` with the `X-Access-Token` header, `/public/surveys/{slug}` | Open, rate-limited, honeypot field `fax_number` |
+
+Errors carry a stable snake_case code in `detail` (for example `not_found`, `registration_locked`); field errors use the FastAPI validation format, with the code in `type`.
+
+Personal links sent by e-mail put the token in the URL fragment (`/{locale}/access/registration#token=...`), so it never reaches a server log; the front end sends it back in the `X-Access-Token` header.
 
 ## Prerequisites
 
@@ -64,11 +79,13 @@ The API applies pending migrations on start-up. Ports are bound to `127.0.0.1` o
 
 ## Local development
 
-Database:
+Database and mail catcher:
 
 ```bash
-docker compose up -d db
+docker compose up -d db mailpit
 ```
+
+Every e-mail sent by the API lands in Mailpit at `http://localhost:8025`; none leaves the machine.
 
 API on `http://localhost:8000`, from `back/`:
 
@@ -77,6 +94,16 @@ uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
+
+Admin commands, from `back/`:
+
+```bash
+uv run python -m app.cli create-admin --email you@example.com --full-name "Your Name"
+uv run python -m app.cli seed-demo            # A Leva and its 2027 fair, public reference data only
+uv run python -m app.cli purge-personal-data  # retention periods, to schedule once a day
+```
+
+Uploaded files are stored in `back/uploads/` (git-ignored), or in the `uploads` volume with Docker.
 
 Front on `http://localhost:3000`, from `front/fierelink/`:
 
@@ -87,7 +114,7 @@ npm run dev
 
 ## Checks
 
-Run before every commit, with the database up (`docker compose up -d db`):
+Run before every commit, with the database and Mailpit up (`docker compose up -d db mailpit`):
 
 ```bash
 npm run check
@@ -95,9 +122,11 @@ npm run check
 
 It runs ruff (lint and format), mypy (strict) and pytest on the back, then ESLint and TypeScript on the front. CI also builds the front and both Docker images.
 
+Tests recreate and migrate a `<POSTGRES_DB>_test` database at each run and roll every test back; they read the e-mails sent through the Mailpit API.
+
 ## Database migrations
 
-1. Declare models on `app.db.base.Base`, and make sure their modules are imported by `migrations/env.py` so autogenerate sees them.
+1. Declare models on `app.db.base.Entity` (or `AnonymousEntity` for rows without timestamps) and export them from `app/models/__init__.py`, which `migrations/env.py` imports.
 2. Generate a revision, then review it before committing:
 
    ```bash
