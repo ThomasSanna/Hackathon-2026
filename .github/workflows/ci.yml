@@ -44,7 +44,8 @@ jobs:
       JWT_SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes no floating major tag: pin the exact release.
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           working-directory: back
