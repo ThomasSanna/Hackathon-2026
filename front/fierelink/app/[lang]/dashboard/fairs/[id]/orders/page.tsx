@@ -73,7 +73,7 @@ async function Orders({ params }: Props) {
   return (
     <>
       <DashboardSection id="orders" title={t.title} intro={t.intro}>
-        <StatGrid>
+        <StatGrid wideValues>
           <StatCard
             label={t.statToOrder}
             value={orders.filter((order) => order.status === "to_order").length}

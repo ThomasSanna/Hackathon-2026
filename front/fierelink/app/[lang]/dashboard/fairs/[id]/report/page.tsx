@@ -70,7 +70,7 @@ async function Report({ params, searchParams }: Props) {
       </div>
 
       <DashboardSection id="report-budget" title={t.budgetTitle} intro={t.budgetIntro}>
-        <StatGrid>
+        <StatGrid wideValues>
           <StatCard label={t.totalExpected} value={money(budget.total_expected_income)} />
           <StatCard label={t.totalReceived} value={money(budget.total_received_income)} />
           <StatCard label={t.totalExpenses} value={money(budget.total_expenses)} />
@@ -80,7 +80,7 @@ async function Report({ params, searchParams }: Props) {
             tone={Number(budget.balance) < 0 ? "warning" : "accent"}
           />
         </StatGrid>
-        <div className="mt-6 grid gap-8 lg:grid-cols-2">
+        <div className="mt-6 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
           <DataTable
             id="report-income"
             caption={t.incomeTitle}
@@ -103,7 +103,7 @@ async function Report({ params, searchParams }: Props) {
       </DashboardSection>
 
       <DashboardSection id="report-volunteers" title={t.volunteersTitle} intro={t.volunteersIntro}>
-        <StatGrid>
+        <StatGrid wideValues>
           <StatCard label={t.volunteers} value={count(volunteers.volunteers)} />
           <StatCard label={t.hoursPlanned} value={count(volunteers.hours_planned)} />
           <StatCard label={t.hoursDone} value={count(volunteers.hours_done)} />
@@ -136,7 +136,7 @@ async function Report({ params, searchParams }: Props) {
       </DashboardSection>
 
       <DashboardSection id="report-activity" title={t.activityTitle} intro={t.activityIntro}>
-        <StatGrid>
+        <StatGrid wideValues>
           <StatCard label={t.exhibitors} value={count(activity.exhibitors_confirmed)} />
           <StatCard label={t.stands} value={count(activity.stands)} />
           <StatCard label={t.programEvents} value={count(activity.program_events)} />
@@ -149,7 +149,7 @@ async function Report({ params, searchParams }: Props) {
           <StatCard label={t.surveyResponses} value={count(activity.survey_responses)} />
           <StatCard label={t.localOffers} value={count(activity.local_offers)} />
         </StatGrid>
-        <div className="mt-6 grid gap-8 lg:grid-cols-2">
+        <div className="mt-6 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
           <div>
             <h3 className="mb-3 text-xl font-bold text-text-dark">{t.byActivity}</h3>
             {activity.exhibitors_by_activity.length === 0 ? (
