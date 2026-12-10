@@ -10,8 +10,9 @@ import type { ActionState } from "@/lib/api/errors";
 export type DocumentTypeField = {
   label: string;
   options: Option[];
-  expiresLabel: string;
-  expiresHint: string;
+  /** Left out when the API does not record an end of validity for these files. */
+  expiresLabel?: string;
+  expiresHint?: string;
   optional: string;
 };
 
@@ -46,7 +47,7 @@ export function UploadForm({
   const labels: Record<string, string> = { file: fileLabel };
   if (documentType) {
     labels.document_type_id = documentType.label;
-    labels.expires_at = documentType.expiresLabel;
+    if (documentType.expiresLabel) labels.expires_at = documentType.expiresLabel;
   }
   const { summary, field } = errorsOf(state, errors, labels, { file: fileId });
   return (
@@ -61,14 +62,16 @@ export function UploadForm({
             options={documentType.options}
             error={field("document_type_id")}
           />
-          <TextField
-            name="expires_at"
-            label={documentType.expiresLabel}
-            hint={documentType.expiresHint}
-            type="date"
-            optionalLabel={documentType.optional}
-            error={field("expires_at")}
-          />
+          {documentType.expiresLabel && (
+            <TextField
+              name="expires_at"
+              label={documentType.expiresLabel}
+              hint={documentType.expiresHint}
+              type="date"
+              optionalLabel={documentType.optional}
+              error={field("expires_at")}
+            />
+          )}
         </>
       )}
       <TextField

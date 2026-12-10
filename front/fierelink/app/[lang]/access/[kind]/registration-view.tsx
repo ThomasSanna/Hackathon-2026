@@ -4,13 +4,19 @@ import { UploadForm } from "@/components/forms/upload-form";
 import { SectionTitle } from "@/components/page-title";
 import { Notice } from "@/components/ui/notice";
 import { Facts } from "@/components/facts";
+import { PaymentPanel } from "@/components/payment/payment-panel";
 import { api } from "@/lib/api/client";
 import type { Schemas } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill, formatMoney, formatShortDate, localized } from "@/lib/i18n/format";
 
-import { submitRegistration, updateRegistration, uploadRegistrationDocument } from "./actions";
+import {
+  startPayment,
+  submitRegistration,
+  updateRegistration,
+  uploadRegistrationDocument,
+} from "./actions";
 import { AccessTitle } from "./access-title";
 import { NoLink } from "./no-link";
 
@@ -61,6 +67,12 @@ export async function RegistrationView({
     <>
       <AccessTitle title={t.registrationTitle} fair={registration.fair} locale={locale} dict={dict} />
       <Facts items={facts} />
+      <PaymentPanel
+        payment={registration.payment}
+        pay={startPayment.bind(null, "registration", locale)}
+        locale={locale}
+        dict={dict}
+      />
 
       <section aria-labelledby="documents-title" className="mt-12">
         <SectionTitle id="documents-title">{t.documentsTitle}</SectionTitle>

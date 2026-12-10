@@ -56,6 +56,9 @@ async function FairHeader({ params }: { params: Props["params"] }) {
           { href: `${base}/settings`, label: t.navSettings },
           { href: `${base}/map`, label: t.navMap },
           { href: `${base}/exhibitors`, label: t.navExhibitors },
+          { href: `${base}/orders`, label: dict.orders.nav },
+          { href: `${base}/report`, label: dict.report.nav },
+          { href: `${base}/assistant`, label: dict.assistant.nav },
         ]}
       />
     </>
