@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FairCard } from "@/components/fair-card";
 import { FairsOverviewMap } from "@/components/map/fairs-overview-map";
 import { PageTitle, SectionTitle } from "@/components/page-title";
+import { Container } from "@/components/ui/container";
 import { getPublicFairs } from "@/lib/api/public";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 
@@ -31,7 +32,7 @@ async function FairList() {
 export default async function HomePage() {
   const dict = await getDictionary();
   return (
-    <>
+    <Container>
       <PageTitle intro={dict.home.intro}>{dict.home.title}</PageTitle>
       <section aria-labelledby="fairs-title">
         <SectionTitle id="fairs-title">{dict.home.fairsTitle}</SectionTitle>
@@ -39,6 +40,6 @@ export default async function HomePage() {
           <FairList />
         </Suspense>
       </section>
-    </>
+    </Container>
   );
 }

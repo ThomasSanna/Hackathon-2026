@@ -27,8 +27,8 @@ export function FairNav({ label, items }: { label: string; items: FairNavItem[] 
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "inline-flex min-h-12 items-center rounded-lg bg-primary px-5 py-2.5 text-lg font-bold text-text-light"
-                    : "inline-flex min-h-12 items-center rounded-lg border-2 border-primary bg-bg-main px-5 py-2.5 text-lg font-semibold text-primary hover:bg-secondary-light"
+                    ? "inline-flex min-h-12 items-center rounded-xl bg-primary px-5 py-2.5 text-lg font-bold text-text-light"
+                    : "inline-flex min-h-12 items-center rounded-xl border-2 border-primary bg-bg-main px-5 py-2.5 text-lg font-semibold text-primary hover:bg-primary-light"
                 }
               >
                 {item.label}

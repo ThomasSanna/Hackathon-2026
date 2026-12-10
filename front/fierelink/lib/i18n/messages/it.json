@@ -10,7 +10,11 @@
     "organizerSpace": "Il mio spazio",
     "language": "Lingua del sito",
     "privacy": "Dati personali",
-    "footer": "FiereLink, lo strumento delle fiere della Corsica."
+    "footer": "FiereLink, lo strumento delle fiere della Corsica.",
+    "textSize": "Dimensione del testo",
+    "textSizeNormal": "Testo normale",
+    "textSizeLarge": "Testo più grande",
+    "textSizeXLarge": "Testo molto grande"
   },
   "common": {
     "loading": "Caricamento in corso…",

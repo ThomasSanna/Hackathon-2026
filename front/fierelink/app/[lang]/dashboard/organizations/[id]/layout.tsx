@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { BackLink } from "@/components/back-link";
 import { FairNav } from "@/components/dashboard/fair-nav";
+import { Container } from "@/components/ui/container";
 import { api } from "@/lib/api/client";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { expectData, requireUser } from "@/lib/session";
@@ -42,11 +43,11 @@ async function OrganizationHeader({ params }: { params: Props["params"] }) {
 export default async function OrganizationLayout({ children, params }: Props) {
   const dict = await getDictionary();
   return (
-    <>
+    <Container>
       <Suspense fallback={<p className="mb-6 text-lg">{dict.common.loading}</p>}>
         <OrganizationHeader params={params} />
       </Suspense>
       {children}
-    </>
+    </Container>
   );
 }

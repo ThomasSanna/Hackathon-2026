@@ -9,6 +9,7 @@ import { PublicFairMap } from "@/components/map/public-fair-map";
 import { PageTitle, SectionTitle } from "@/components/page-title";
 import { ShareButtons } from "@/components/share-buttons";
 import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
 import { getPublicFair, getPublicFairs } from "@/lib/api/public";
 import type { Locale } from "@/lib/i18n/config";
 import { type Dictionary, getDictionary, getLocale } from "@/lib/i18n/dictionaries";
@@ -239,8 +240,10 @@ async function FairDetail({ params }: Props) {
 export default async function FairPage(props: Props) {
   const dict = await getDictionary();
   return (
-    <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
-      <FairDetail {...props} />
-    </Suspense>
+    <Container>
+      <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
+        <FairDetail {...props} />
+      </Suspense>
+    </Container>
   );
 }

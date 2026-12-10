@@ -1,25 +1,132 @@
 @import "tailwindcss";
 
-/* Project palette (AGENTS.md) plus the states it needs, all at least 4.5:1 on white. */
+/*
+ * Project palette (AGENTS.md) plus the states it needs, all at least 4.5:1 on white.
+ * Design reference: doc/maquette-ui-ux. Gold (secondary) is decoration only: never text on white.
+ */
 @theme {
   --color-primary: #5a3378;
   --color-primary-dark: #46265e;
+  --color-primary-light: #f1eaf6;
+  --color-primary-soft: #e7dcef;
   --color-secondary: #d5b57b;
+  --color-secondary-dark: #c9a463;
   --color-secondary-light: #f3e9d6;
+  --color-sand: #f8f1e3;
+  --color-cream: #fbf7f1;
+  --color-night: #2a143c;
   --color-bg-main: #ffffff;
   --color-text-dark: #000000;
   --color-text-body: #333333;
+  --color-text-muted: #555555;
   --color-text-light: #ffffff;
+  --color-terracotta: #b4532a;
+  --color-terracotta-dark: #8e3b17;
+  --color-terracotta-light: #f8e6dc;
+  --color-maquis: #2f6b4f;
+  --color-maquis-dark: #1f4f39;
+  --color-maquis-light: #e3efe8;
   --color-danger: #a4161a;
   --color-danger-light: #fdecec;
   --color-success: #1b5e20;
   --color-success-light: #e8f5e9;
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --color-warning: #6b3f00;
+  --color-warning-light: #fbead0;
+  --color-line: #e7dfee;
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-title), var(--font-body), system-ui, sans-serif;
+
+  --shadow-card: 0 4px 16px rgb(60 30 80 / 0.08);
+  --shadow-lift: 0 10px 28px rgb(90 51 120 / 0.16);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-grow: grow 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+  --animate-sway: sway 2.8s ease-in-out infinite alternate;
+  --animate-pop: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  --animate-sheet: sheet 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-drop: drop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-fall: fall 1.6s cubic-bezier(0.3, 0.6, 0.5, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0.4;
+      transform: translateY(60%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-60%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fall {
+    from {
+      transform: translateY(0) rotate(0);
+    }
+    to {
+      opacity: 0.2;
+      transform: translateY(100vh) rotate(720deg);
+    }
+  }
 }
 
 /* 18px base: comfortable for older readers, and every rem-based size follows. */
 html {
   font-size: 112.5%;
+}
+
+/* Text size chosen with the A / A+ / A++ buttons (components/text-size.tsx). */
+html[data-text-size="large"] {
+  font-size: 125%;
+}
+
+html[data-text-size="xlarge"] {
+  font-size: 137.5%;
 }
 
 body {
@@ -32,16 +139,44 @@ a {
   text-underline-offset: 0.2em;
 }
 
+/* Black ring with a gold halo: visible on white, on violet and on photos alike. */
 :focus-visible {
   outline: 3px solid var(--color-text-dark);
   outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--color-secondary);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* Hover lift for cards that are links or buttons. */
+@utility lift {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* Dark veil under text laid on a photo, so it keeps its contrast. */
+@utility photo-veil {
+  background: linear-gradient(
+    180deg,
+    rgb(42 20 60 / 0.55) 0%,
+    rgb(42 20 60 / 0.2) 35%,
+    rgb(42 20 60 / 0.9) 100%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { BackLink } from "@/components/back-link";
 import { FairNav } from "@/components/dashboard/fair-nav";
+import { Container } from "@/components/ui/container";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { requireUser } from "@/lib/session";
 
@@ -33,8 +34,10 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
 export default async function AdminLayout({ children }: LayoutProps<"/[lang]/dashboard/admin">) {
   const dict = await getDictionary();
   return (
-    <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
-      <AdminGate>{children}</AdminGate>
-    </Suspense>
+    <Container>
+      <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
+        <AdminGate>{children}</AdminGate>
+      </Suspense>
+    </Container>
   );
 }

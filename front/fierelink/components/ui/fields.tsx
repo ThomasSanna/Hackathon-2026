@@ -17,7 +17,7 @@ type Common = {
 };
 
 const control =
-  "mt-2 block w-full rounded-lg border-2 border-text-body bg-bg-main px-4 py-3 text-lg text-text-dark aria-invalid:border-danger";
+  "mt-2 block w-full rounded-xl border-2 border-text-body bg-bg-main px-4 py-3 text-lg text-text-dark aria-invalid:border-danger aria-invalid:bg-danger-light/40";
 
 function describedBy(id: string, hint?: string, error?: string): string | undefined {
   const ids = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean);
@@ -170,7 +170,7 @@ export function CheckboxField({
 /** A group of related fields, announced with its title by screen readers. */
 export function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-6 rounded-xl border-2 border-secondary p-5">
+    <fieldset className="space-y-6 rounded-2xl border-2 border-secondary p-5">
       <legend className="px-2 text-xl font-bold text-text-dark">{legend}</legend>
       {children}
     </fieldset>

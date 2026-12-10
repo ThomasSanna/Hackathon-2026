@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { FairDates } from "@/components/fair-card";
 import { PageTitle, SectionTitle } from "@/components/page-title";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
 import { api } from "@/lib/api/client";
 import { allPages } from "@/lib/api/pages";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
@@ -154,8 +155,10 @@ async function Overview() {
 export default async function DashboardPage() {
   const dict = await getDictionary();
   return (
-    <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
-      <Overview />
-    </Suspense>
+    <Container>
+      <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
+        <Overview />
+      </Suspense>
+    </Container>
   );
 }

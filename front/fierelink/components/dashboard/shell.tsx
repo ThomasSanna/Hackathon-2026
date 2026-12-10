@@ -1,23 +1,33 @@
 import type { ReactNode } from "react";
 
 import { SectionTitle } from "@/components/page-title";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 export type BadgeTone = "neutral" | "primary" | "success" | "warning" | "danger";
 
 const badgeStyles: Record<BadgeTone, string> = {
-  neutral: "border-text-body bg-bg-main text-text-dark",
-  primary: "border-primary bg-primary text-text-light",
+  neutral: "border-text-muted bg-bg-main text-text-dark",
+  primary: "border-primary bg-primary-light text-primary",
   success: "border-success bg-success-light text-success",
-  warning: "border-text-dark bg-secondary-light text-text-dark",
+  warning: "border-warning bg-warning-light text-warning",
   danger: "border-danger bg-danger-light text-danger",
 };
 
-/** High-contrast status pill that always pairs text with border and background. */
+// The icon repeats the meaning of the colour, which is never the only cue.
+const badgeIcons: Partial<Record<BadgeTone, IconName>> = {
+  success: "check",
+  warning: "clock",
+  danger: "alert",
+};
+
+/** High-contrast status pill that always pairs text with an icon, a border and a background. */
 export function StatusBadge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
+  const icon = badgeIcons[tone];
   return (
     <span
-      className={`inline-flex items-center rounded-full border-2 px-3 py-1 text-base font-semibold ${badgeStyles[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-base font-bold ${badgeStyles[tone]}`}
     >
+      {icon && <Icon name={icon} className="size-4" />}
       {children}
     </span>
   );
@@ -42,7 +52,7 @@ export function DashboardSection({
 }) {
   return (
     <section aria-labelledby={id} className="mt-10 first:mt-0">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-secondary pb-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-secondary/60 pb-2">
         <div>
           <SectionTitle id={id} level={level}>
             {title}
@@ -68,12 +78,12 @@ export function StatCard({
 }) {
   const border =
     tone === "accent"
-      ? "border-primary bg-secondary-light/40"
+      ? "border-primary bg-primary-light"
       : tone === "warning"
-        ? "border-danger bg-danger-light/50"
-        : "border-secondary bg-bg-main";
+        ? "border-danger bg-danger-light/60"
+        : "border-line bg-bg-main";
   return (
-    <div className={`rounded-xl border-2 p-4 ${border}`}>
+    <div className={`rounded-2xl border-2 p-4 shadow-card ${border}`}>
       <p className="text-base font-medium text-text-body">{label}</p>
       <p className="mt-1 text-xl font-bold break-words text-text-dark sm:text-2xl">{value}</p>
     </div>
@@ -92,11 +102,22 @@ export function StatGrid({ children, wideValues = false }: { children: ReactNode
 }
 
 /** Consistent empty-state block with an optional primary CTA. */
-export function EmptyState({ message, action }: { message: string; action?: ReactNode }) {
+export function EmptyState({
+  message,
+  action,
+  icon = "clipboard",
+}: {
+  message: string;
+  action?: ReactNode;
+  icon?: IconName;
+}) {
   return (
-    <div className="rounded-xl border-2 border-dashed border-secondary bg-bg-main p-6">
-      <p className="text-lg text-text-body">{message}</p>
-      {action && <div className="mt-4">{action}</div>}
+    <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-primary-soft bg-bg-main p-8 text-center">
+      <span className="grid size-16 place-items-center rounded-full bg-sand text-primary">
+        <Icon name={icon} className="size-8" />
+      </span>
+      <p className="max-w-prose text-lg text-text-body">{message}</p>
+      {action && <div className="mt-1">{action}</div>}
     </div>
   );
 }
@@ -118,7 +139,7 @@ export function DetailCard({
 }) {
   const Heading = level === 3 ? "h3" : "h4";
   return (
-    <div className="rounded-xl border-2 border-secondary bg-bg-main p-5">
+    <div className="rounded-2xl border-2 border-line bg-bg-main p-5 shadow-card">
       {(title || badge || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
