@@ -44,6 +44,15 @@ async function Overview() {
           {t.logout}
         </Button>
       </form>
+      <section aria-labelledby="volunteering-title" className="mb-10">
+        <SectionTitle id="volunteering-title">{dict.volunteers.homeTitle}</SectionTitle>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href={`/${locale}/dashboard/my-shifts`}>{dict.volunteers.myShiftsLink}</ButtonLink>
+          <ButtonLink href={`/${locale}/dashboard/me`} variant="secondary">
+            {dict.volunteers.myProfileLink}
+          </ButtonLink>
+        </div>
+      </section>
       <section aria-labelledby="organizations-title">
         <SectionTitle id="organizations-title">{t.organizations}</SectionTitle>
         {organizations.length === 0 && <p className="text-lg">{t.noOrganization}</p>}
@@ -58,9 +67,14 @@ async function Overview() {
                 <h3 id={`organization-${organization.id}`} className="text-xl font-bold text-text-dark">
                   {organization.name}
                 </h3>
-                <ButtonLink href={`/${locale}/dashboard/fairs/new?organization=${organization.id}`}>
-                  {t.createFair}
-                </ButtonLink>
+                <div className="flex flex-wrap gap-3">
+                  <ButtonLink href={`/${locale}/dashboard/organizations/${organization.id}/members`} variant="secondary">
+                    {fill(dict.volunteers.membersLink, { name: organization.name })}
+                  </ButtonLink>
+                  <ButtonLink href={`/${locale}/dashboard/fairs/new?organization=${organization.id}`}>
+                    {t.createFair}
+                  </ButtonLink>
+                </div>
               </div>
               <h4 className="mt-4 text-lg font-semibold text-text-dark">{t.fairs}</h4>
               {fairs.length === 0 ? (

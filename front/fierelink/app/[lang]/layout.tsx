@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {dict.layout.skipToContent}
         </a>
-        <header className="bg-primary text-text-light">
+        <header className="bg-primary text-text-light print:hidden">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
             <Link href={`/${locale}`} className="text-2xl font-bold">
               {dict.meta.title}
@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
           <PwaProvider>{children}</PwaProvider>
         </main>
-        <footer className="border-t-4 border-secondary">
+        <footer className="border-t-4 border-secondary print:hidden">
           <div className="mx-auto flex max-w-4xl flex-wrap justify-between gap-4 px-4 py-6 text-base">
             <p>{dict.layout.footer}</p>
             <Link href={`/${locale}/privacy`} className="underline">

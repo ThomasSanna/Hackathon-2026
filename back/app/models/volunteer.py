@@ -77,6 +77,10 @@ class Shift(Entity):
     required_skill_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("skills.id", ondelete="SET NULL")
     )
+    # The organizer volunteers call on the day: shown on their "My shifts" page.
+    contact_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
 
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="times_ordered"),
@@ -96,6 +100,8 @@ class ShiftAssignment(Entity):
     )
     # Also feeds the volunteer valuation in grant applications.
     hours_done: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    # The e-mail sent the day before the shift, so it goes out only once.
+    reminder_sent_at: Mapped[datetime | None]
 
     __table_args__ = (
         UniqueConstraint("shift_id", "user_id"),
