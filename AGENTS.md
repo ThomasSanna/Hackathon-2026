@@ -16,3 +16,4 @@ OBLIGATIONS
     --color-text-body: #333333;    /* Texte courant */
     --color-text-light: #FFFFFF;   /* Texte sur fond violet (actif) */
 - Stack : Next React, TypeScript, FastAPI, PostgreSQL, TailwindCSS, Migration : Alembic, ORM : SQLAlchemy, Auth : JWT, Tests : Pytest, Conteneur docker.
+- Respect du RGPD, gestion de données personnelles, cookies...
