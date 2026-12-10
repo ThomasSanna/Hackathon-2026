@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { FairDates } from "@/components/fair-card";
 import { PageTitle, SectionTitle } from "@/components/page-title";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { allPages } from "@/lib/api/pages";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
@@ -54,9 +54,14 @@ async function Overview() {
               aria-labelledby={`organization-${organization.id}`}
               className="rounded-xl border-2 border-secondary p-5"
             >
-              <h3 id={`organization-${organization.id}`} className="text-xl font-bold text-text-dark">
-                {organization.name}
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <h3 id={`organization-${organization.id}`} className="text-xl font-bold text-text-dark">
+                  {organization.name}
+                </h3>
+                <ButtonLink href={`/${locale}/dashboard/fairs/new?organization=${organization.id}`}>
+                  {t.createFair}
+                </ButtonLink>
+              </div>
               <h4 className="mt-4 text-lg font-semibold text-text-dark">{t.fairs}</h4>
               {fairs.length === 0 ? (
                 <p className="text-lg">{t.noFairs}</p>

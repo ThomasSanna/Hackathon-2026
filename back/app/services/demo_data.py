@@ -276,8 +276,20 @@ def _add_fair(db: Session, organization: Organization, template: SurveyTemplate)
                 entry_fee=Decimal(3),
                 payment_cashing_date=date(2027, 7, 13),
             ),
-            Site(fair_id=fair.id, name="VEZZANI", address="Vezzani, Haute-Corse"),
-            Site(fair_id=fair.id, name="PADULA", address="Forêt de la Padula, Noceta, Haute-Corse"),
+            Site(
+                fair_id=fair.id,
+                name="VEZZANI",
+                address="Vezzani, Haute-Corse",
+                latitude=Decimal("42.173600"),
+                longitude=Decimal("9.246400"),
+            ),
+            Site(
+                fair_id=fair.id,
+                name="PADULA",
+                address="Forêt de la Padula, Noceta, Haute-Corse",
+                latitude=Decimal("42.192000"),
+                longitude=Decimal("9.205000"),
+            ),
         ]
     )
     db.add_all(

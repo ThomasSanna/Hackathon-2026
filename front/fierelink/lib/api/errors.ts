@@ -1,7 +1,7 @@
 /** Outcome of a form submission, sent back to the form by a server action. */
 export type ActionState =
   | { status: "idle" }
-  | { status: "success" }
+  | { status: "success"; message?: string }
   | { status: "error"; code: string; fields: Record<string, string> };
 
 export const idle: ActionState = { status: "idle" };

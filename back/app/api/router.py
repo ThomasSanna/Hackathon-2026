@@ -15,6 +15,7 @@ from app.api.routes import (
     public_registrations,
     public_sponsorships,
     public_surveys,
+    registrations,
     users,
 )
 
@@ -24,6 +25,7 @@ api_router.include_router(auth.router)
 api_router.include_router(users.router)
 api_router.include_router(organizations.router)
 api_router.include_router(exhibitors.router)
+api_router.include_router(registrations.router)
 api_router.include_router(fairs.router)
 api_router.include_router(files.router)
 api_router.include_router(public_fairs.router)
