@@ -58,20 +58,21 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {t.skipToContent}
         </a>
         <header className="border-b border-line bg-bg-main text-text-dark print:hidden">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:gap-x-6 sm:gap-y-3 sm:px-6 sm:py-3">
             <Link
               href={`/${locale}`}
-              className="inline-flex min-h-12 items-center gap-2 font-display text-2xl font-extrabold text-primary"
+              className="inline-flex min-h-12 items-center gap-2 font-display text-xl font-extrabold text-primary sm:text-2xl"
             >
-              <Icon name="flag" className="size-8 text-secondary-dark" />
+              <Icon name="flag" className="size-7 text-secondary-dark sm:size-8" />
               {dict.meta.title}
             </Link>
-            <nav aria-label={t.mainNav} className="flex-1">
-              <ul className="flex flex-wrap gap-1 text-lg font-bold">
+            {/* Phones: the two links sit beside the logo, label under the icon; tools go below. */}
+            <nav aria-label={t.mainNav} className="ml-auto sm:ml-0 sm:flex-1">
+              <ul className="flex gap-1 text-sm font-bold sm:text-lg">
                 <li>
                   <Link
                     href={`/${locale}`}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-xl px-3 hover:bg-primary-light"
+                    className="inline-flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-2 hover:bg-primary-light sm:flex-row sm:gap-2 sm:px-3"
                   >
                     <Icon name="home" className="size-5 text-primary" />
                     {t.home}
@@ -80,7 +81,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
                 <li>
                   <Link
                     href={`/${locale}/dashboard`}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-xl px-3 hover:bg-primary-light"
+                    className="inline-flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-2 hover:bg-primary-light sm:flex-row sm:gap-2 sm:px-3"
                   >
                     <Icon name="user" className="size-5 text-primary" />
                     {t.organizerSpace}
@@ -88,7 +89,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
                 </li>
               </ul>
             </nav>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-start sm:gap-3">
               <TextSizeControl
                 label={t.textSize}
                 names={{ normal: t.textSizeNormal, large: t.textSizeLarge, xlarge: t.textSizeXLarge }}

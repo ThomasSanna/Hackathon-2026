@@ -21,7 +21,7 @@ function Links({
 }) {
   return (
     <nav aria-label={label}>
-      <ul className="flex gap-2 text-lg">
+      <ul className="flex gap-1 text-base sm:gap-2 sm:text-lg">
         {locales.map((locale) => (
           <li key={locale}>
             {/* Plain links: the token-free URL is enough, and the page reloads in the new language. */}
@@ -30,7 +30,7 @@ function Links({
               lang={locale}
               hrefLang={locale}
               aria-current={locale === current ? "true" : undefined}
-              className="inline-flex min-h-12 items-center rounded-lg px-3 underline aria-[current=true]:bg-secondary aria-[current=true]:text-text-dark aria-[current=true]:no-underline"
+              className="inline-flex min-h-12 items-center rounded-lg px-2 underline sm:px-3 aria-[current=true]:bg-secondary aria-[current=true]:text-text-dark aria-[current=true]:no-underline"
             >
               {localeNames[locale]}
             </a>

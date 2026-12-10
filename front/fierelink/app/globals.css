@@ -172,6 +172,13 @@ a {
   );
 }
 
+/* A menu bar fixed at the bottom of a phone screen must never hide the end of the page. */
+@media (width < 48rem) {
+  body:has([data-bottom-bar]) {
+    padding-bottom: 5.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

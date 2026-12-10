@@ -1,1 +1,3 @@
-export { TextColumnLayout as default } from "@/components/ui/container";
+import { VolunteerLayout } from "@/components/volunteers/volunteer-layout";
+
+export default VolunteerLayout;

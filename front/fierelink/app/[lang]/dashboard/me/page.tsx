@@ -30,6 +30,25 @@ async function Profile() {
     <>
       <BackLink href={`/${locale}/dashboard`}>{dict.dashboard.backToDashboard}</BackLink>
       <PageTitle intro={t.profileIntro}>{t.profileTitle}</PageTitle>
+      <div className="mb-10 flex items-center gap-4 rounded-2xl border-2 border-line bg-cream p-5 shadow-card">
+        <span
+          aria-hidden="true"
+          className="grid size-16 shrink-0 animate-pop place-items-center rounded-full bg-primary font-display text-3xl font-extrabold text-secondary"
+        >
+          {user.full_name.trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="font-display text-2xl font-extrabold break-words text-text-dark">{user.full_name}</p>
+          {organizations.map((organization) => (
+            <p key={organization.organization_id} className="text-lg text-text-body">
+              {fill(t.memberOf, {
+                role: dict.enums.memberRole[organization.role],
+                organization: organization.organization_name,
+              })}
+            </p>
+          ))}
+        </div>
+      </div>
       {organizations.length === 0 && <EmptyState message={dict.dashboard.noOrganization} />}
       {organizations.map((organization) => (
         <div key={organization.organization_id}>
