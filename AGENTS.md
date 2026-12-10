@@ -15,5 +15,5 @@ OBLIGATIONS
     --color-text-dark: #000000;    /* Titres et bordures */
     --color-text-body: #333333;    /* Texte courant */
     --color-text-light: #FFFFFF;   /* Texte sur fond violet (actif) */
-- Stack : Next React, TypeScript, FastAPI, PostgreSQL, TailwindCSS, Migration : Alembic, ORM : SQLAlchemy, Auth : JWT, Tests : Pytest, Conteneur docker.
+- Stack : Next React, TypeScript, FastAPI, PostgreSQL, TailwindCSS, Migration : Alembic, ORM : SQLAlchemy, Auth : JWT, Tests : Pytest, Conteneur docker, paiement Klarna. Déploiement : CI (pas CD pour l'instant)
 - Respect du RGPD, gestion de données personnelles, cookies...
