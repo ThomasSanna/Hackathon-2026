@@ -7,17 +7,37 @@ import { FairPracticalInfo } from "@/components/fair-practical-info";
 import { FairProgram } from "@/components/fair-program";
 import { PublicFairMap } from "@/components/map/public-fair-map";
 import { PageTitle, SectionTitle } from "@/components/page-title";
+import { ShareButtons } from "@/components/share-buttons";
 import { ButtonLink } from "@/components/ui/button";
 import { getPublicFair } from "@/lib/api/public";
-import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
-import { fill, formatMoney, localized } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/config";
+import { type Dictionary, getDictionary, getLocale } from "@/lib/i18n/dictionaries";
+import { fill, formatDate, formatMoney, localized } from "@/lib/i18n/format";
+import { PUBLIC_APP_URL } from "@/lib/public-url";
 
 type Props = PageProps<"/[lang]/fairs/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [fair, locale] = await Promise.all([getPublicFair(slug), getLocale()]);
-  return { title: localized(fair.name, locale) };
+  const [fair, locale, dict] = await Promise.all([getPublicFair(slug), getLocale(), getDictionary()]);
+  const title = localized(fair.name, locale);
+  const description =
+    localized(fair.description, locale) || fill(dict.share.message, { name: title, dates: fairDates(fair, locale, dict) });
+  // The preview image comes from opengraph-image.tsx next to this page.
+  return {
+    title,
+    description,
+    alternates: { canonical: `/${locale}/fairs/${slug}` },
+    openGraph: { type: "website", title, description, url: `/${locale}/fairs/${slug}`, siteName: dict.meta.title },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+function fairDates(fair: { start_date: string; end_date: string }, locale: Locale, dict: Dictionary) {
+  return fill(dict.common.dateRange, {
+    start: formatDate(fair.start_date, locale),
+    end: formatDate(fair.end_date, locale),
+  });
 }
 
 async function FairDetail({ params }: Props) {
@@ -76,6 +96,20 @@ async function FairDetail({ params }: Props) {
             {fill(dict.fair.entryFee, { amount: formatMoney(fair.entry_fee, locale) })}
           </p>
         )}
+      </section>
+
+      <section aria-labelledby="share" className="mt-10">
+        <SectionTitle id="share">{dict.share.title}</SectionTitle>
+        <p className="mb-4 text-lg">{dict.share.intro}</p>
+        <ShareButtons
+          url={`${PUBLIC_APP_URL}${base}`}
+          message={fill(dict.share.message, {
+            name: localized(fair.name, locale),
+            dates: fairDates(fair, locale, dict),
+          })}
+          t={dict.share}
+          newTab={dict.common.newTab}
+        />
       </section>
 
       {fair.sites.length > 0 && (
@@ -171,7 +205,10 @@ async function FairDetail({ params }: Props) {
               <li key={offer.id} className="text-lg">
                 <span className="font-semibold">{offer.name}</span> ·{" "}
                 {dict.enums.localOfferType[offer.type]}
-                {offer.address && <span className="block">{offer.address}</span>}
+                {offer.description && (
+                  <span className="block whitespace-pre-line">{localized(offer.description, locale)}</span>
+                )}
+                {offer.address &&<span className="block">{offer.address}</span>}
                 {offer.phone && (
                   <a href={`tel:${offer.phone}`} className="block underline">
                     {offer.phone}

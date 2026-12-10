@@ -6,6 +6,7 @@ from app.api.routes import (
     admin,
     assistant,
     auth,
+    bookings,
     exhibitors,
     fairs,
     files,
@@ -21,6 +22,8 @@ from app.api.routes import (
     public_surveys,
     registrations,
     schedule,
+    sponsorships,
+    surveys,
     users,
     volunteers,
 )
@@ -34,6 +37,9 @@ api_router.include_router(assistant.router)
 api_router.include_router(organizations.router)
 api_router.include_router(exhibitors.router)
 api_router.include_router(registrations.router)
+api_router.include_router(sponsorships.router)
+api_router.include_router(bookings.router)
+api_router.include_router(surveys.router)
 api_router.include_router(fairs.router)
 api_router.include_router(volunteers.router)
 api_router.include_router(schedule.router)

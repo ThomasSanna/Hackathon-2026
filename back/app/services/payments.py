@@ -213,3 +213,28 @@ def payment_by_session(db: Session, session_id: str) -> Payment | None:
     return db.scalars(
         select(Payment).where(Payment.provider_session_id == session_id)
     ).one_or_none()
+
+
+def record_received_payment(
+    db: Session,
+    *,
+    organization_id: uuid.UUID,
+    payable_type: PayableType,
+    payable_id: uuid.UUID,
+    amount: Decimal,
+    method: PaymentMethod,
+    reference: str | None,
+) -> Payment:
+    """Add a payment already received; the caller updates the paid row and commits."""
+    payment = Payment(
+        organization_id=organization_id,
+        payable_type=payable_type,
+        payable_id=payable_id,
+        amount=amount,
+        method=method,
+        reference=reference,
+        status=PaymentStatus.PAID,
+        received_at=datetime.now(UTC),
+    )
+    db.add(payment)
+    return payment

@@ -200,11 +200,16 @@ def read_fair(slug: str, db: DbSession) -> PublicFairDetail:
     entry_fee = db.execute(
         select(FairPricing.entry_fee).where(FairPricing.fair_id == fair.id)
     ).scalar_one_or_none()
-    program = db.scalars(
-        select(ProgramEvent)
-        .where(ProgramEvent.fair_id == fair.id, ProgramEvent.is_public.is_(True))
-        .order_by(ProgramEvent.starts_at)
-    ).all()
+    program_published = fair.program_published_at is not None and fair.program_published_at <= now
+    program = (
+        db.scalars(
+            select(ProgramEvent)
+            .where(ProgramEvent.fair_id == fair.id, ProgramEvent.is_public.is_(True))
+            .order_by(ProgramEvent.starts_at)
+        ).all()
+        if program_published
+        else []
+    )
     local_offers = db.scalars(
         select(LocalOffer)
         .where(
