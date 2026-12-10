@@ -85,7 +85,7 @@ async function Statistics({ params }: Props) {
         statistics.series.map((series) => {
           const title = `${dict.enums.statKey[series.stat_key]} · ${localized(series.label, locale)}`;
           return (
-            <DashboardSection key={series.stat_key} id={`stat-${series.stat_key}`} title={title}>
+            <DashboardSection level={3} key={series.stat_key} id={`stat-${series.stat_key}`} title={title}>
               <DataTable
                 id={`table-${series.stat_key}`}
                 caption={title}

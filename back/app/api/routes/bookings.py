@@ -9,15 +9,39 @@ from app.api.deps import CurrentUser, DbSession
 from app.api.scope import authorized_scope
 from app.core.errors import conflict
 from app.models import Fair, VisitorBooking
-from app.models.enums import BookingStatus, PayableType
+from app.models.enums import BookingStatus, Locale, PayableType
 from app.schemas.communication import BookingRead
 from app.schemas.payment import ReceivedPaymentCreate
-from app.services.csv_export import csv_text
+from app.services.csv_export import csv_text, decimal_cell
 from app.services.payments import record_received_payment
 
 router = APIRouter(tags=["communication"])
 
-_EXPORT_HEADER = ("date", "name", "email", "quantity", "amount", "status", "locale")
+# Organizers open the file in a spreadsheet: columns and states read in their own language.
+_EXPORT_HEADERS = {
+    Locale.FR: ("Date", "Nom", "E-mail", "Entrées", "Montant (€)", "État", "Langue"),
+    Locale.IT: ("Data", "Nome", "E-mail", "Ingressi", "Importo (€)", "Stato", "Lingua"),
+    Locale.CO: ("Data", "Nome", "E-mail", "Entrate", "Somma (€)", "Statu", "Lingua"),
+}
+_STATUS_LABELS = {
+    Locale.FR: {
+        BookingStatus.PENDING: "En attente de paiement",
+        BookingStatus.PAID: "Payée",
+        BookingStatus.CANCELLED: "Annulée",
+    },
+    Locale.IT: {
+        BookingStatus.PENDING: "In attesa di pagamento",
+        BookingStatus.PAID: "Pagata",
+        BookingStatus.CANCELLED: "Annullata",
+    },
+    Locale.CO: {
+        BookingStatus.PENDING: "In attesa di pagamentu",
+        BookingStatus.PAID: "Pagata",
+        BookingStatus.CANCELLED: "Annullata",
+    },
+}
+# Each language under its own name, as in the site's language switcher.
+_LANGUAGE_NAMES = {Locale.FR: "Français", Locale.IT: "Italiano", Locale.CO: "Corsu"}
 
 
 @router.post("/bookings/{booking_id}/payments", response_model=BookingRead)
@@ -49,8 +73,11 @@ def record_booking_payment(
     response_class=Response,
     responses={200: {"content": {"text/csv": {}}}},
 )
-def export_bookings(fair_id: uuid.UUID, user: CurrentUser, db: DbSession) -> Response:
-    """Every booking of the fair as CSV; names and e-mails already erased stay empty."""
+def export_bookings(
+    fair_id: uuid.UUID, user: CurrentUser, db: DbSession, locale: Locale = Locale.FR
+) -> Response:
+    """Every booking of the fair as CSV in the organizer's language; erased names and
+    e-mails stay empty."""
     authorized_scope(db, user, Fair, fair_id)
     bookings = db.scalars(
         select(VisitorBooking)
@@ -58,16 +85,16 @@ def export_bookings(fair_id: uuid.UUID, user: CurrentUser, db: DbSession) -> Res
         .order_by(VisitorBooking.created_at)
     ).all()
     content = csv_text(
-        _EXPORT_HEADER,
+        _EXPORT_HEADERS[locale],
         (
             (
                 booking.created_at.date().isoformat(),
                 booking.full_name,
                 booking.email,
                 booking.quantity,
-                booking.amount,
-                booking.status.value,
-                booking.locale.value,
+                decimal_cell(booking.amount),
+                _STATUS_LABELS[locale][booking.status],
+                _LANGUAGE_NAMES[booking.locale],
             )
             for booking in bookings
         ),

@@ -29,19 +29,24 @@ export function DashboardSection({
   title,
   intro,
   action,
+  level,
   children,
 }: {
   id: string;
   title: string;
   intro?: string;
   action?: ReactNode;
+  /** Heading level, 3 on pages whose own title is an h2. */
+  level?: 2 | 3;
   children: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="mt-10 first:mt-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-secondary pb-2">
         <div>
-          <SectionTitle id={id}>{title}</SectionTitle>
+          <SectionTitle id={id} level={level}>
+            {title}
+          </SectionTitle>
           {intro && <p className="mt-1 text-lg text-text-body">{intro}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
@@ -94,19 +99,23 @@ export function DetailCard({
   title,
   badge,
   actions,
+  level = 3,
   children,
 }: {
   title?: string;
   badge?: ReactNode;
   actions?: ReactNode;
+  /** Heading level, 4 inside a section that is itself an h3. */
+  level?: 3 | 4;
   children: ReactNode;
 }) {
+  const Heading = level === 3 ? "h3" : "h4";
   return (
     <div className="rounded-xl border-2 border-secondary bg-bg-main p-5">
       {(title || badge || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            {title && <h3 className="text-xl font-bold text-text-dark">{title}</h3>}
+            {title && <Heading className="text-xl font-bold text-text-dark">{title}</Heading>}
             {badge}
           </div>
           {actions && <div className="flex flex-wrap gap-3">{actions}</div>}

@@ -76,7 +76,7 @@ async function SponsorshipFile({ params }: Props) {
         {fill(t.detailTitle, { name: sponsor.company_name })}
       </PageTitle>
 
-      <DashboardSection id="partner-contact" title={t.contact}>
+      <DashboardSection level={3} id="partner-contact" title={t.contact}>
         <Facts
           items={[
             [dict.partnerForm.contactName, sponsor.contact_name ?? ""],
@@ -102,7 +102,7 @@ async function SponsorshipFile({ params }: Props) {
         />
       </DashboardSection>
 
-      <DashboardSection id="partner-request" title={t.request}>
+      <DashboardSection level={3} id="partner-request" title={t.request}>
         <Facts
           items={[
             [t.offer, offer ? `${localized(offer.name, locale)} (${formatMoney(offer.price, locale)})` : t.noOffer],
@@ -113,7 +113,7 @@ async function SponsorshipFile({ params }: Props) {
         />
       </DashboardSection>
 
-      <DashboardSection id="partner-quote" title={t.quoteTitle} intro={open ? t.quoteIntro : undefined}>
+      <DashboardSection level={3} id="partner-quote" title={t.quoteTitle} intro={open ? t.quoteIntro : undefined}>
         <div className="space-y-6">
           {sponsorship.quote_amount && sponsorship.quote_sent_at && (
             <Notice>
@@ -134,7 +134,7 @@ async function SponsorshipFile({ params }: Props) {
         </div>
       </DashboardSection>
 
-      <DashboardSection id="partner-payment" title={t.paymentTitle}>
+      <DashboardSection level={3} id="partner-payment" title={t.paymentTitle}>
         {sponsorship.amount ? (
           <Notice tone="success">{fill(t.paidAmount, { amount: formatMoney(sponsorship.amount, locale) })}</Notice>
         ) : (
@@ -151,7 +151,7 @@ async function SponsorshipFile({ params }: Props) {
         )}
       </DashboardSection>
 
-      <DashboardSection id="partner-artwork" title={t.artworkTitle} intro={t.artworkIntro}>
+      <DashboardSection level={3} id="partner-artwork" title={t.artworkTitle} intro={t.artworkIntro}>
         <div className="space-y-6">
           <DetailCard
             badge={
@@ -197,7 +197,7 @@ async function SponsorshipFile({ params }: Props) {
             </div>
           </DetailCard>
           <div className="grid gap-6 lg:grid-cols-2">
-            <DetailCard title={t.uploadLogo}>
+            <DetailCard level={4} title={t.uploadLogo}>
               <UploadForm
                 action={uploadSponsorshipLogo.bind(null, sponsorship.id)}
                 fileId="partner-logo-file"
@@ -211,7 +211,7 @@ async function SponsorshipFile({ params }: Props) {
                 errorTitle={dict.common.errorSummary}
               />
             </DetailCard>
-            <DetailCard title={t.uploadVisual}>
+            <DetailCard level={4} title={t.uploadVisual}>
               <UploadForm
                 action={uploadSponsorshipVisual.bind(null, sponsorship.id)}
                 fileId="partner-visual-file"
@@ -229,7 +229,7 @@ async function SponsorshipFile({ params }: Props) {
         </div>
       </DashboardSection>
 
-      <DashboardSection id="partner-follow-up" title={t.followUpTitle}>
+      <DashboardSection level={3} id="partner-follow-up" title={t.followUpTitle}>
         <SponsorshipFollowUpForm
           action={updateSponsorshipFollowUp.bind(null, sponsorship.id)}
           sponsorship={sponsorship}

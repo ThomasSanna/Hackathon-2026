@@ -65,7 +65,7 @@ async function Bookings({ params, searchParams }: Props) {
         title={t.title}
         intro={t.intro}
         action={
-          <a href={`/api/dashboard/fairs/${id}/bookings-export`} download className={buttonClass("secondary")}>
+          <a href={`/api/dashboard/fairs/${id}/bookings-export?locale=${locale}`} download className={buttonClass("secondary")}>
             {t.export}
           </a>
         }

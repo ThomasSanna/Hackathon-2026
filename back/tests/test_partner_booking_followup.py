@@ -145,6 +145,7 @@ def test_booking_is_paid_cancelled_and_exported(
         f"{API}/bookings/{cancelled['id']}/payments", headers=headers, json={"method": "cash"}
     )
     export = client.get(f"{bookings}/export", headers=headers)
+    italian = client.get(f"{bookings}/export", headers=headers, params={"locale": "it"})
 
     assert payment.json()["status"] == "paid"
     assert db.scalars(select(Payment.amount)).one() == Decimal(6)
@@ -154,11 +155,14 @@ def test_booking_is_paid_cancelled_and_exported(
     assert export.status_code == 200
     assert export.headers["content-type"].startswith("text/csv")
     lines = export.text.lstrip("﻿").splitlines()
-    assert lines[0] == "date;name;email;quantity;amount;status;locale"
+    assert lines[0] == "Date;Nom;E-mail;Entrées;Montant (€);État;Langue"
     # Spreadsheets must not run a visitor's name as a formula.
     assert ";'=HYPERLINK(1);" in lines[1]
-    assert lines[1].endswith(";2;6.00;paid;fr")
-    assert lines[2].endswith(";1;3.00;cancelled;fr")
+    assert lines[1].endswith(";2;6,00;Payée;Français")
+    assert lines[2].endswith(";1;3,00;Annulée;Français")
+    italian_lines = italian.text.lstrip("﻿").splitlines()
+    assert italian_lines[0] == "Data;Nome;E-mail;Ingressi;Importo (€);Stato;Lingua"
+    assert italian_lines[1].endswith(";2;6,00;Pagata;Français")
 
 
 def test_followup_routes_hide_other_organizations(

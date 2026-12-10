@@ -514,7 +514,8 @@ export interface paths {
         };
         /**
          * Export Bookings
-         * @description Every booking of the fair as CSV; names and e-mails already erased stay empty.
+         * @description Every booking of the fair as CSV in the organizer's language; erased names and
+         *     e-mails stay empty.
          */
         get: operations["export_bookings_api_v1_fairs__fair_id__bookings_export_get"];
         put?: never;
@@ -7785,7 +7786,9 @@ export interface operations {
     };
     export_bookings_api_v1_fairs__fair_id__bookings_export_get: {
         parameters: {
-            query?: never;
+            query?: {
+                locale?: components["schemas"]["Locale"];
+            };
             header?: never;
             path: {
                 fair_id: string;

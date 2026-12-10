@@ -19,10 +19,12 @@ export function PageTitle({
   );
 }
 
-export function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+/** `level` 3 for sections under a page title that is itself an h2. */
+export function SectionTitle({ id, level = 2, children }: { id: string; level?: 2 | 3; children: ReactNode }) {
+  const Heading = level === 2 ? "h2" : "h3";
   return (
-    <h2 id={id} className="mb-4 text-2xl font-bold text-text-dark">
+    <Heading id={id} className="mb-4 text-2xl font-bold text-text-dark">
       {children}
-    </h2>
+    </Heading>
   );
 }
