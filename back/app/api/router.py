@@ -4,6 +4,7 @@ from app.api.crud import build_router
 from app.api.resources import RESOURCES
 from app.api.routes import (
     auth,
+    bookings,
     exhibitors,
     fairs,
     files,
@@ -18,6 +19,8 @@ from app.api.routes import (
     public_surveys,
     registrations,
     schedule,
+    sponsorships,
+    surveys,
     users,
     volunteers,
 )
@@ -29,6 +32,9 @@ api_router.include_router(users.router)
 api_router.include_router(organizations.router)
 api_router.include_router(exhibitors.router)
 api_router.include_router(registrations.router)
+api_router.include_router(sponsorships.router)
+api_router.include_router(bookings.router)
+api_router.include_router(surveys.router)
 api_router.include_router(fairs.router)
 api_router.include_router(volunteers.router)
 api_router.include_router(schedule.router)

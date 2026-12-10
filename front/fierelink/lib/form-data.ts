@@ -33,7 +33,7 @@ export function decimal(form: FormData, name: string): string | undefined {
   return text(form, name)?.replace(",", ".");
 }
 
-/** Text typed in each language ("title_fr", "title_it"...), or undefined when all are empty. */
+/** Text typed in each language (`${prefix}_fr`, `${prefix}_it`, `${prefix}_co`), or undefined when all are empty. */
 export function localizedText(form: FormData, prefix: string): Record<string, string> | undefined {
   const map: Record<string, string> = {};
   for (const lang of ["fr", "it", "co"] as const) {

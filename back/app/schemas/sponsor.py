@@ -24,6 +24,7 @@ from app.schemas.common import (
     Name,
     Phone,
     Present,
+    ReadModel,
     file_flag,
     partial_model,
 )
@@ -131,3 +132,13 @@ class SponsorshipRead(EntityRead):
     booklet_delivered_at: datetime | None
     status: SponsorshipStatus
     access_token_expires_at: datetime | None
+
+
+class SendQuoteBody(InputModel):
+    quote_amount: Money
+    locale: Locale = Locale.FR
+
+
+class SendQuoteResponse(ReadModel):
+    sponsorship: SponsorshipRead
+    email_sent: bool

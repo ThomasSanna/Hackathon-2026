@@ -82,3 +82,84 @@ export const surveyChannels = [
   "qr_code",
   "volunteer_tablet",
 ] as const satisfies readonly Schemas["SurveyChannel"][];
+
+export const programCategories = [
+  "concert",
+  "demo",
+  "kids",
+  "meal",
+  "ceremony",
+  "other",
+] as const satisfies readonly Schemas["ProgramCategory"][];
+
+export const announcementAudiences = [
+  "public",
+  "organizers",
+] as const satisfies readonly Schemas["AnnouncementAudience"][];
+
+export const localOfferTypes = [
+  "accommodation",
+  "restaurant",
+  "activity",
+] as const satisfies readonly Schemas["LocalOfferType"][];
+
+export const sponsorshipStatuses = [
+  "requested",
+  "quoted",
+  "accepted",
+  "paid",
+  "displayed",
+  "declined",
+] as const satisfies readonly Schemas["SponsorshipStatus"][];
+
+export const visualStatuses = [
+  "missing",
+  "new_received",
+  "same_as_last_year",
+] as const satisfies readonly Schemas["VisualStatus"][];
+
+export const bookletFormats = [
+  "quarter",
+  "half",
+  "full",
+  "inside_back_cover",
+  "back_cover",
+] as const satisfies readonly Schemas["BookletFormat"][];
+
+export const bookingStatuses = [
+  "pending",
+  "paid",
+  "cancelled",
+] as const satisfies readonly Schemas["BookingStatus"][];
+
+// Klarna payments are recorded by the payment provider, never typed in by an organizer.
+export const receivedPaymentMethods = [
+  "cash",
+  "cheque",
+  "transfer",
+] as const satisfies readonly Schemas["ReceivedPaymentCreate"]["method"][];
+
+export const surveyStatuses = [
+  "draft",
+  "open",
+  "closed",
+] as const satisfies readonly Schemas["SurveyStatus"][];
+
+export const questionTypes = [
+  "single_choice",
+  "multiple_choice",
+  "scale_1_5",
+  "number",
+  "short_text",
+] as const satisfies readonly Schemas["QuestionType"][];
+
+export const statKeys = [
+  "age_bracket",
+  "discovery_channel",
+  "origin",
+  "group_type",
+  "visit_count",
+  "stay",
+  "satisfaction",
+  "next_year",
+] as const satisfies readonly Schemas["StatKey"][];

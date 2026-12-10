@@ -1,18 +1,30 @@
 import type { ReactNode } from "react";
 
-export function PageTitle({ children, intro }: { children: ReactNode; intro?: ReactNode }) {
+/** `level` 2 for pages inside a fair, whose name is already the page's h1. */
+export function PageTitle({
+  children,
+  intro,
+  level = 1,
+}: {
+  children: ReactNode;
+  intro?: ReactNode;
+  level?: 1 | 2;
+}) {
+  const Heading = level === 1 ? "h1" : "h2";
   return (
     <div className="mb-8">
-      <h1 className="text-3xl font-bold text-text-dark sm:text-4xl">{children}</h1>
+      <Heading className="text-3xl font-bold text-text-dark sm:text-4xl">{children}</Heading>
       {intro && <p className="mt-4 text-xl">{intro}</p>}
     </div>
   );
 }
 
-export function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+/** `level` 3 for sections under a page title that is itself an h2. */
+export function SectionTitle({ id, level = 2, children }: { id: string; level?: 2 | 3; children: ReactNode }) {
+  const Heading = level === 2 ? "h2" : "h3";
   return (
-    <h2 id={id} className="mb-4 text-2xl font-bold text-text-dark">
+    <Heading id={id} className="mb-4 text-2xl font-bold text-text-dark">
       {children}
-    </h2>
+    </Heading>
   );
 }

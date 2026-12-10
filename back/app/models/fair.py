@@ -29,6 +29,8 @@ class Fair(Entity):
     actual_attendance: Mapped[int | None]
     status: Mapped[FairStatus] = enum_column(FairStatus, "status", default=FairStatus.DRAFT)
     registration_deadline: Mapped[date | None]
+    # Null: the programme is still being prepared and is not shown on the public page.
+    program_published_at: Mapped[datetime | None]
 
     __table_args__ = (
         CheckConstraint("end_date >= start_date", name="dates_ordered"),

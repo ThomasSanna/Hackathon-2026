@@ -17,7 +17,7 @@ export function FairProgram({ events, locale, dict }: { events: Event[]; locale:
     <div className="space-y-6">
       {[...days].map(([day, dayEvents]) => (
         <div key={day}>
-          <h3 className="mb-2 text-xl font-bold capitalize text-text-dark">{day}</h3>
+          <h3 className="mb-2 text-xl font-bold text-text-dark first-letter:uppercase">{day}</h3>
           <ul className="space-y-3">
             {dayEvents.map((event) => (
               <li key={event.id} className="border-l-4 border-secondary pl-4 text-lg">

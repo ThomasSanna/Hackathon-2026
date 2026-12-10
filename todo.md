@@ -51,25 +51,25 @@ Already done (merged in `dev`): data model and migration, JWT auth and invitatio
 
 ## Person 3: programme, communication and partners
 
-- [ ] **P0** Programme editor: events by zone and time slot, category, translations. Publishing it shows it on the public fair page.
-- [ ] **P0** Announcements (news) and local offers (accommodation, restaurants, activities): create, translate, publish.
-- [ ] **P1** Sharing:
+- [x] **P0** Programme editor: events by zone and time slot, category, translations. Publishing it shows it on the public fair page.
+- [x] **P0** Announcements (news) and local offers (accommodation, restaurants, activities): create, translate, publish.
+- [x] **P1** Sharing:
   - "Come and see my fair!" buttons for X, Instagram, Facebook and WhatsApp;
   - Open Graph image and text for the fair page.
-- [ ] **P1** Partners, organizer side:
+- [x] **P1** Partners, organizer side:
   - partnership offers;
   - incoming requests;
   - send a quote;
   - track payment;
   - validate the logo and visual before display;
   - booklet list.
-- [ ] **P1** Visitor bookings, organizer side: list, mark as paid, cancel, export.
-- [ ] **P1** Survey results:
+- [x] **P1** Visitor bookings, organizer side: list, mark as paid, cancel, export.
+- [x] **P1** Survey results:
   - survey templates and surveys screens;
   - QR code to print;
   - aggregated statistics per fair and edition, with the "fewer than 5 answers" rule applied in the back.
 - [ ] **P2** Newsletter consent for visitors who want next year's programme. The table is not in the schema yet: decide with the team first.
-- [ ] **P2** Corsican texts: `co.json`, the API e-mails and the demo data, proofread by a native speaker.
+- [ ] **P2** Corsican texts: `co.json`, the API e-mails and the demo data, proofread by a native speaker. Written for all three; still to be proofread by a native speaker.
 
 ## Person 4: payments, logistics, grants and quality
 

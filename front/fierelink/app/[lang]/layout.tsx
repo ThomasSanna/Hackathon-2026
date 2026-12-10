@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LanguageLinks, LanguageSwitcher } from "@/components/language-switcher";
+import { ANNOUNCER_ID } from "@/lib/announce";
 import { locales } from "@/lib/i18n/config";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
+import { PUBLIC_APP_URL } from "@/lib/public-url";
 
 import "../globals.css";
 import { PwaProvider } from "../pwa-provider";
@@ -22,6 +24,7 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary();
   return {
+    metadataBase: new URL(PUBLIC_APP_URL),
     title: { default: dict.meta.title, template: `%s · ${dict.meta.title}` },
     description: dict.meta.description,
   };
@@ -74,6 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             </Link>
           </div>
         </footer>
+        <div id={ANNOUNCER_ID} role="status" className="sr-only" />
       </body>
     </html>
   );
