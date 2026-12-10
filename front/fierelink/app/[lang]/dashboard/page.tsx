@@ -24,15 +24,19 @@ async function Overview() {
   const organizations = await Promise.all(
     user.organizations.map(async (organization) => ({
       organization,
-      fairs: await allPages(async (limit, offset) =>
-        expectData(
-          await api.GET("/api/v1/organizations/{parent_id}/fairs", {
-            headers,
-            params: { path: { parent_id: organization.id }, query: { limit, offset } },
-          }),
-          locale,
-        ),
-      ),
+      // Volunteers manage no fair: the API refuses them the list.
+      fairs:
+        organization.role === "organizer"
+          ? await allPages(async (limit, offset) =>
+              expectData(
+                await api.GET("/api/v1/organizations/{parent_id}/fairs", {
+                  headers,
+                  params: { path: { parent_id: organization.id }, query: { limit, offset } },
+                }),
+                locale,
+              ),
+            )
+          : [],
     })),
   );
 
@@ -44,6 +48,15 @@ async function Overview() {
           {t.logout}
         </Button>
       </form>
+      <section aria-labelledby="volunteering-title" className="mb-10">
+        <SectionTitle id="volunteering-title">{dict.volunteers.homeTitle}</SectionTitle>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href={`/${locale}/dashboard/my-shifts`}>{dict.volunteers.myShiftsLink}</ButtonLink>
+          <ButtonLink href={`/${locale}/dashboard/me`} variant="secondary">
+            {dict.volunteers.myProfileLink}
+          </ButtonLink>
+        </div>
+      </section>
       <section aria-labelledby="organizations-title">
         <SectionTitle id="organizations-title">{t.organizations}</SectionTitle>
         {organizations.length === 0 && <p className="text-lg">{t.noOrganization}</p>}
@@ -55,17 +68,38 @@ async function Overview() {
               className="rounded-xl border-2 border-secondary p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <h3 id={`organization-${organization.id}`} className="text-xl font-bold text-text-dark">
-                  {organization.name}
-                </h3>
-                <ButtonLink href={`/${locale}/dashboard/fairs/new?organization=${organization.id}`}>
-                  {t.createFair}
-                </ButtonLink>
+                <div>
+                  <h3 id={`organization-${organization.id}`} className="text-xl font-bold text-text-dark">
+                    {organization.name}
+                  </h3>
+                  <p className="text-lg">
+                    {fill(dict.volunteers.roleLabel, { role: dict.enums.memberRole[organization.role] })}
+                  </p>
+                </div>
+                {organization.role === "organizer" && (
+                  <div className="flex flex-wrap gap-3">
+                    <ButtonLink
+                      href={`/${locale}/dashboard/organizations/${organization.id}/members`}
+                      variant="secondary"
+                    >
+                      {fill(dict.volunteers.membersLink, { name: organization.name })}
+                    </ButtonLink>
+                    <ButtonLink href={`/${locale}/dashboard/fairs/new?organization=${organization.id}`}>
+                      {t.createFair}
+                    </ButtonLink>
+                  </div>
+                )}
               </div>
-              <h4 className="mt-4 text-lg font-semibold text-text-dark">{t.fairs}</h4>
-              {fairs.length === 0 ? (
+              {organization.role !== "organizer" && (
+                <p className="mt-4 text-lg">{dict.volunteers.volunteerNote}</p>
+              )}
+              {organization.role === "organizer" && (
+                <h4 className="mt-4 text-lg font-semibold text-text-dark">{t.fairs}</h4>
+              )}
+              {organization.role === "organizer" && fairs.length === 0 && (
                 <p className="text-lg">{t.noFairs}</p>
-              ) : (
+              )}
+              {fairs.length > 0 && (
                 <ul className="mt-2 space-y-3 text-lg">
                   {fairs.map((fair) => {
                     const name = localized(fair.name, locale);

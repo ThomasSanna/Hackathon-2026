@@ -7,9 +7,9 @@ from sqlalchemy import select
 
 from app.api.crud import reject_nulls
 from app.api.deps import AdminUser, CurrentUser, DbSession
-from app.api.scope import authorized_scope
+from app.api.scope import authorized_scope, is_organizer
 from app.core.config import get_settings
-from app.core.errors import field_error, not_found
+from app.core.errors import conflict, field_error, not_found
 from app.core.security import new_opaque_token
 from app.models import Invitation, Membership, Organization, User
 from app.schemas.organization import (
@@ -18,6 +18,7 @@ from app.schemas.organization import (
     InvitationRead,
     MemberRead,
     MembershipCreate,
+    MembershipUpdate,
     OrganizationCreate,
     OrganizationRead,
     OrganizationUpdate,
@@ -95,6 +96,7 @@ def list_members(organization_id: uuid.UUID, user: CurrentUser, db: DbSession) -
             full_name=member.full_name,
             email=member.email,
             phone=member.phone,
+            role=membership.role,
             joined_at=membership.joined_at,
         )
         for membership, member in rows
@@ -110,7 +112,7 @@ def add_member(
     member = db.get(User, body.user_id)
     if member is None or member.deleted_at is not None:
         raise field_error("user_id", "invalid_reference")
-    membership = Membership(user_id=member.id, organization_id=organization_id)
+    membership = Membership(user_id=member.id, organization_id=organization_id, role=body.role)
     db.add(membership)
     db.commit()
     return MemberRead(
@@ -119,6 +121,34 @@ def add_member(
         full_name=member.full_name,
         email=member.email,
         phone=member.phone,
+        role=membership.role,
+        joined_at=membership.joined_at,
+    )
+
+
+@router.patch("/memberships/{membership_id}")
+def change_member_role(
+    membership_id: uuid.UUID, body: MembershipUpdate, user: CurrentUser, db: DbSession
+) -> MemberRead:
+    """An organizer makes a volunteer an organizer, or the reverse.
+
+    Nobody changes their own role, so an organization always keeps the organizer who acts.
+    """
+    membership = db.get(Membership, membership_id)
+    if membership is None or not is_organizer(db, user, membership.organization_id):
+        raise not_found()
+    if membership.user_id == user.id:
+        raise conflict("cannot_change_own_role")
+    membership.role = body.role
+    db.commit()
+    member = db.get_one(User, membership.user_id)
+    return MemberRead(
+        membership_id=membership.id,
+        user_id=member.id,
+        full_name=member.full_name,
+        email=member.email,
+        phone=member.phone,
+        role=membership.role,
         joined_at=membership.joined_at,
     )
 
@@ -161,6 +191,7 @@ def create_invitation(
         organization_id=organization_id,
         email=body.email,
         phone=body.phone,
+        role=body.role,
         token_hash=token.hash,
         expires_at=token.expires_at,
         invited_by=user.id,

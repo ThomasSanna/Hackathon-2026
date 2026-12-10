@@ -33,21 +33,21 @@ Already done (merged in `dev`): data model and migration, JWT auth and invitatio
 
 ## Person 2: volunteers and schedule
 
-- [ ] **P0** Members screen: list an organization's members, invite by e-mail or by a link to send as SMS, revoke an invitation.
-- [ ] **P0** Skills and availability:
+- [x] **P0** Members screen: list an organization's members, invite by e-mail or by a link to send as SMS, revoke an invitation.
+- [x] **P0** Skills and availability:
   - each volunteer declares their own on a simple phone screen;
   - organizers can see and edit them.
-- [ ] **P0** Shifts:
+- [x] **P0** Shifts:
   - create shifts per zone or programme event, with required skills and headcount;
   - suggest shifts from the programme and the expected attendance (back).
-- [ ] **P0** Assignment:
+- [x] **P0** Assignment:
   - assign volunteers to shifts;
   - flag gaps (missing people or skills) and conflicts (same person twice at once);
   - add a printable schedule view.
-- [ ] **P1** "My shifts" page for a logged-in volunteer, with the times, place and the person to call.
-- [ ] **P1** Hours done per volunteer, to feed the volunteer valuation in the grant reports (Person 4).
-- [ ] **P1** Preparation tasks (canvass a partner, call an exhibitor, prepare a grant file): assignee, due date, status.
-- [ ] **P2** Reminders by e-mail the day before a shift.
+- [x] **P1** "My shifts" page for a logged-in volunteer, with the times, place and the person to call.
+- [x] **P1** Hours done per volunteer, to feed the volunteer valuation in the grant reports (Person 4).
+- [x] **P1** Preparation tasks (canvass a partner, call an exhibitor, prepare a grant file): assignee, due date, status.
+- [x] **P2** Reminders by e-mail the day before a shift.
 
 ## Person 3: programme, communication and partners
 

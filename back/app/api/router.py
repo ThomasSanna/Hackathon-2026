@@ -9,6 +9,7 @@ from app.api.routes import (
     fairs,
     files,
     health,
+    me,
     organizations,
     public_access,
     public_bookings,
@@ -17,9 +18,11 @@ from app.api.routes import (
     public_sponsorships,
     public_surveys,
     registrations,
+    schedule,
     sponsorships,
     surveys,
     users,
+    volunteers,
 )
 
 api_router = APIRouter(prefix="/api/v1")
@@ -33,6 +36,9 @@ api_router.include_router(sponsorships.router)
 api_router.include_router(bookings.router)
 api_router.include_router(surveys.router)
 api_router.include_router(fairs.router)
+api_router.include_router(volunteers.router)
+api_router.include_router(schedule.router)
+api_router.include_router(me.router)
 api_router.include_router(files.router)
 api_router.include_router(public_fairs.router)
 api_router.include_router(public_registrations.router)
