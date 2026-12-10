@@ -101,7 +101,7 @@ export interface paths {
         put?: never;
         /**
          * Accept Invitation
-         * @description Create the organizer account from an invitation and log the new organizer in.
+         * @description Create the account of an invited member, with the invited role, and log them in.
          */
         post: operations["accept_invitation_api_v1_auth_invitations_accept_post"];
         delete?: never;
@@ -236,7 +236,13 @@ export interface paths {
         delete: operations["remove_member_api_v1_memberships__membership_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change Member Role
+         * @description An organizer makes a volunteer an organizer, or the reverse.
+         *
+         *     Nobody changes their own role, so an organization always keeps the organizer who acts.
+         */
+        patch: operations["change_member_role_api_v1_memberships__membership_id__patch"];
         trace?: never;
     };
     "/api/v1/organizations/{organization_id}/invitations": {
@@ -476,10 +482,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read Member Skills */
-        get: operations["read_member_skills_api_v1_organizations__organization_id__members__user_id__skills_get"];
-        /** Replace Member Skills */
-        put: operations["replace_member_skills_api_v1_organizations__organization_id__members__user_id__skills_put"];
+        /** Readmember Skills */
+        get: operations["readmember_skills_api_v1_organizations__organization_id__members__user_id__skills_get"];
+        /** Replacemember Skills */
+        put: operations["replacemember_skills_api_v1_organizations__organization_id__members__user_id__skills_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -669,6 +675,26 @@ export interface paths {
         head?: never;
         /** Update My Task */
         patch: operations["update_my_task_api_v1_me_tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/volunteering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read My Volunteering
+         * @description Skills to choose from and upcoming fairs, per organization, for the user's profile.
+         */
+        get: operations["read_my_volunteering_api_v1_me_volunteering_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/fairs/{fair_id}/cover-image": {
@@ -3548,6 +3574,8 @@ export interface components {
             phone?: string | null;
             /** @default fr */
             locale?: components["schemas"]["Locale"];
+            /** @default volunteer */
+            role?: components["schemas"]["MemberRole"];
         };
         /** InvitationCreated */
         InvitationCreated: {
@@ -3575,6 +3603,7 @@ export interface components {
             email: string | null;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Expires At
              * Format: date-time
@@ -3623,6 +3652,7 @@ export interface components {
             email: string | null;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Expires At
              * Format: date-time
@@ -3808,12 +3838,19 @@ export interface components {
             email: string;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Joined At
              * Format: date-time
              */
             joined_at: string;
         };
+        /**
+         * MemberRole
+         * @description Organizers run the association's fairs; volunteers only see and answer their own shifts.
+         * @enum {string}
+         */
+        MemberRole: "organizer" | "volunteer";
         /** MemberSkillInput */
         MemberSkillInput: {
             /**
@@ -3852,6 +3889,12 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+            /** @default organizer */
+            role?: components["schemas"]["MemberRole"];
+        };
+        /** MembershipUpdate */
+        MembershipUpdate: {
+            role: components["schemas"]["MemberRole"];
         };
         /** MyAssignmentUpdate */
         MyAssignmentUpdate: {
@@ -3860,6 +3903,30 @@ export interface components {
              * @enum {string}
              */
             status: "accepted" | "declined";
+        };
+        /** MyFairAvailability */
+        MyFairAvailability: {
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Slots */
+            slots: components["schemas"]["AvailabilitySlotRead"][];
         };
         /** MyShiftRead */
         MyShiftRead: {
@@ -3941,6 +4008,26 @@ export interface components {
         /** MyTaskUpdate */
         MyTaskUpdate: {
             status: components["schemas"]["TaskStatus"];
+        };
+        /**
+         * MyVolunteering
+         * @description What a member fills in about themselves for one organization.
+         */
+        MyVolunteering: {
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["MemberRole"];
+            /** Skills */
+            skills: components["schemas"]["SkillRead"][];
+            /** My Skills */
+            my_skills: components["schemas"]["MemberSkillRead"][];
+            /** Fairs */
+            fairs: components["schemas"]["MyFairAvailability"][];
         };
         /** OrderCreate */
         OrderCreate: {
@@ -4221,6 +4308,7 @@ export interface components {
             name: string;
             /** Slug */
             slug: string;
+            role: components["schemas"]["MemberRole"];
         };
         /** OrganizationUpdate */
         OrganizationUpdate: {
@@ -7525,6 +7613,41 @@ export interface operations {
             };
         };
     };
+    change_member_role_api_v1_memberships__membership_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembershipUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_invitations_api_v1_organizations__organization_id__invitations_get: {
         parameters: {
             query?: never;
@@ -8108,7 +8231,7 @@ export interface operations {
             };
         };
     };
-    read_member_skills_api_v1_organizations__organization_id__members__user_id__skills_get: {
+    readmember_skills_api_v1_organizations__organization_id__members__user_id__skills_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -8140,7 +8263,7 @@ export interface operations {
             };
         };
     };
-    replace_member_skills_api_v1_organizations__organization_id__members__user_id__skills_put: {
+    replacemember_skills_api_v1_organizations__organization_id__members__user_id__skills_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -8562,6 +8685,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_my_volunteering_api_v1_me_volunteering_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVolunteering"][];
                 };
             };
         };

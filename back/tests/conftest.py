@@ -27,7 +27,7 @@ from app.core.security import hash_password
 from app.db.session import get_db
 from app.main import create_app
 from app.models import Fair, FairPricing, Membership, Organization, User
-from app.models.enums import FairStatus
+from app.models.enums import FairStatus, MemberRole
 from tests.support import PASSWORD, Mailbox
 
 # The tests run against a dedicated database, recreated and migrated once per session.
@@ -111,7 +111,12 @@ def client(db: Session) -> Iterator[TestClient]:
 def make_user(db: Session) -> Callable[..., User]:
     counter = iter(range(1_000_000))
 
-    def make(*, admin: bool = False, organization: Organization | None = None) -> User:
+    def make(
+        *,
+        admin: bool = False,
+        organization: Organization | None = None,
+        role: MemberRole = MemberRole.ORGANIZER,
+    ) -> User:
         user = User(
             email=f"user{next(counter)}@example.com",
             full_name="Test User",
@@ -121,7 +126,7 @@ def make_user(db: Session) -> Callable[..., User]:
         db.add(user)
         db.flush()
         if organization is not None:
-            db.add(Membership(user_id=user.id, organization_id=organization.id))
+            db.add(Membership(user_id=user.id, organization_id=organization.id, role=role))
         db.commit()
         return user
 

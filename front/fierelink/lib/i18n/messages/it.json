@@ -7,7 +7,7 @@
     "skipToContent": "Vai al contenuto principale",
     "mainNav": "Navigazione principale",
     "home": "Home",
-    "organizerSpace": "Area organizzatori",
+    "organizerSpace": "Il mio spazio",
     "language": "Lingua del sito",
     "privacy": "Dati personali",
     "footer": "FiereLink, lo strumento delle fiere della Corsica."
@@ -82,7 +82,8 @@
     "assignment_closed": "Questo turno è già chiuso: non può più essere modificato.",
     "ends_before_start": "L'ora di fine deve essere dopo l'ora di inizio.",
     "nothing_selected": "Seleziona almeno un elemento.",
-    "missing_contact": "Indica un indirizzo e-mail o un numero di telefono."
+    "missing_contact": "Indica un indirizzo e-mail o un numero di telefono.",
+    "cannot_change_own_role": "Non puoi cambiare il tuo ruolo: chiedi a un altro organizzatore."
   },
   "enums": {
     "activity": {
@@ -198,6 +199,10 @@
       "event": "Evento",
       "setup": "Allestimento",
       "teardown": "Smontaggio"
+    },
+    "memberRole": {
+      "organizer": "Organizzatore",
+      "volunteer": "Volontario"
     }
   },
   "home": {
@@ -631,7 +636,6 @@
     "timeRange": "{start} – {end}",
     "fairTimeHint": "Ora della fiera (ora di Roma).",
     "membersTitle": "Membri di {name}",
-    "membersIntro": "Tutti i membri possono organizzare la fiera e iscriversi come volontari.",
     "membersList": "Membri",
     "noMembers": "Nessun membro per ora.",
     "memberName": "Nome",
@@ -835,6 +839,13 @@
     "taskUpdated": "Il compito è stato aggiornato.",
     "shiftColumn": "Turno",
     "fairLabel": "Fiera",
-    "titleLegend": "Titolo del turno"
+    "titleLegend": "Titolo del turno",
+    "memberRole": "Ruolo",
+    "roleHint": "Gli organizzatori gestiscono le fiere dell'associazione. I volontari vedono solo i propri turni e compiti.",
+    "inviteRole": "Ruolo della persona invitata",
+    "saveRole": "Cambia il ruolo di {name}",
+    "roleSaved": "Il ruolo è stato modificato.",
+    "volunteerNote": "Sei volontario: trova i tuoi turni e compiti, e indica le tue disponibilità.",
+    "roleLabel": "Il tuo ruolo: {role}"
   }
 }

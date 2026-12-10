@@ -7,9 +7,9 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from app.models.enums import Locale, ShiftAssignmentStatus, TaskStatus
+from app.models.enums import Locale, MemberRole, ShiftAssignmentStatus, TaskStatus
 from app.schemas.common import InputModel, ReadModel
-from app.schemas.volunteer import ShiftRead
+from app.schemas.volunteer import ShiftRead, SkillRead
 
 SkillLevel = Annotated[int, Field(ge=1, le=3)]
 
@@ -60,6 +60,25 @@ class AvailabilitySlotRead(ReadModel):
     id: uuid.UUID
     starts_at: datetime
     ends_at: datetime
+
+
+class MyFairAvailability(ReadModel):
+    fair_id: uuid.UUID
+    name: dict[Locale, str]
+    start_date: date
+    end_date: date
+    slots: list[AvailabilitySlotRead]
+
+
+class MyVolunteering(ReadModel):
+    """What a member fills in about themselves for one organization."""
+
+    organization_id: uuid.UUID
+    organization_name: str
+    role: MemberRole
+    skills: list[SkillRead]
+    my_skills: list[MemberSkillRead]
+    fairs: list[MyFairAvailability]
 
 
 class VolunteerOverview(ReadModel):

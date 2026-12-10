@@ -12,7 +12,7 @@ from fastapi import APIRouter
 from sqlalchemy import delete, select
 
 from app.api.deps import CurrentUser, DbSession
-from app.api.scope import authorized_scope
+from app.api.scope import Scope, authorized_scope, member_scope
 from app.core.errors import field_error, not_found
 from app.models import Availability, Fair, Membership, Organization, Skill, User, VolunteerSkill
 from app.schemas.planning import (
@@ -25,6 +25,7 @@ from app.schemas.planning import (
 )
 from app.services.schedule import volunteer_hours, volunteer_overview
 from app.services.shift_suggestions import FAIR_TIME_ZONE
+from app.services.volunteer_profile import member_skills, member_slots
 
 router = APIRouter(tags=["volunteers"])
 
@@ -47,40 +48,41 @@ def _require_member(db: DbSession, organization_id: uuid.UUID, user_id: uuid.UUI
         raise not_found()
 
 
+def _own_or_organized(
+    db: DbSession,
+    user: User,
+    model: type[Organization] | type[Fair],
+    row_id: uuid.UUID,
+    member_id: uuid.UUID,
+) -> Scope:
+    """Volunteers edit their own skills and availability; organizers edit anyone's."""
+    if member_id == user.id:
+        return member_scope(db, user, model, row_id)
+    return authorized_scope(db, user, model, row_id)
+
+
 def _organization_skill_ids(db: DbSession, organization_id: uuid.UUID) -> set[uuid.UUID]:
     return set(db.scalars(select(Skill.id).where(Skill.organization_id == organization_id)))
 
 
-def _member_skills(
-    db: DbSession, organization_id: uuid.UUID, user_id: uuid.UUID
-) -> list[MemberSkillRead]:
-    rows = db.scalars(
-        select(VolunteerSkill)
-        .join(Skill, Skill.id == VolunteerSkill.skill_id)
-        .where(VolunteerSkill.user_id == user_id, Skill.organization_id == organization_id)
-        .order_by(Skill.code)
-    )
-    return [MemberSkillRead(skill_id=row.skill_id, level=row.level) for row in rows]
-
-
 @router.get("/organizations/{organization_id}/members/{user_id}/skills")
-def read_member_skills(
+def readmember_skills(
     organization_id: uuid.UUID, user_id: uuid.UUID, user: CurrentUser, db: DbSession
 ) -> list[MemberSkillRead]:
-    authorized_scope(db, user, Organization, organization_id)
+    _own_or_organized(db, user, Organization, organization_id, user_id)
     _require_member(db, organization_id, user_id)
-    return _member_skills(db, organization_id, user_id)
+    return member_skills(db, organization_id, user_id)
 
 
 @router.put("/organizations/{organization_id}/members/{user_id}/skills")
-def replace_member_skills(
+def replacemember_skills(
     organization_id: uuid.UUID,
     user_id: uuid.UUID,
     body: MemberSkillsUpdate,
     user: CurrentUser,
     db: DbSession,
 ) -> list[MemberSkillRead]:
-    authorized_scope(db, user, Organization, organization_id)
+    _own_or_organized(db, user, Organization, organization_id, user_id)
     _require_member(db, organization_id, user_id)
     allowed = _organization_skill_ids(db, organization_id)
     if any(item.skill_id not in allowed for item in body.skills):
@@ -97,21 +99,13 @@ def replace_member_skills(
         for item in body.skills
     )
     db.commit()
-    return _member_skills(db, organization_id, user_id)
+    return member_skills(db, organization_id, user_id)
 
 
 def _fair_window(fair: Fair) -> tuple[datetime, datetime]:
     first = datetime.combine(fair.start_date, time(0), tzinfo=FAIR_TIME_ZONE)
     last = datetime.combine(fair.end_date + timedelta(days=1), time(0), tzinfo=FAIR_TIME_ZONE)
     return first - AVAILABILITY_MARGIN, last + AVAILABILITY_MARGIN
-
-
-def _member_slots(db: DbSession, fair_id: uuid.UUID, user_id: uuid.UUID) -> Sequence[Availability]:
-    return db.scalars(
-        select(Availability)
-        .where(Availability.fair_id == fair_id, Availability.user_id == user_id)
-        .order_by(Availability.starts_at)
-    ).all()
 
 
 @router.get(
@@ -121,9 +115,9 @@ def _member_slots(db: DbSession, fair_id: uuid.UUID, user_id: uuid.UUID) -> Sequ
 def read_member_availabilities(
     fair_id: uuid.UUID, user_id: uuid.UUID, user: CurrentUser, db: DbSession
 ) -> Sequence[Availability]:
-    scope = authorized_scope(db, user, Fair, fair_id)
+    scope = _own_or_organized(db, user, Fair, fair_id, user_id)
     _require_member(db, scope.organization_id, user_id)
-    return _member_slots(db, fair_id, user_id)
+    return member_slots(db, fair_id, user_id)
 
 
 @router.put(
@@ -137,7 +131,7 @@ def replace_member_availabilities(
     user: CurrentUser,
     db: DbSession,
 ) -> Sequence[Availability]:
-    scope = authorized_scope(db, user, Fair, fair_id)
+    scope = _own_or_organized(db, user, Fair, fair_id, user_id)
     _require_member(db, scope.organization_id, user_id)
     fair = db.get_one(Fair, fair_id)
     earliest, latest = _fair_window(fair)
@@ -153,7 +147,7 @@ def replace_member_availabilities(
         for slot in body.slots
     )
     db.commit()
-    return _member_slots(db, fair_id, user_id)
+    return member_slots(db, fair_id, user_id)
 
 
 @router.get("/fairs/{fair_id}/volunteers")

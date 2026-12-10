@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import { api } from "@/lib/api/client";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
+import { memberRoles } from "@/lib/enums";
 import { choice, localizedText, text } from "@/lib/form-data";
 import { locales } from "@/lib/i18n/config";
 import { authHeaders } from "@/lib/session";
@@ -25,7 +26,12 @@ export async function createInvitation(
     {
       headers,
       params: { path: { organization_id: organizationId } },
-      body: { email: email ?? null, phone: phone ?? null, locale: choice(form, "locale", locales) ?? "fr" },
+      body: {
+        email: email ?? null,
+        phone: phone ?? null,
+        locale: choice(form, "locale", locales) ?? "fr",
+        role: choice(form, "role", memberRoles) ?? "volunteer",
+      },
     },
   );
   if (!response.ok || !data) return toErrorState(response.status, error);
@@ -94,6 +100,26 @@ export async function deleteSkill(skillId: string): Promise<ActionState> {
   const { error, response } = await api.DELETE("/api/v1/skills/{item_id}", {
     headers,
     params: { path: { item_id: skillId } },
+  });
+  if (!response.ok) return toErrorState(response.status, error);
+  refresh();
+  return success;
+}
+
+/** An organizer makes a volunteer an organizer, or the reverse; nobody changes their own role. */
+export async function changeMemberRole(
+  membershipId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const headers = await authHeaders();
+  if (!headers) return errorState("not_authenticated");
+  const role = choice(form, "role", memberRoles);
+  if (!role) return errorState("invalid", { role: "missing" });
+  const { error, response } = await api.PATCH("/api/v1/memberships/{membership_id}", {
+    headers,
+    params: { path: { membership_id: membershipId } },
+    body: { role },
   });
   if (!response.ok) return toErrorState(response.status, error);
   refresh();

@@ -95,9 +95,19 @@ export const availabilitySlots = [
 
 export type AvailabilitySlotKey = (typeof availabilitySlots)[number]["key"];
 
-/** Days a volunteer can declare: the day before the fair (set-up) to its last day. */
-export function availabilityDays(fair: { start_date: string; end_date: string }): string[] {
-  return daysBetween(addDays(fair.start_date, -1), fair.end_date);
+/** A fair lasts a few days: more boxes than this would only mean mistyped dates. */
+export const MAX_AVAILABILITY_DAYS = 31;
+
+/**
+ * Days a volunteer can declare: from the day before the fair (set-up) to its last day,
+ * past days left out, and never more than a month of boxes.
+ */
+export function availabilityDays(fair: { start_date: string; end_date: string }, today: string): string[] {
+  const setUp = addDays(fair.start_date, -1);
+  const first = setUp > today ? setUp : today;
+  if (first > fair.end_date) return [];
+  const last = addDays(first, MAX_AVAILABILITY_DAYS - 1);
+  return daysBetween(first, last < fair.end_date ? last : fair.end_date);
 }
 
 /**

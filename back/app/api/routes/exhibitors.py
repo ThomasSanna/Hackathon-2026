@@ -19,7 +19,7 @@ from app.models import (
     Membership,
     User,
 )
-from app.models.enums import LegalIdType
+from app.models.enums import LegalIdType, MemberRole
 from app.schemas.common import ReadModel
 from app.schemas.exhibitor import (
     ExhibitorCreate,
@@ -44,7 +44,7 @@ def _visible_ids(user: User) -> Select[uuid.UUID]:
         select(ExhibitorRegistration.exhibitor_id)
         .join(Fair, Fair.id == ExhibitorRegistration.fair_id)
         .join(Membership, Membership.organization_id == Fair.organization_id)
-        .where(Membership.user_id == user.id)
+        .where(Membership.user_id == user.id, Membership.role == MemberRole.ORGANIZER)
     )
 
 
@@ -63,7 +63,10 @@ def _visible_exhibitor(db: Session, user: User, exhibitor_id: uuid.UUID) -> Exhi
 def _ensure_organizer(db: Session, user: User) -> None:
     if user.is_platform_admin:
         return
-    if db.scalars(select(Membership.id).where(Membership.user_id == user.id)).first() is None:
+    organizer = select(Membership.id).where(
+        Membership.user_id == user.id, Membership.role == MemberRole.ORGANIZER
+    )
+    if db.scalars(organizer).first() is None:
         raise forbidden()
 
 

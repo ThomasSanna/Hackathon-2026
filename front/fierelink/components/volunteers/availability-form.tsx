@@ -7,7 +7,7 @@ import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { ActionState } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
-import { availabilityDays, availabilitySlots, toLocalInput } from "@/lib/fair-time";
+import { addDays, availabilityDays, availabilitySlots, toLocalInput } from "@/lib/fair-time";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill, formatDate, formatShortDate, formatTime } from "@/lib/i18n/format";
@@ -44,6 +44,7 @@ function sortSlots(slots: Slot[], days: string[]) {
 export function AvailabilityForm({
   id,
   fair,
+  today,
   slots,
   action,
   locale,
@@ -55,6 +56,8 @@ export function AvailabilityForm({
   /** Prefix of the field ids, unique on the page. */
   id: string;
   fair: { start_date: string; end_date: string };
+  /** Fair day of the request: past days are not offered. */
+  today: string;
   slots: Slot[];
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
   locale: Locale;
@@ -65,7 +68,8 @@ export function AvailabilityForm({
 }) {
   const { state, pending, onSubmit } = useFormAction(action);
   const { summary } = errorsOf(state, errors, { slots: t.availabilityHint });
-  const days = availabilityDays(fair);
+  const days = availabilityDays(fair, today);
+  const setUpDay = addDays(fair.start_date, -1);
   const { ticked, others } = sortSlots(slots, days);
 
   return (
@@ -74,12 +78,12 @@ export function AvailabilityForm({
       {state.status === "success" && <Notice tone="success">{doneMessage}</Notice>}
       <p className="text-lg">{t.availabilityHint}</p>
       <div className="grid gap-6 md:grid-cols-2">
-        {days.map((day, index) => {
+        {days.map((day) => {
           const label = formatDate(day, locale);
           return (
             <Fieldset
               key={day}
-              legend={index === 0 ? fill(t.availabilitySetupDay, { day: label }) : label}
+              legend={day === setUpDay ? fill(t.availabilitySetupDay, { day: label }) : label}
             >
               {availabilitySlots.map((slot) => (
                 <CheckboxField

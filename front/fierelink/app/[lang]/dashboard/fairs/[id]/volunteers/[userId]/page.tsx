@@ -7,6 +7,7 @@ import { DashboardSection } from "@/components/dashboard/shell";
 import { AvailabilityForm } from "@/components/volunteers/availability-form";
 import { MemberSkillsForm } from "@/components/volunteers/member-skills-form";
 import { api } from "@/lib/api/client";
+import { fairDay, requestTime } from "@/lib/fair-time";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, localized } from "@/lib/i18n/format";
 import { getFair, getMembers, getSkills } from "@/lib/planning-data";
@@ -81,6 +82,7 @@ async function VolunteerEditor({ params }: Props) {
           <AvailabilityForm
             id="volunteer-availability"
             fair={fair}
+            today={fairDay(requestTime().toISOString())}
             slots={slots}
             action={saveAvailabilities.bind(null, id, userId)}
             locale={locale}

@@ -21,7 +21,14 @@ from app.models import (
     Zone,
 )
 from app.models.enums import ShiftAssignmentStatus, TaskStatus
-from app.schemas.planning import MyAssignmentUpdate, MyShiftRead, MyTaskRead, MyTaskUpdate
+from app.schemas.planning import (
+    MyAssignmentUpdate,
+    MyShiftRead,
+    MyTaskRead,
+    MyTaskUpdate,
+    MyVolunteering,
+)
+from app.services.volunteer_profile import my_volunteering
 
 router = APIRouter(prefix="/me", tags=["volunteers"])
 
@@ -150,3 +157,9 @@ def update_my_task(
     task.status = body.status
     db.commit()
     return _my_task(task, fair)
+
+
+@router.get("/volunteering")
+def read_my_volunteering(user: CurrentUser, db: DbSession) -> list[MyVolunteering]:
+    """Skills to choose from and upcoming fairs, per organization, for the user's profile."""
+    return my_volunteering(db, user)

@@ -73,6 +73,8 @@ export const shiftAssignmentStatuses = [
   "no_show",
 ] as const satisfies readonly Schemas["ShiftAssignmentStatus"][];
 
+export const memberRoles = ["volunteer", "organizer"] as const satisfies readonly Schemas["MemberRole"][];
+
 export const taskStatuses = ["todo", "doing", "done"] as const satisfies readonly Schemas["TaskStatus"][];
 
 export const surveyChannels = [

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { type ErrorMessages, errorsOf, useFormAction } from "@/components/forms/use-form-action";
 import { Button, buttonClass } from "@/components/ui/button";
 import { ErrorSummary } from "@/components/ui/error-summary";
-import { Fieldset, SelectField, TextField } from "@/components/ui/fields";
+import { Fieldset, type Option, SelectField, TextField } from "@/components/ui/fields";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { ActionState } from "@/lib/api/errors";
@@ -70,6 +70,7 @@ export function InviteForm({
   action,
   locale,
   organizationName,
+  roles,
   t,
   common,
   errors,
@@ -77,6 +78,8 @@ export function InviteForm({
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
   locale: Locale;
   organizationName: string;
+  /** Volunteer first: it is the usual invitation and the safest default. */
+  roles: Option[];
   t: Dictionary["volunteers"];
   common: Dictionary["common"];
   errors: ErrorMessages;
@@ -119,6 +122,14 @@ export function InviteForm({
               error={field("phone")}
             />
           </div>
+          <SelectField
+            name="role"
+            id="invite-role"
+            label={t.inviteRole}
+            hint={t.roleHint}
+            defaultValue={roles[0]?.value}
+            options={roles}
+          />
           <SelectField
             name="locale"
             id="invite-locale"

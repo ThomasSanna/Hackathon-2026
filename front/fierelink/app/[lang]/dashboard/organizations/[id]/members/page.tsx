@@ -8,16 +8,18 @@ import { type BadgeTone, DashboardSection, EmptyState, StatusBadge } from "@/com
 import { ActionButton } from "@/components/forms/action-button";
 import { PageTitle } from "@/components/page-title";
 import { InviteForm } from "@/components/volunteers/invite-form";
+import { RoleForm } from "@/components/volunteers/role-form";
 import { SkillsCatalog } from "@/components/volunteers/skills-catalog";
 import { api } from "@/lib/api/client";
 import { allPages } from "@/lib/api/pages";
 import type { Schemas } from "@/lib/api/types";
+import { memberRoles } from "@/lib/enums";
 import { requestTime } from "@/lib/fair-time";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, formatShortDate } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
 
-import { createInvitation, createSkill, deleteSkill, revokeInvitation, updateSkill } from "./actions";
+import { changeMemberRole, createInvitation, createSkill, deleteSkill, revokeInvitation, updateSkill } from "./actions";
 
 type Props = PageProps<"/[lang]/dashboard/organizations/[id]/members">;
 
@@ -43,7 +45,9 @@ async function Members({ params }: Props) {
   const t = dict.volunteers;
   const { user, headers } = await requireUser(locale);
   const organization = user.organizations.find((item) => item.id === id);
-  if (!organization) notFound();
+  // Only organizers manage members; the API refuses volunteers as well.
+  if (organization?.role !== "organizer") notFound();
+  const roles = memberRoles.map((value) => ({ value, label: dict.enums.memberRole[value] }));
 
   const [members, invitations, skills] = await Promise.all([
     expectData(
@@ -99,6 +103,25 @@ async function Members({ params }: Props) {
         ),
     },
     {
+      key: "role",
+      header: t.memberRole,
+      cell: (member) =>
+        member.user_id === user.id ? (
+          dict.enums.memberRole[member.role]
+        ) : (
+          <RoleForm
+            id={member.membership_id}
+            name={member.full_name}
+            role={member.role}
+            roles={roles}
+            action={changeMemberRole.bind(null, member.membership_id)}
+            t={t}
+            common={dict.common}
+            errors={dict.errors}
+          />
+        ),
+    },
+    {
       key: "joined",
       header: t.memberJoined,
       cell: (member) => formatShortDate(member.joined_at, locale),
@@ -111,6 +134,11 @@ async function Members({ params }: Props) {
       header: t.invitationContact,
       isRowHeader: true,
       cell: (invitation) => [invitation.email, invitation.phone].filter(Boolean).join(" · "),
+    },
+    {
+      key: "role",
+      header: t.memberRole,
+      cell: (invitation) => dict.enums.memberRole[invitation.role],
     },
     {
       key: "state",
@@ -147,7 +175,7 @@ async function Members({ params }: Props) {
   return (
     <>
       <BackLink href={`/${locale}/dashboard`}>{dict.dashboard.backToDashboard}</BackLink>
-      <PageTitle intro={t.membersIntro}>{fill(t.membersTitle, { name: organization.name })}</PageTitle>
+      <PageTitle intro={t.roleHint}>{fill(t.membersTitle, { name: organization.name })}</PageTitle>
 
       <DashboardSection id="members-list" title={t.membersList}>
         {members.length === 0 ? (
@@ -168,6 +196,7 @@ async function Members({ params }: Props) {
           action={createInvitation.bind(null, id)}
           locale={locale}
           organizationName={organization.name}
+          roles={roles}
           t={t}
           common={dict.common}
           errors={dict.errors}

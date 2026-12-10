@@ -7,7 +7,6 @@ import { PageTitle } from "@/components/page-title";
 import { AvailabilityForm } from "@/components/volunteers/availability-form";
 import { MemberSkillsForm } from "@/components/volunteers/member-skills-form";
 import { api } from "@/lib/api/client";
-import { allPages } from "@/lib/api/pages";
 import { fairDay, requestTime } from "@/lib/fair-time";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, localized } from "@/lib/i18n/format";
@@ -23,72 +22,26 @@ async function Profile() {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   const t = dict.volunteers;
   const { user, headers } = await requireUser(locale);
+  // One request returns what a volunteer may see: their organizations' skills and upcoming fairs.
+  const organizations = expectData(await api.GET("/api/v1/me/volunteering", { headers }), locale);
   const today = fairDay(requestTime().toISOString());
-
-  const organizations = await Promise.all(
-    user.organizations.map(async (organization) => {
-      const [skills, mine, fairs] = await Promise.all([
-        allPages(async (limit, offset) =>
-          expectData(
-            await api.GET("/api/v1/organizations/{parent_id}/skills", {
-              headers,
-              params: { path: { parent_id: organization.id }, query: { limit, offset } },
-            }),
-            locale,
-          ),
-        ),
-        expectData(
-          await api.GET("/api/v1/organizations/{organization_id}/members/{user_id}/skills", {
-            headers,
-            params: { path: { organization_id: organization.id, user_id: user.id } },
-          }),
-          locale,
-        ),
-        allPages(async (limit, offset) =>
-          expectData(
-            await api.GET("/api/v1/organizations/{parent_id}/fairs", {
-              headers,
-              params: { path: { parent_id: organization.id }, query: { limit, offset } },
-            }),
-            locale,
-          ),
-        ),
-      ]);
-      const upcoming = fairs
-        .filter((fair) => fair.end_date >= today && fair.status !== "archived")
-        .sort((a, b) => a.start_date.localeCompare(b.start_date));
-      const availabilities = await Promise.all(
-        upcoming.map(async (fair) => ({
-          fair,
-          slots: expectData(
-            await api.GET("/api/v1/fairs/{fair_id}/members/{user_id}/availabilities", {
-              headers,
-              params: { path: { fair_id: fair.id, user_id: user.id } },
-            }),
-            locale,
-          ),
-        })),
-      );
-      return { organization, skills, mine, availabilities };
-    }),
-  );
 
   return (
     <>
       <BackLink href={`/${locale}/dashboard`}>{dict.dashboard.backToDashboard}</BackLink>
       <PageTitle intro={t.profileIntro}>{t.profileTitle}</PageTitle>
       {organizations.length === 0 && <EmptyState message={dict.dashboard.noOrganization} />}
-      {organizations.map(({ organization, skills, mine, availabilities }) => (
-        <div key={organization.id}>
+      {organizations.map((organization) => (
+        <div key={organization.organization_id}>
           <DashboardSection
-            id={`skills-${organization.id}`}
-            title={fill(t.skillsTitle, { organization: organization.name })}
+            id={`skills-${organization.organization_id}`}
+            title={fill(t.skillsTitle, { organization: organization.organization_name })}
           >
             <MemberSkillsForm
-              id={`skills-${organization.id}`}
-              skills={skills}
-              current={mine}
-              action={saveMemberSkills.bind(null, organization.id, user.id)}
+              id={`skills-${organization.organization_id}`}
+              skills={organization.skills}
+              current={organization.my_skills}
+              action={saveMemberSkills.bind(null, organization.organization_id, user.id)}
               locale={locale}
               doneMessage={t.skillsSaved}
               t={t}
@@ -96,22 +49,26 @@ async function Profile() {
               errors={dict.errors}
             />
           </DashboardSection>
-          {availabilities.length === 0 ? (
-            <DashboardSection id={`fairs-${organization.id}`} title={organization.name}>
+          {organization.fairs.length === 0 ? (
+            <DashboardSection
+              id={`fairs-${organization.organization_id}`}
+              title={organization.organization_name}
+            >
               <EmptyState message={t.noUpcomingFairs} />
             </DashboardSection>
           ) : (
-            availabilities.map(({ fair, slots }) => (
+            organization.fairs.map((fair) => (
               <DashboardSection
-                key={fair.id}
-                id={`availability-${fair.id}`}
+                key={fair.fair_id}
+                id={`availability-${fair.fair_id}`}
                 title={fill(t.availabilityTitle, { fair: localized(fair.name, locale) })}
               >
                 <AvailabilityForm
-                  id={`availability-${fair.id}`}
+                  id={`availability-${fair.fair_id}`}
                   fair={fair}
-                  slots={slots}
-                  action={saveAvailabilities.bind(null, fair.id, user.id)}
+                  today={today}
+                  slots={fair.slots}
+                  action={saveAvailabilities.bind(null, fair.fair_id, user.id)}
                   locale={locale}
                   doneMessage={t.availabilitySaved}
                   t={t}

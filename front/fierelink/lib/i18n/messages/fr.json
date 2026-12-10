@@ -7,7 +7,7 @@
     "skipToContent": "Aller au contenu principal",
     "mainNav": "Navigation principale",
     "home": "Accueil",
-    "organizerSpace": "Espace organisateur",
+    "organizerSpace": "Mon espace",
     "language": "Langue du site",
     "privacy": "Données personnelles",
     "footer": "FiereLink, l'outil des foires de Corse."
@@ -82,7 +82,8 @@
     "assignment_closed": "Ce créneau est déjà clôturé : il ne peut plus être modifié.",
     "ends_before_start": "L'heure de fin doit être après l'heure de début.",
     "nothing_selected": "Cochez au moins un élément.",
-    "missing_contact": "Indiquez une adresse e-mail ou un numéro de téléphone."
+    "missing_contact": "Indiquez une adresse e-mail ou un numéro de téléphone.",
+    "cannot_change_own_role": "Vous ne pouvez pas changer votre propre rôle : demandez à un autre organisateur."
   },
   "enums": {
     "activity": {
@@ -198,6 +199,10 @@
       "event": "Animation",
       "setup": "Montage",
       "teardown": "Démontage"
+    },
+    "memberRole": {
+      "organizer": "Organisateur",
+      "volunteer": "Bénévole"
     }
   },
   "home": {
@@ -631,7 +636,6 @@
     "timeRange": "{start} – {end}",
     "fairTimeHint": "Heure de la foire (heure de Paris).",
     "membersTitle": "Membres de {name}",
-    "membersIntro": "Tous les membres peuvent organiser la foire et s'inscrire comme bénévoles.",
     "membersList": "Membres",
     "noMembers": "Aucun membre pour le moment.",
     "memberName": "Nom",
@@ -835,6 +839,13 @@
     "taskUpdated": "La tâche a été mise à jour.",
     "shiftColumn": "Créneau",
     "fairLabel": "Foire",
-    "titleLegend": "Intitulé du créneau"
+    "titleLegend": "Intitulé du créneau",
+    "memberRole": "Rôle",
+    "roleHint": "Les organisateurs gèrent les foires de l'association. Les bénévoles voient seulement leurs créneaux et leurs tâches.",
+    "inviteRole": "Rôle de la personne invitée",
+    "saveRole": "Changer le rôle de {name}",
+    "roleSaved": "Le rôle a été modifié.",
+    "volunteerNote": "Vous êtes bénévole : retrouvez vos créneaux et vos tâches, et indiquez vos disponibilités.",
+    "roleLabel": "Votre rôle : {role}"
   }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { BackLink } from "@/components/back-link";
@@ -21,7 +22,11 @@ async function NewFairContent({ searchParams }: Props) {
   const [query, locale, dict] = await Promise.all([searchParams, getLocale(), getDictionary()]);
   const t = dict.dashboard;
   const { user } = await requireUser(locale);
-  const organizations = user.organizations.map((org) => ({ value: org.id, label: org.name }));
+  const organizations = user.organizations
+    .filter((org) => org.role === "organizer")
+    .map((org) => ({ value: org.id, label: org.name }));
+  // Volunteers create no fair: the page does not exist for them.
+  if (organizations.length === 0 && user.organizations.length > 0) notFound();
   const defaultOrganizationId = typeof query.organization === "string" ? query.organization : undefined;
 
   return (
