@@ -1,0 +1,47 @@
+import "server-only";
+
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+
+import { api } from "./api/client";
+import type { Locale } from "./i18n/config";
+
+const SESSION_COOKIE = "fl_session";
+
+export const secureCookie = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+} as const;
+
+export async function startSession(token: string, maxAgeSeconds: number): Promise<void> {
+  (await cookies()).set(SESSION_COOKIE, token, { ...secureCookie, maxAge: maxAgeSeconds });
+}
+
+export async function endSession(): Promise<void> {
+  (await cookies()).delete(SESSION_COOKIE);
+}
+
+export async function authHeaders(): Promise<{ Authorization: string } | undefined> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
+/** The logged-in organizer, or a redirect to the login page. */
+export async function requireUser(locale: Locale) {
+  const headers = await authHeaders();
+  if (!headers) redirect(`/${locale}/login`);
+  const { data, response } = await api.GET("/api/v1/auth/me", { headers });
+  if (response.status === 401) redirect(`/${locale}/login`);
+  if (!data) throw new Error(`Profile request failed with status ${response.status}`);
+  return { user: data, headers };
+}
+
+/** Data of an organizer request: the login page once the session ended, not-found when out of reach. */
+export function expectData<T>({ data, response }: { data?: T; response: Response }, locale: Locale): T {
+  if (data !== undefined) return data;
+  if (response.status === 401) redirect(`/${locale}/login`);
+  if (response.status === 403 || response.status === 404) notFound();
+  throw new Error(`API request failed with status ${response.status}`);
+}

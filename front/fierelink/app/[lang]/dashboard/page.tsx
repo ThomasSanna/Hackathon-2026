@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { FairDates } from "@/components/fair-card";
+import { PageTitle, SectionTitle } from "@/components/page-title";
+import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api/client";
+import { allPages } from "@/lib/api/pages";
+import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
+import { fill, localized } from "@/lib/i18n/format";
+import { expectData, requireUser } from "@/lib/session";
+
+import { logout } from "./actions";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDictionary()).dashboard.title };
+}
+
+async function Overview() {
+  const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
+  const t = dict.dashboard;
+  const { user, headers } = await requireUser(locale);
+  const organizations = await Promise.all(
+    user.organizations.map(async (organization) => ({
+      organization,
+      fairs: await allPages(async (limit, offset) =>
+        expectData(
+          await api.GET("/api/v1/organizations/{parent_id}/fairs", {
+            headers,
+            params: { path: { parent_id: organization.id }, query: { limit, offset } },
+          }),
+          locale,
+        ),
+      ),
+    })),
+  );
+
+  return (
+    <>
+      <PageTitle intro={fill(t.hello, { name: user.full_name })}>{t.title}</PageTitle>
+      <form action={logout.bind(null, locale)} className="mb-10">
+        <Button type="submit" variant="secondary">
+          {t.logout}
+        </Button>
+      </form>
+      <section aria-labelledby="organizations-title">
+        <SectionTitle id="organizations-title">{t.organizations}</SectionTitle>
+        {organizations.length === 0 && <p className="text-lg">{t.noOrganization}</p>}
+        <div className="space-y-8">
+          {organizations.map(({ organization, fairs }) => (
+            <section
+              key={organization.id}
+              aria-labelledby={`organization-${organization.id}`}
+              className="rounded-xl border-2 border-secondary p-5"
+            >
+              <h3 id={`organization-${organization.id}`} className="text-xl font-bold text-text-dark">
+                {organization.name}
+              </h3>
+              <h4 className="mt-4 text-lg font-semibold text-text-dark">{t.fairs}</h4>
+              {fairs.length === 0 ? (
+                <p className="text-lg">{t.noFairs}</p>
+              ) : (
+                <ul className="mt-2 space-y-3 text-lg">
+                  {fairs.map((fair) => {
+                    const name = localized(fair.name, locale);
+                    return (
+                      <li key={fair.id}>
+                        <Link
+                          href={`/${locale}/dashboard/fairs/${fair.id}`}
+                          className="font-semibold text-primary underline"
+                        >
+                          {fill(t.openFair, { name })}
+                        </Link>
+                        <br />
+                        <FairDates
+                          start={fair.start_date}
+                          end={fair.end_date}
+                          locale={locale}
+                          template={dict.common.dateRange}
+                        />
+                        {" · "}
+                        {dict.enums.fairStatus[fair.status]}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export default async function DashboardPage() {
+  const dict = await getDictionary();
+  return (
+    <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
+      <Overview />
+    </Suspense>
+  );
+}

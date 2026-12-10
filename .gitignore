@@ -16,6 +16,9 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Uploaded files (personal documents)
+back/uploads/
+
 # Editors / OS
 .DS_Store
 Thumbs.db

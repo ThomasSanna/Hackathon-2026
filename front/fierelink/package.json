@@ -8,13 +8,16 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "npm run lint && npm run typecheck"
+    "check": "npm run lint && npm run typecheck",
+    "api:types": "openapi-typescript http://127.0.0.1:8000/openapi.json --default-non-nullable false -o lib/api/schema.d.ts"
   },
   "dependencies": {
     "@serwist/next": "^9.6.0",
     "next": "16.5.1",
+    "openapi-fetch": "^0.17.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@serwist/turbopack": "^9.6.0",
@@ -25,6 +28,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "openapi-typescript": "^7.13.0",
     "serwist": "^9.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

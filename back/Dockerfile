@@ -20,7 +20,9 @@ ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1
 
 RUN groupadd --system --gid 1001 api \
- && useradd --system --uid 1001 --gid api --no-create-home api
+ && useradd --system --uid 1001 --gid api --no-create-home api \
+ && mkdir /app/uploads \
+ && chown api:api /app/uploads
 
 COPY --from=builder /app/.venv ./.venv
 COPY alembic.ini ./

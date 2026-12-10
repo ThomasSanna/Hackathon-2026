@@ -4,11 +4,12 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'FiereLink',
     short_name: 'FiereLink',
-    description: 'Description de la PWA',
+    description: 'Les foires de Corse : exposants, partenaires, visiteurs et organisateurs bénévoles.',
     start_url: '/',
+    lang: 'fr',
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#000000',
+    theme_color: '#5a3378',
     icons: [
       {
         src: '/icon-192x192.png',
