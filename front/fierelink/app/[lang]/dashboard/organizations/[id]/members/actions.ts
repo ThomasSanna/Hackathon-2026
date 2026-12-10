@@ -125,3 +125,16 @@ export async function changeMemberRole(
   refresh();
   return success;
 }
+
+/** Removes a member (platform admin) or leaves the organization (the member themselves). */
+export async function removeMember(membershipId: string): Promise<ActionState> {
+  const headers = await authHeaders();
+  if (!headers) return errorState("not_authenticated");
+  const { error, response } = await api.DELETE("/api/v1/memberships/{membership_id}", {
+    headers,
+    params: { path: { membership_id: membershipId } },
+  });
+  if (!response.ok) return toErrorState(response.status, error);
+  refresh();
+  return success;
+}

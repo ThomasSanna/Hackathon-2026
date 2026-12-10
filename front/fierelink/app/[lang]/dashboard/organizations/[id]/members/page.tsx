@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { BackLink } from "@/components/back-link";
 import { type Column, DataTable } from "@/components/dashboard/data-table";
 import { type BadgeTone, DashboardSection, EmptyState, StatusBadge } from "@/components/dashboard/shell";
 import { ActionButton } from "@/components/forms/action-button";
-import { PageTitle } from "@/components/page-title";
+import { ConfirmActionButton } from "@/components/forms/confirm-action-button";
 import { InviteForm } from "@/components/volunteers/invite-form";
 import { RoleForm } from "@/components/volunteers/role-form";
 import { SkillsCatalog } from "@/components/volunteers/skills-catalog";
@@ -19,7 +18,15 @@ import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, formatShortDate } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
 
-import { changeMemberRole, createInvitation, createSkill, deleteSkill, revokeInvitation, updateSkill } from "./actions";
+import {
+  changeMemberRole,
+  createInvitation,
+  createSkill,
+  deleteSkill,
+  removeMember,
+  revokeInvitation,
+  updateSkill,
+} from "./actions";
 
 type Props = PageProps<"/[lang]/dashboard/organizations/[id]/members">;
 
@@ -44,9 +51,16 @@ async function Members({ params }: Props) {
   const [{ id }, locale, dict] = await Promise.all([params, getLocale(), getDictionary()]);
   const t = dict.volunteers;
   const { user, headers } = await requireUser(locale);
-  const organization = user.organizations.find((item) => item.id === id);
-  // Only organizers manage members; the API refuses volunteers as well.
-  if (organization?.role !== "organizer") notFound();
+  const membership = user.organizations.find((item) => item.id === id);
+  // Only organizers manage members (platform admins count as organizers); the API refuses others too.
+  if (!user.is_platform_admin && membership?.role !== "organizer") notFound();
+  const organization = expectData(
+    await api.GET("/api/v1/organizations/{organization_id}", {
+      headers,
+      params: { path: { organization_id: id } },
+    }),
+    locale,
+  );
   const roles = memberRoles.map((value) => ({ value, label: dict.enums.memberRole[value] }));
 
   const [members, invitations, skills] = await Promise.all([
@@ -126,6 +140,29 @@ async function Members({ params }: Props) {
       header: t.memberJoined,
       cell: (member) => formatShortDate(member.joined_at, locale),
     },
+    {
+      key: "remove",
+      header: t.colActions,
+      cell: (member) => {
+        const isMe = member.user_id === user.id;
+        // The API lets a member leave; removing someone else is for platform admins.
+        if (!isMe && !user.is_platform_admin) return null;
+        const m = dict.members;
+        return (
+          <ConfirmActionButton
+            action={removeMember.bind(null, member.membership_id)}
+            label={isMe ? m.leave : m.remove}
+            accessibleLabel={isMe ? m.leave : fill(m.removeNamed, { name: member.full_name })}
+            question={isMe ? m.leaveQuestion : fill(m.removeQuestion, { name: member.full_name })}
+            confirmLabel={isMe ? m.confirmLeave : m.confirmRemove}
+            cancelLabel={dict.records.cancel}
+            pendingLabel={dict.common.sending}
+            errors={dict.errors}
+            errorTitle={dict.common.errorSummary}
+          />
+        );
+      },
+    },
   ];
 
   const invitationColumns: Column<Schemas["InvitationRead"]>[] = [
@@ -174,10 +211,8 @@ async function Members({ params }: Props) {
 
   return (
     <>
-      <BackLink href={`/${locale}/dashboard`}>{dict.dashboard.backToDashboard}</BackLink>
-      <PageTitle intro={t.roleHint}>{fill(t.membersTitle, { name: organization.name })}</PageTitle>
-
-      <DashboardSection id="members-list" title={t.membersList}>
+      {/* The association layout already shows the way back, its name and its tabs. */}
+      <DashboardSection id="members-list" title={fill(t.membersTitle, { name: organization.name })} intro={t.roleHint}>
         {members.length === 0 ? (
           <EmptyState message={t.noMembers} />
         ) : (

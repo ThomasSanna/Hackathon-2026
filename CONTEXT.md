@@ -179,9 +179,7 @@ From [AGENTS.md](AGENTS.md):
 - **Newsletter consent**: the visitor survey section refers to a `consents` / newsletter table for visitors who want next year's programme; that table is not defined in the schema yet.
 - **Suppliers and partners** are kept separate; a supplier who is also a partner would need a link later.
 - **Young volunteer statistics** were dropped with `users.birth_year`; to restore if the grant reports need them.
-- **AI assistant**: wanted by the client, depending on its cost; not designed yet.
-- **Not built yet in the front**: dashboard screens for the other modules (stands and map, volunteers and shifts, suppliers, grants, members and invitations), offline survey on the tablet.
-- **Not built yet in the back**: Klarna payment session and webhook (payments are recorded manually for now), stand suggestion algorithm, scheduling of the daily purge.
+- **AI assistant**: built and off by default. It drafts texts from the fair's public facts only, through any OpenAI-compatible server; the free option is Ollama with a small model on the server itself (no text leaves it, about 4 GB of RAM). The client decides whether to turn it on.
 - **Proofreading by native speakers**: Italian and Corsican texts of the interface, the e-mails and the demo data.
 
 ## 10. Document index

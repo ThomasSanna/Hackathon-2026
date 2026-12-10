@@ -3,6 +3,8 @@ from fastapi import APIRouter
 from app.api.crud import build_router
 from app.api.resources import RESOURCES
 from app.api.routes import (
+    admin,
+    assistant,
     auth,
     bookings,
     exhibitors,
@@ -11,6 +13,7 @@ from app.api.routes import (
     health,
     me,
     organizations,
+    payments,
     public_access,
     public_bookings,
     public_fairs,
@@ -29,6 +32,8 @@ api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
+api_router.include_router(admin.router)
+api_router.include_router(assistant.router)
 api_router.include_router(organizations.router)
 api_router.include_router(exhibitors.router)
 api_router.include_router(registrations.router)
@@ -46,5 +51,6 @@ api_router.include_router(public_sponsorships.router)
 api_router.include_router(public_bookings.router)
 api_router.include_router(public_access.router)
 api_router.include_router(public_surveys.router)
+api_router.include_router(payments.router)
 # Generic module CRUD last: the dedicated routes above take precedence on overlapping paths.
 api_router.include_router(build_router(RESOURCES))

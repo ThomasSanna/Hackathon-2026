@@ -16,10 +16,12 @@ from app.models.enums import SponsorshipStatus, VisualStatus
 from app.schemas.public import (
     Accepted,
     PublicOffer,
+    PublicPayment,
     PublicSponsorshipCreate,
     PublicSponsorshipRead,
 )
 from app.services.emails import LinkKind
+from app.services.payments import payment_summary
 from app.services.storage import DOCUMENTS, IMAGES, Folder
 
 router = APIRouter(prefix="/public", tags=["public"])
@@ -108,6 +110,7 @@ def _sponsorship_view(db: Session, sponsorship: Sponsorship) -> PublicSponsorshi
         has_logo=sponsorship.logo_path is not None,
         has_visual=sponsorship.visual_path is not None,
         is_displayed=sponsorship.is_displayed,
+        payment=PublicPayment.model_validate(payment_summary(db, sponsorship)),
     )
 
 

@@ -67,6 +67,9 @@ async function FairHeader({ params }: { params: Props["params"] }) {
           { href: `${base}/volunteers`, label: dict.volunteers.navVolunteers },
           { href: `${base}/shifts`, label: dict.volunteers.navShifts },
           { href: `${base}/tasks`, label: dict.volunteers.navTasks },
+          { href: `${base}/orders`, label: dict.orders.nav },
+          { href: `${base}/report`, label: dict.report.nav },
+          { href: `${base}/assistant`, label: dict.assistant.nav },
         ]}
       />
     </div>

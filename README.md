@@ -143,6 +143,19 @@ It runs ruff (lint and format), mypy (strict) and pytest on the back, then ESLin
 
 Tests recreate and migrate a `<POSTGRES_DB>_test` database at each run and roll every test back; they read the e-mails sent through the Mailpit API.
 
+### End-to-end tests (Playwright)
+
+They drive a real browser through the stack: forms sent by server actions, the personal link read from the e-mail, document uploads, the survey (including the volunteer tablet going offline), an invitation then a login, and the organizer screens. Each screen visited is also scanned for WCAG 2.1 AA problems (axe). They type only fictitious data.
+
+With the Docker stack up, the demo fair loaded (`seed-demo`) and a platform admin created, from `front/fierelink/`:
+
+```bash
+npx playwright install chromium   # once
+E2E_ADMIN_EMAIL=admin@example.org E2E_ADMIN_PASSWORD='…' npm run e2e
+```
+
+`E2E_BASE_URL` (default `http://localhost:3000`) and `MAILPIT_URL` (default `http://127.0.0.1:8025`) point elsewhere if needed. Every test shares one IP address: raise `PUBLIC_FORM_RATE_LIMIT` for the API if the suite runs several times within an hour. CI runs them on a fresh database against the production build.
+
 ## Database migrations
 
 1. Declare models on `app.db.base.Entity` (or `AnonymousEntity` for rows without timestamps) and export them from `app/models/__init__.py`, which `migrations/env.py` imports.
@@ -155,3 +168,39 @@ Tests recreate and migrate a `<POSTGRES_DB>_test` database at each run and roll 
    ```
 
 CI runs `alembic check` and fails if models and migrations diverge.
+
+## Online payment (Klarna)
+
+Exhibitors, partners and visitors pay from their personal page: the "Pay" button opens Klarna's hosted payment page, so no bank detail ever reaches FiereLink. When Klarna calls back (`/api/payments/klarna` on the front, forwarded to the API), the API asks Klarna for the real status before recording anything: a forged notification changes nothing. The personal page checks again when the payer comes back.
+
+Set `KLARNA_USERNAME` and `KLARNA_PASSWORD` (Klarna merchant portal) to turn it on; test with `KLARNA_API_URL=https://api.playground.klarna.com` first. Klarna only calls back over HTTPS: on a local machine, the payment is confirmed when the payer returns to their page. Cheques, transfers and cash are recorded by the organizers in the association's "Payments" tab.
+
+## Writing assistant (optional)
+
+Organizers get a first draft of an announcement, a call for volunteers, a grant summary or a social media post, from the public facts of the fair only (dates, places, programme). It is off until `AI_BASE_URL` is set, and works with any OpenAI-compatible server. The free option runs on the server itself, so no text leaves it: Ollama with a small model (`qwen2.5:3b`, about 4 GB of RAM; see the `ai` profile of `docker-compose.prod.yml`). Locally:
+
+```bash
+ollama pull qwen2.5:3b
+# .env: AI_BASE_URL=http://localhost:11434/v1
+```
+
+## Production
+
+`docker-compose.prod.yml` runs the whole platform on one server:
+
+- **Caddy** is the only service reachable from outside. It gets and renews the HTTPS certificate for `DOMAIN` (Let's Encrypt), redirects HTTP to HTTPS, adds the security headers, and sets `X-Forwarded-For` to the visitor's address, replacing whatever the browser sent; Next.js passes it on to the API, which trusts it from Next.js only (`FORWARDED_ALLOW_IPS`).
+- **scheduler** runs `purge-personal-data` once a day (GDPR retention periods); `docker compose -f docker-compose.prod.yml logs scheduler` shows what it erased.
+- The database, the API and Next.js publish no port. There is no Mailpit: e-mails leave through the SMTP server set in `.env`.
+
+1. Point the domain's DNS at the server, open ports 80 and 443.
+2. Copy `.env.example` to `.env` and fill it in: `ENVIRONMENT=production`, a new `JWT_SECRET_KEY`, strong database password, real SMTP, `DOMAIN`, `ACME_EMAIL`, `CORS_ORIGINS=["https://<domain>"]`, and Klarna or the assistant if wanted. `.env` stays on the server, never in git.
+3. Start, then create the first platform administrator:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.prod.yml exec back python -m app.cli create-admin --email you@example.org --full-name "Your Name"
+   ```
+
+4. Back up the `pgdata` and `uploads` volumes every day (for example `pg_dump` from the `db` container and a copy of the volume), and keep the backups encrypted: they hold personal data.
+
+The API applies the database migrations at each start. CI builds and tests every change; deployment stays manual (no CD).

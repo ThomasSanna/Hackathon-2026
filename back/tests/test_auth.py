@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Membership, Organization, User
+from app.models import Fair, Membership, Organization, User
 from tests.support import PASSWORD, Mailbox, auth_header
 
 
@@ -155,3 +155,57 @@ def test_organizer_cannot_invite_into_another_organization(
     )
 
     assert response.status_code == 404
+
+
+def test_deactivated_account_is_blocked_until_reactivated(
+    client: TestClient,
+    make_user: Callable[..., User],
+    make_organization: Callable[[str], Organization],
+) -> None:
+    organization = make_organization("a-leva")
+    admin = make_user(admin=True)
+    user = make_user(organization=organization)
+    token_headers = auth_header(user)
+    login = {"email": user.email, "password": PASSWORD}
+
+    deactivated = client.post(f"/api/v1/users/{user.id}/deactivate", headers=auth_header(admin))
+    refused_login = client.post("/api/v1/auth/login", json=login)
+    refused_token = client.get("/api/v1/auth/me", headers=token_headers)
+    self_deactivate = client.post(
+        f"/api/v1/users/{admin.id}/deactivate", headers=auth_header(admin)
+    )
+    memberships = client.get(f"/api/v1/users/{user.id}/memberships", headers=auth_header(admin))
+    client.post(f"/api/v1/users/{user.id}/reactivate", headers=auth_header(admin))
+    accepted_login = client.post("/api/v1/auth/login", json=login)
+
+    assert deactivated.status_code == 200
+    assert deactivated.json()["deactivated_at"] is not None
+    assert refused_login.status_code == 403
+    assert refused_login.json()["detail"] == "account_deactivated"
+    assert refused_token.status_code == 401
+    assert self_deactivate.status_code == 409
+    assert [m["organization_name"] for m in memberships.json()] == ["A-Leva"]
+    assert accepted_login.status_code == 200
+
+
+def test_admin_searches_users_and_lists_every_fair(
+    client: TestClient,
+    make_user: Callable[..., User],
+    make_organization: Callable[[str], Organization],
+    make_fair: Callable[..., Fair],
+) -> None:
+    admin = make_user(admin=True)
+    make_fair(make_organization("a-leva"), "festa")
+    make_fair(make_organization("other"), "fiera")
+    organizer = make_user()
+
+    users = client.get("/api/v1/users", params={"q": organizer.email}, headers=auth_header(admin))
+    fairs = client.get("/api/v1/admin/fairs", headers=auth_header(admin))
+    refused = client.get("/api/v1/admin/fairs", headers=auth_header(organizer))
+
+    assert [u["id"] for u in users.json()] == [str(organizer.id)]
+    assert {(f["slug"], f["organization_name"]) for f in fairs.json()} == {
+        ("festa", "A-Leva"),
+        ("fiera", "Other"),
+    }
+    assert refused.status_code == 403

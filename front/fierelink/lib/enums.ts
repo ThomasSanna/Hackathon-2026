@@ -83,6 +83,82 @@ export const surveyChannels = [
   "volunteer_tablet",
 ] as const satisfies readonly Schemas["SurveyChannel"][];
 
+export const supplyCategories = [
+  "drinks",
+  "food",
+  "tent_rental",
+  "toilet_rental",
+  "kids_entertainment",
+  "security",
+  "sound_light",
+  "other",
+] as const satisfies readonly Schemas["SupplyCategory"][];
+
+export const orderStatuses = [
+  "to_order",
+  "ordered",
+  "confirmed",
+  "delivered",
+  "returned",
+  "cancelled",
+] as const satisfies readonly Schemas["OrderStatus"][];
+
+export const orderDocumentTypes = [
+  "quote",
+  "invoice",
+  "delivery_note",
+] as const satisfies readonly Schemas["OrderDocumentType"][];
+
+export const funderTypes = ["public", "private", "eu"] as const satisfies readonly Schemas["FunderType"][];
+
+export const grantApplicationStatuses = [
+  "to_prepare",
+  "in_progress",
+  "submitted",
+  "granted",
+  "partially_granted",
+  "rejected",
+  "report_due",
+  "closed",
+] as const satisfies readonly Schemas["GrantApplicationStatus"][];
+
+export const documentScopes = [
+  "exhibitor",
+  "organization",
+  "grant",
+] as const satisfies readonly Schemas["DocumentScope"][];
+
+export const paymentMethods = [
+  "cheque",
+  "transfer",
+  "cash",
+  "klarna",
+] as const satisfies readonly Schemas["PaymentMethod"][];
+
+export const paymentStatuses = [
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+] as const satisfies readonly Schemas["PaymentStatus"][];
+
+export const payableTypes = [
+  "registration",
+  "sponsorship",
+  "booking",
+  "grant",
+] as const satisfies readonly Schemas["PayableType"][];
+
+export const locales = ["fr", "it", "co"] as const satisfies readonly Schemas["Locale"][];
+
+export const assistantTasks = [
+  "announcement",
+  "volunteer_call",
+  "social_post",
+  "grant_summary",
+  "free",
+] as const satisfies readonly Schemas["AssistantTask"][];
+
 export const programCategories = [
   "concert",
   "demo",

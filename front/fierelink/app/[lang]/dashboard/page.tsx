@@ -48,6 +48,13 @@ async function Overview() {
           {t.logout}
         </Button>
       </form>
+      {user.is_platform_admin && (
+        <p className="mb-10">
+          <ButtonLink href={`/${locale}/dashboard/admin`} variant="secondary">
+            {dict.admin.open}
+          </ButtonLink>
+        </p>
+      )}
       <section aria-labelledby="volunteering-title" className="mb-10">
         <SectionTitle id="volunteering-title">{dict.volunteers.homeTitle}</SectionTitle>
         <div className="flex flex-wrap gap-3">
@@ -78,6 +85,9 @@ async function Overview() {
                 </div>
                 {organization.role === "organizer" && (
                   <div className="flex flex-wrap gap-3">
+                    <ButtonLink href={`/${locale}/dashboard/organizations/${organization.id}`} variant="secondary">
+                      {fill(dict.organization.manage, { name: organization.name })}
+                    </ButtonLink>
                     <ButtonLink
                       href={`/${locale}/dashboard/organizations/${organization.id}/members`}
                       variant="secondary"

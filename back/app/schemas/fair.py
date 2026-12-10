@@ -66,6 +66,10 @@ class FairRead(EntityRead):
     has_cover_image: Present = file_flag("cover_image_path")
 
 
+class AdminFairRead(FairRead):
+    organization_name: str
+
+
 class FairPricingWrite(InputModel):
     base_fee: Money
     base_meters: Meters

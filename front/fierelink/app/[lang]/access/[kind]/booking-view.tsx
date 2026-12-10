@@ -1,9 +1,11 @@
 import { Facts } from "@/components/facts";
+import { PaymentPanel } from "@/components/payment/payment-panel";
 import { api } from "@/lib/api/client";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { formatMoney } from "@/lib/i18n/format";
 
+import { startPayment } from "./actions";
 import { AccessTitle } from "./access-title";
 import { NoLink } from "./no-link";
 
@@ -33,6 +35,12 @@ export async function BookingView({
     <>
       <AccessTitle title={t.bookingTitle} fair={booking.fair} locale={locale} dict={dict} />
       <Facts items={facts} />
+      <PaymentPanel
+        payment={booking.payment}
+        pay={startPayment.bind(null, "booking", locale)}
+        locale={locale}
+        dict={dict}
+      />
     </>
   );
 }

@@ -49,3 +49,17 @@ export function integer(form: FormData, name: string): number | undefined {
   if (!raw) return undefined;
   return /^-?\d+$/.test(raw) ? Number.parseInt(raw, 10) : Number.NaN;
 }
+
+/**
+ * A calendar day sent as a timestamp: midday UTC keeps the picked day in every European time
+ * zone. Undefined when the field is empty.
+ */
+export function dayTimestamp(form: FormData, name: string): string | undefined {
+  const day = text(form, name);
+  return day ? `${day}T12:00:00Z` : undefined;
+}
+
+/** "YYYY-MM-DD" of an API timestamp or date, for the value of a date input. */
+export function dayOf(value: string | null | undefined): string {
+  return value ? value.slice(0, 10) : "";
+}

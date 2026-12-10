@@ -60,6 +60,9 @@ def login(body: LoginRequest, db: DbSession) -> TokenResponse:
         burn_password_check(body.password)
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid_credentials")
+    # Said only to someone who knows the password, so it reveals nothing to others.
+    if user.deactivated_at is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="account_deactivated")
     user.last_login_at = datetime.now(UTC)
     db.commit()
     return _token_response(user)

@@ -46,3 +46,31 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Printed reports (grant report): only the content, in black on white. */
+@media print {
+  header,
+  nav,
+  footer,
+  form,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    color: #000000;
+    background: #ffffff;
+    font-size: 11pt;
+  }
+
+  section,
+  table,
+  tr {
+    break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none;
+    color: #000000;
+  }
+}

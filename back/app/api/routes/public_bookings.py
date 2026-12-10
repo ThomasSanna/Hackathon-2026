@@ -9,8 +9,9 @@ from app.api.deps import AccessToken, DbSession, PublicFormGuard
 from app.api.routes.public_fairs import fair_ref
 from app.core.errors import conflict
 from app.models import Fair, VisitorBooking
-from app.schemas.public import Accepted, PublicBookingCreate, PublicBookingRead
+from app.schemas.public import Accepted, PublicBookingCreate, PublicBookingRead, PublicPayment
 from app.services.emails import LinkKind
+from app.services.payments import payment_summary
 from app.services.pricing import booking_amount, booking_anonymize_after
 
 router = APIRouter(prefix="/public", tags=["public"])
@@ -59,4 +60,5 @@ def read_my_booking(token: AccessToken, db: DbSession) -> PublicBookingRead:
         amount=booking.amount,
         status=booking.status,
         created_at=booking.created_at,
+        payment=PublicPayment.model_validate(payment_summary(db, booking)),
     )
