@@ -227,6 +227,24 @@ class MyShiftRead(ReadModel):
     contact_phone: str | None
 
 
+class OpenShiftRead(ReadModel):
+    """A shift that still needs people, which the volunteer can take on their own."""
+
+    shift_id: uuid.UUID
+    title: dict[Locale, str]
+    starts_at: datetime
+    ends_at: datetime
+    fair_id: uuid.UUID
+    fair_name: dict[Locale, str]
+    organization_name: str
+    zone_name: dict[Locale, str] | None
+    site_name: str | None
+    required_skill_label: dict[Locale, str] | None
+    missing_count: int
+    # None when no skill is asked for.
+    has_required_skill: bool | None
+
+
 class MyAssignmentUpdate(InputModel):
     status: Literal[ShiftAssignmentStatus.ACCEPTED, ShiftAssignmentStatus.DECLINED]
 

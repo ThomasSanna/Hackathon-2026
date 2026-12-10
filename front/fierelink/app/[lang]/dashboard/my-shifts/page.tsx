@@ -6,6 +6,7 @@ import { BackLink } from "@/components/back-link";
 import { type BadgeTone, DashboardSection, DetailCard, EmptyState, StatusBadge } from "@/components/dashboard/shell";
 import { ActionButton } from "@/components/forms/action-button";
 import { PageTitle } from "@/components/page-title";
+import { type OpenShiftItem, OpenShiftList } from "@/components/volunteers/open-shift-list";
 import { timeRange } from "@/components/volunteers/shift-summary";
 import { api } from "@/lib/api/client";
 import type { Schemas } from "@/lib/api/types";
@@ -14,7 +15,7 @@ import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, formatDate, localized } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
 
-import { respondToShift, updateMyTask } from "@/app/[lang]/dashboard/me/actions";
+import { respondToShift, takeOpenShift, updateMyTask } from "@/app/[lang]/dashboard/me/actions";
 
 type Props = PageProps<"/[lang]/dashboard/my-shifts">;
 
@@ -36,7 +37,7 @@ async function MyShifts({ searchParams }: Props) {
   const t = dict.volunteers;
   const { headers } = await requireUser(locale);
   const includePast = query.past === "1";
-  const [shifts, tasks] = await Promise.all([
+  const [shifts, tasks, open] = await Promise.all([
     expectData(
       await api.GET("/api/v1/me/shifts", {
         headers,
@@ -45,8 +46,27 @@ async function MyShifts({ searchParams }: Props) {
       locale,
     ),
     expectData(await api.GET("/api/v1/me/tasks", { headers }), locale),
+    expectData(await api.GET("/api/v1/me/open-shifts", { headers }), locale),
   ]);
   const today = fairDay(requestTime().toISOString());
+  const openShifts: OpenShiftItem[] = open.map((shift) => {
+    const zone = shift.zone_name ? localized(shift.zone_name, locale) : "";
+    const skill = shift.required_skill_label ? localized(shift.required_skill_label, locale) : "";
+    return {
+      id: shift.shift_id,
+      title: localized(shift.title, locale),
+      when: `${formatDate(shift.starts_at, locale)}, ${timeRange(shift, locale, t)}`,
+      place: [zone, shift.site_name].filter(Boolean).join(", "),
+      fair: `${localized(shift.fair_name, locale)} (${shift.organization_name})`,
+      places: fill(t.placesLeft, { count: shift.missing_count }),
+      skill: skill
+        ? {
+            text: shift.has_required_skill ? t.hasSkill : fill(t.lacksSkill, { skill }),
+            ok: Boolean(shift.has_required_skill),
+          }
+        : undefined,
+    };
+  });
   const base = `/${locale}/dashboard/my-shifts`;
   const button = { pendingLabel: dict.common.sending, errors: dict.errors, errorTitle: dict.common.errorSummary };
 
@@ -187,6 +207,21 @@ async function MyShifts({ searchParams }: Props) {
             ))}
           </ul>
         )}
+      </DashboardSection>
+
+      <DashboardSection id="open-shifts" title={t.openShiftsTitle} intro={t.openShiftsIntro}>
+        <OpenShiftList
+          shifts={openShifts}
+          take={takeOpenShift}
+          labels={{
+            take: t.takeShift,
+            takeNamed: t.takeShiftNamed,
+            taken: t.shiftTaken,
+            empty: t.noOpenShifts,
+            sending: dict.common.sending,
+          }}
+          errors={dict.errors}
+        />
       </DashboardSection>
     </>
   );

@@ -623,6 +623,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/open-shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Open Shifts
+         * @description Shifts still missing people that the user can take, soonest first.
+         */
+        get: operations["list_open_shifts_api_v1_me_open_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/open-shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Open Shift
+         * @description The volunteer takes the shift: accepted at once, the organizers see it in the schedule.
+         */
+        post: operations["take_open_shift_api_v1_me_open_shifts__shift_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/shift-assignments/{assignment_id}": {
         parameters: {
             query?: never;
@@ -4028,6 +4068,56 @@ export interface components {
             my_skills: components["schemas"]["MemberSkillRead"][];
             /** Fairs */
             fairs: components["schemas"]["MyFairAvailability"][];
+        };
+        /**
+         * OpenShiftRead
+         * @description A shift that still needs people, which the volunteer can take on their own.
+         */
+        OpenShiftRead: {
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Organization Name */
+            organization_name: string;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Required Skill Label */
+            required_skill_label: {
+                [key: string]: string;
+            } | null;
+            /** Missing Count */
+            missing_count: number;
+            /** Has Required Skill */
+            has_required_skill: boolean | null;
         };
         /** OrderCreate */
         OrderCreate: {
@@ -8575,6 +8665,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyShiftRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_open_shifts_api_v1_me_open_shifts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenShiftRead"][];
+                };
+            };
+        };
+    };
+    take_open_shift_api_v1_me_open_shifts__shift_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftRead"];
                 };
             };
             /** @description Validation Error */

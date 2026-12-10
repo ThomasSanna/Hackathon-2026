@@ -83,7 +83,10 @@
     "ends_before_start": "L'ora di fine deve essere dopo l'ora di inizio.",
     "nothing_selected": "Seleziona almeno un elemento.",
     "missing_contact": "Indica un indirizzo e-mail o un numero di telefono.",
-    "cannot_change_own_role": "Non puoi cambiare il tuo ruolo: chiedi a un altro organizzatore."
+    "cannot_change_own_role": "Non puoi cambiare il tuo ruolo: chiedi a un altro organizzatore.",
+    "shift_full": "Questo turno è già completo. Scegline un altro.",
+    "shift_conflict": "Sei già previsto/a in un altro turno a quell'ora.",
+    "already_signed_up": "Sei già iscritto/a a questo turno."
   },
   "enums": {
     "activity": {
@@ -846,6 +849,15 @@
     "saveRole": "Cambia il ruolo di {name}",
     "roleSaved": "Il ruolo è stato modificato.",
     "volunteerNote": "Sei volontario: trova i tuoi turni e compiti, e indica le tue disponibilità.",
-    "roleLabel": "Il tuo ruolo: {role}"
+    "roleLabel": "Il tuo ruolo: {role}",
+    "openShiftsTitle": "Turni in cui mancano persone",
+    "openShiftsIntro": "Scegli un turno che ti va bene: sei iscritto/a subito e gli organizzatori vengono avvisati.",
+    "noOpenShifts": "Nessun turno da coprire per ora. Torna più tardi!",
+    "takeShift": "Prendo questo turno",
+    "takeShiftNamed": "Prendo il turno {name}",
+    "shiftTaken": "Preso nota, grazie! Il turno compare in «I miei turni».",
+    "placesLeft": "{count} posto/i libero/i",
+    "hasSkill": "Hai questa competenza",
+    "lacksSkill": "Competenza richiesta: {skill}"
   }
 }

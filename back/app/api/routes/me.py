@@ -4,7 +4,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, status
 from sqlalchemy import Select, select
 
 from app.api.deps import CurrentUser, DbSession
@@ -27,7 +27,9 @@ from app.schemas.planning import (
     MyTaskRead,
     MyTaskUpdate,
     MyVolunteering,
+    OpenShiftRead,
 )
+from app.services.shift_signup import open_shifts, sign_up
 from app.services.volunteer_profile import my_volunteering
 
 router = APIRouter(prefix="/me", tags=["volunteers"])
@@ -92,6 +94,20 @@ def list_my_shifts(
     if not include_past:
         statement = statement.where(Shift.ends_at >= datetime.now(UTC))
     return [_my_shift(db, *row) for row in db.execute(statement)]
+
+
+@router.get("/open-shifts")
+def list_open_shifts(user: CurrentUser, db: DbSession) -> list[OpenShiftRead]:
+    """Shifts still missing people that the user can take, soonest first."""
+    return open_shifts(db, user, datetime.now(UTC))
+
+
+@router.post("/open-shifts/{shift_id}", status_code=status.HTTP_201_CREATED)
+def take_open_shift(shift_id: uuid.UUID, user: CurrentUser, db: DbSession) -> MyShiftRead:
+    """The volunteer takes the shift: accepted at once, the organizers see it in the schedule."""
+    assignment = sign_up(db, user, shift_id, datetime.now(UTC))
+    row = db.execute(_my_assignments(user).where(ShiftAssignment.id == assignment.id)).one()
+    return _my_shift(db, *row)
 
 
 @router.patch("/shift-assignments/{assignment_id}")

@@ -109,3 +109,16 @@ export async function updateMyTask(taskId: string, _: ActionState, form: FormDat
   refresh();
   return success;
 }
+
+/** A volunteer takes a shift that still needs people: accepted at once. */
+export async function takeOpenShift(shiftId: string): Promise<ActionState> {
+  const headers = await authHeaders();
+  if (!headers) return errorState("not_authenticated");
+  const { error, response } = await api.POST("/api/v1/me/open-shifts/{shift_id}", {
+    headers,
+    params: { path: { shift_id: shiftId } },
+  });
+  if (!response.ok) return toErrorState(response.status, error);
+  refresh();
+  return success;
+}

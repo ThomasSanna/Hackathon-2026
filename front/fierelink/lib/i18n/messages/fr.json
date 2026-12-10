@@ -83,7 +83,10 @@
     "ends_before_start": "L'heure de fin doit être après l'heure de début.",
     "nothing_selected": "Cochez au moins un élément.",
     "missing_contact": "Indiquez une adresse e-mail ou un numéro de téléphone.",
-    "cannot_change_own_role": "Vous ne pouvez pas changer votre propre rôle : demandez à un autre organisateur."
+    "cannot_change_own_role": "Vous ne pouvez pas changer votre propre rôle : demandez à un autre organisateur.",
+    "shift_full": "Ce créneau est déjà complet. Choisissez-en un autre.",
+    "shift_conflict": "Vous êtes déjà prévu(e) sur un autre créneau à cette heure-là.",
+    "already_signed_up": "Vous êtes déjà inscrit(e) sur ce créneau."
   },
   "enums": {
     "activity": {
@@ -846,6 +849,15 @@
     "saveRole": "Changer le rôle de {name}",
     "roleSaved": "Le rôle a été modifié.",
     "volunteerNote": "Vous êtes bénévole : retrouvez vos créneaux et vos tâches, et indiquez vos disponibilités.",
-    "roleLabel": "Votre rôle : {role}"
+    "roleLabel": "Votre rôle : {role}",
+    "openShiftsTitle": "Créneaux où il manque du monde",
+    "openShiftsIntro": "Choisissez un créneau qui vous convient : vous êtes inscrit(e) tout de suite et les organisateurs sont prévenus.",
+    "noOpenShifts": "Aucun créneau à pourvoir pour le moment. Revenez plus tard !",
+    "takeShift": "Je prends ce créneau",
+    "takeShiftNamed": "Je prends le créneau {name}",
+    "shiftTaken": "C'est noté, merci ! Le créneau apparaît dans « Mes créneaux ».",
+    "placesLeft": "{count} place(s) libre(s)",
+    "hasSkill": "Vous avez cette compétence",
+    "lacksSkill": "Compétence souhaitée : {skill}"
   }
 }
