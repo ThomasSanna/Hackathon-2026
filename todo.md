@@ -73,32 +73,32 @@ Already done (merged in `dev`): data model and migration, JWT auth and invitatio
 
 ## Person 4: payments, logistics, grants and quality
 
-- [ ] **P1** Klarna:
+- [x] **P1** Klarna:
   - payment session for bookings, then registrations and sponsorships;
   - webhook that records the payment;
   - "pay" buttons on the personal-link pages.
 
   No card data on our servers.
-- [ ] **P1** Suppliers and orders: supplier records, orders with lines, quote, delivery and return, order documents.
-- [ ] **P1** Grants:
+- [x] **P1** Suppliers and orders: supplier records, orders with lines, quote, delivery and return, order documents.
+- [x] **P1** Grants:
   - funders, calls and applications;
   - administrative documents uploaded once;
   - budget, volunteer valuation and activity report generated from the other modules.
-- [ ] **P1** Platform admin screens: organizations, users (create, deactivate, assign), every fair.
-- [ ] **P1** End-to-end browser tests (Playwright) of the client flows not yet tested in a browser:
+- [x] **P1** Platform admin screens: organizations, users (create, deactivate, assign), every fair.
+- [x] **P1** End-to-end browser tests (Playwright) of the client flows not yet tested in a browser:
   - forms through server actions;
   - personal link from the e-mail;
   - document upload;
   - survey navigation;
   - invitation then login.
-- [ ] **P1** Production setup:
+- [x] **P1** Production setup:
   - schedule `purge-personal-data` once a day;
   - reverse proxy that sets `X-Forwarded-For` (see README);
   - HTTPS;
   - environment variables.
-- [ ] **P2** Offline survey on the volunteer's tablet (PWA): store answers locally and send them when back online.
-- [ ] **P2** Logistics: parking capacity, public reception, security, shown on the map.
-- [ ] **P2** AI assistant, if its cost is acceptable to the client.
+- [x] **P2** Offline survey on the volunteer's tablet (PWA): store answers locally and send them when back online.
+- [x] **P2** Logistics: parking capacity, public reception, security, shown on the map.
+- [x] **P2** AI assistant, if its cost is acceptable to the client.
 
 ## Together, before the pitch
 
