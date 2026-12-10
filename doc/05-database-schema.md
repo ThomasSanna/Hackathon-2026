@@ -40,6 +40,11 @@ erDiagram
     organizations ||--o{ grant_applications : ""
     funders ||--o{ grant_applications : ""
     organizations ||--o{ organization_documents : ""
+    fairs ||--o{ surveys : ""
+    surveys ||--o{ survey_questions : ""
+    survey_questions ||--o{ survey_question_options : ""
+    surveys ||--o{ survey_responses : ""
+    survey_responses ||--o{ survey_answers : ""
 ```
 
 ## 1. Associations, comptes et paramétrage
@@ -135,6 +140,41 @@ Données générées automatiquement pour un dossier :
 | Table | Colonnes principales |
 |---|---|
 | `payments` | organization_id, payable_type (`registration`, `sponsorship`, `grant`), payable_id, amount, method (`klarna`, `cheque`, `transfer`, `cash`), reference (n° de chèque ou id Klarna), status (`pending`, `paid`, `failed`, `refunded`), received_at, cashed_at |
+
+## 9. Sondage visiteurs
+
+Objectif : connaître le public de chaque foire (âge, provenance, comment il a connu la foire…) pour mieux cibler la communication. Le sondage est anonyme : aucun compte, aucun nom, aucune adresse IP stockée.
+
+| Table | Colonnes principales |
+|---|---|
+| `survey_templates` | organization_id, name, description. Modèle réutilisé d'une édition à l'autre pour comparer les années |
+| `surveys` | fair_id, template_id (nullable), title (JSONB), public_slug (lien et QR code), status (`draft`, `open`, `closed`), opens_at, closes_at |
+| `survey_questions` | survey_id (ou template_id), position, type (`single_choice`, `multiple_choice`, `scale_1_5`, `number`, `short_text`), label (JSONB), help_text (JSONB), required, stat_key (nullable) |
+| `survey_question_options` | question_id, position, code, label (JSONB) |
+| `survey_responses` | survey_id, submitted_on (date seule, sans heure), locale, channel (`qr_code`, `link`, `volunteer_tablet`) |
+| `survey_answers` | response_id, question_id, option_id (nullable), value_number (nullable), value_text (nullable, 300 caractères max) |
+
+`stat_key` identifie les questions standard, pour que les statistiques se comparent entre éditions et entre associations même si le libellé change :
+
+| stat_key | Exemple de choix |
+|---|---|
+| `age_bracket` | moins de 18, 18–25, 26–40, 41–60, 61–75, plus de 75 |
+| `discovery_channel` (choix multiple) | bouche-à-oreille, Facebook, Instagram, affiche, livret, presse, radio, office de tourisme, panneau routier, exposant, autre |
+| `origin` | commune ou alentours, reste du département, autre département de Corse, France continentale, Italie, autre pays |
+| `group_type` | seul, en couple, en famille avec enfants, entre amis, en groupe organisé |
+| `visit_count` | première visite, 2 à 5 fois, plus de 5 fois |
+| `stay` | journée, nuit dans un hébergement local, résident |
+| `satisfaction` | échelle de 1 à 5 |
+| `next_year` | texte court : ce qu'ils aimeraient trouver l'an prochain |
+
+Règles :
+
+- **Anonymat** : pas de lien avec `users`. Un visiteur qui veut recevoir le programme de l'an prochain s'inscrit à part (table `consents` / newsletter), sans lien avec ses réponses.
+- **Doublons** : un marqueur local dans le navigateur et une limite de débit en mémoire, sans conserver l'IP.
+- **Mode tablette** : un bénévole peut faire remplir le sondage sur une tablette à l'entrée, hors connexion (PWA), pour les visiteurs peu à l'aise avec le téléphone.
+- **Accessibilité** : 8 questions maximum, une question par écran, gros boutons, disponible en français, italien et corse.
+- **Statistiques** : agrégées par foire, par édition et par `stat_key`, avec croisements (ex. canal de découverte × tranche d'âge). Un croisement de moins de 5 réponses n'est pas affiché, pour éviter de reconnaître quelqu'un.
+- **Texte libre** : peut contenir des données personnelles malgré la consigne. Visible par les organisateurs uniquement, exclu des exports publics, supprimé après 2 ans. Les réponses à choix sont conservées sans limite car anonymes.
 
 ## Reprise des fichiers existants
 
