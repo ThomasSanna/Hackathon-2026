@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import { type ErrorMessages, errorsOf, useFormAction } from "@/components/forms/use-form-action";
 import { ErrorSummary } from "@/components/ui/error-summary";
@@ -24,6 +24,7 @@ export function CrudForm({
   pendingLabel,
   doneMessage,
   extraActions,
+  resetOnSuccess = false,
   children,
 }: {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
@@ -33,17 +34,29 @@ export function CrudForm({
   errorTitle: string;
   submitLabel: string;
   pendingLabel: string;
-  doneMessage?: string;
+  /** Static text, or text chosen from the message the action returned. */
+  doneMessage?: string | ((message?: string) => string);
   extraActions?: ReactNode;
+  /** Empty the fields once saved, for forms that add a new item each time. */
+  resetOnSuccess?: boolean;
   children: (field: FieldErrorLookup, state: ActionState) => ReactNode;
 }) {
   const { state, pending, onSubmit } = useFormAction(action);
   const { summary, field } = errorsOf(state, errors, labels, targets);
+  const form = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (resetOnSuccess && state.status === "success") form.current?.reset();
+  }, [resetOnSuccess, state]);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
+    <form ref={form} onSubmit={onSubmit} noValidate className="space-y-6">
       {summary && <ErrorSummary title={errorTitle} {...summary} />}
-      {state.status === "success" && doneMessage && <Notice tone="success">{doneMessage}</Notice>}
+      {state.status === "success" && doneMessage && (
+        <Notice tone="success">
+          {typeof doneMessage === "function" ? doneMessage(state.message) : doneMessage}
+        </Notice>
+      )}
       {children(field, state)}
       <div className="flex flex-wrap items-center gap-4">
         <SubmitButton pending={pending} pendingLabel={pendingLabel}>

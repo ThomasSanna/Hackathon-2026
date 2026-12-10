@@ -32,3 +32,13 @@ export function choice<T extends string>(form: FormData, name: string, allowed: 
 export function decimal(form: FormData, name: string): string | undefined {
   return text(form, name)?.replace(",", ".");
 }
+
+/** {"fr", "it", "co"} from the fields `${prefix}_fr`, `${prefix}_it` and `${prefix}_co`. */
+export function localizedText(form: FormData, prefix: string): Record<string, string> | undefined {
+  const map: Record<string, string> = {};
+  for (const lang of ["fr", "it", "co"] as const) {
+    const value = text(form, `${prefix}_${lang}`);
+    if (value) map[lang] = value;
+  }
+  return Object.keys(map).length > 0 ? map : undefined;
+}

@@ -1,7 +1,6 @@
 """Anonymous visitor survey: no account, no name, no IP address, date without time."""
 
 import uuid
-from collections import defaultdict
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -17,7 +16,6 @@ from app.models import (
     Survey,
     SurveyAnswer,
     SurveyQuestion,
-    SurveyQuestionOption,
     SurveyResponse,
 )
 from app.models.enums import QuestionType, SurveyStatus
@@ -28,6 +26,7 @@ from app.schemas.public import (
     SurveyAnswerInput,
     SurveyResponseCreate,
 )
+from app.services.surveys import options_by_question
 
 router = APIRouter(prefix="/public/surveys", tags=["public"])
 
@@ -57,24 +56,11 @@ def _questions(db: Session, survey_id: uuid.UUID) -> list[SurveyQuestion]:
     )
 
 
-def _options(
-    db: Session, question_ids: list[uuid.UUID]
-) -> dict[uuid.UUID, list[SurveyQuestionOption]]:
-    options: dict[uuid.UUID, list[SurveyQuestionOption]] = defaultdict(list)
-    for option in db.scalars(
-        select(SurveyQuestionOption)
-        .where(SurveyQuestionOption.question_id.in_(question_ids))
-        .order_by(SurveyQuestionOption.position)
-    ):
-        options[option.question_id].append(option)
-    return options
-
-
 @router.get("/{slug}")
 def read_survey(slug: str, db: DbSession) -> PublicSurvey:
     survey = _open_survey(db, slug)
     questions = _questions(db, survey.id)
-    options = _options(db, [question.id for question in questions])
+    options = options_by_question(db, [question.id for question in questions])
     return PublicSurvey(
         public_slug=survey.public_slug,
         title=survey.title,
@@ -138,7 +124,7 @@ def submit_response(slug: str, body: SurveyResponseCreate, db: DbSession) -> Res
     if not body.answers:
         raise field_error("answers", "required")
     questions = {question.id: question for question in _questions(db, survey.id)}
-    options = _options(db, list(questions))
+    options = options_by_question(db, list(questions))
 
     answered: set[uuid.UUID] = set()
     rows: list[SurveyAnswer] = []

@@ -24,7 +24,8 @@ async function FairHeader({ params }: { params: Props["params"] }) {
   const base = `/${locale}/dashboard/fairs/${fair.id}`;
 
   return (
-    <>
+    // Printed pages (booklet list, QR code) carry their own title.
+    <div className="print:hidden">
       <BackLink href={`/${locale}/dashboard`}>{t.backToDashboard}</BackLink>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -56,9 +57,14 @@ async function FairHeader({ params }: { params: Props["params"] }) {
           { href: `${base}/settings`, label: t.navSettings },
           { href: `${base}/map`, label: t.navMap },
           { href: `${base}/exhibitors`, label: t.navExhibitors },
+          { href: `${base}/program`, label: t.navProgram },
+          { href: `${base}/communication`, label: t.navCommunication },
+          { href: `${base}/partners`, label: t.navPartners },
+          { href: `${base}/bookings`, label: t.navBookings },
+          { href: `${base}/surveys`, label: t.navSurveys },
         ]}
       />
-    </>
+    </div>
   );
 }
 

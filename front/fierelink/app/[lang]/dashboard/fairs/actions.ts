@@ -7,18 +7,9 @@ import { api } from "@/lib/api/client";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
 import { sendForm } from "@/lib/api/files";
 import { fairStatuses } from "@/lib/enums";
-import { choice, decimal, file, text } from "@/lib/form-data";
-import { defaultLocale, isLocale } from "@/lib/i18n/config";
+import { choice, decimal, file, localizedText, text } from "@/lib/form-data";
+import { toLocale } from "@/lib/i18n/config";
 import { authHeaders } from "@/lib/session";
-
-function localizedMap(form: FormData, prefix: string): Record<string, string> | undefined {
-  const map: Record<string, string> = {};
-  for (const lang of ["fr", "it", "co"] as const) {
-    const value = text(form, `${prefix}_${lang}`);
-    if (value) map[lang] = value;
-  }
-  return Object.keys(map).length > 0 ? map : undefined;
-}
 
 function optionalInt(form: FormData, name: string): number | undefined {
   const raw = text(form, name);
@@ -28,7 +19,7 @@ function optionalInt(form: FormData, name: string): number | undefined {
 }
 
 function parseFairBody(form: FormData) {
-  const name = localizedMap(form, "name");
+  const name = localizedText(form, "name");
   const slug = text(form, "slug");
   const startDate = text(form, "start_date");
   const endDate = text(form, "end_date");
@@ -55,7 +46,7 @@ function parseFairBody(form: FormData) {
     body: {
       name: name ?? {},
       slug: slug ?? "",
-      description: localizedMap(form, "description") ?? null,
+      description: localizedText(form, "description") ?? null,
       edition: edition !== undefined && !Number.isNaN(edition) ? edition : null,
       start_date: startDate ?? "",
       end_date: endDate ?? "",
@@ -89,8 +80,7 @@ export async function createFair(
     body: parsed.body,
   });
   if (!response.ok || !data) return toErrorState(response.status, error);
-  const lang = isLocale(locale) ? locale : defaultLocale;
-  redirect(`/${lang}/dashboard/fairs/${data.id}/settings`);
+  redirect(`/${toLocale(locale)}/dashboard/fairs/${data.id}/settings`);
 }
 
 export async function updateFair(

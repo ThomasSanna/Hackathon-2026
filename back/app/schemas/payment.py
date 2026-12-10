@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, StringConstraints
 
@@ -33,3 +33,12 @@ class PaymentRead(EntityRead):
     status: PaymentStatus
     received_at: datetime | None
     cashed_at: datetime | None
+
+
+class ReceivedPaymentCreate(InputModel):
+    """Cheque, transfer or cash handed to an organizer; Klarna payments arrive by webhook."""
+
+    method: Literal[PaymentMethod.CHEQUE, PaymentMethod.TRANSFER, PaymentMethod.CASH]
+    reference: Annotated[str, StringConstraints(max_length=100)] | None = None
+    # Defaults to the amount due.
+    amount: Money | None = None

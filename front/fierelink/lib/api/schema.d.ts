@@ -448,6 +448,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sponsorships/{sponsorship_id}/send-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Quote
+         * @description Set the quoted amount and e-mail it to the partner with a fresh personal link.
+         */
+        post: operations["send_quote_api_v1_sponsorships__sponsorship_id__send_quote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sponsorships/{sponsorship_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Sponsorship Payment
+         * @description Record a cheque, transfer or cash payment; the amount defaults to the quote or offer.
+         */
+        post: operations["record_sponsorship_payment_api_v1_sponsorships__sponsorship_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Booking Payment */
+        post: operations["record_booking_payment_api_v1_bookings__booking_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/bookings/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Bookings
+         * @description Every booking of the fair as CSV; names and e-mails already erased stay empty.
+         */
+        get: operations["export_bookings_api_v1_fairs__fair_id__bookings_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/surveys/{survey_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Survey Results */
+        get: operations["read_survey_results_api_v1_surveys__survey_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/survey-statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Survey Statistics
+         * @description Standard questions compared across the organization's fairs and editions.
+         */
+        get: operations["read_survey_statistics_api_v1_organizations__organization_id__survey_statistics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/surveys/{survey_id}/public-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Survey Public Link
+         * @description Address of the public survey; the channel is counted with each answer.
+         */
+        get: operations["read_survey_public_link_api_v1_surveys__survey_id__public_link_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fairs/{fair_id}/pricing": {
         parameters: {
             query?: never;
@@ -2734,6 +2868,33 @@ export interface components {
             /** Has Expiry */
             has_expiry?: boolean | null;
         };
+        /** EditionStatistic */
+        EditionStatistic: {
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Edition */
+            edition: number | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Answer Count */
+            answer_count: number;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Options */
+            options: components["schemas"]["OptionCount"][];
+            /** Average */
+            average: string | null;
+        };
         /** ExhibitorCreate */
         ExhibitorCreate: {
             /** Company Name */
@@ -2877,6 +3038,8 @@ export interface components {
             status?: components["schemas"]["FairStatus"];
             /** Registration Deadline */
             registration_deadline?: string | null;
+            /** Program Published At */
+            program_published_at?: string | null;
         };
         /** FairPricingRead */
         FairPricingRead: {
@@ -2985,6 +3148,8 @@ export interface components {
             status: components["schemas"]["FairStatus"];
             /** Registration Deadline */
             registration_deadline: string | null;
+            /** Program Published At */
+            program_published_at: string | null;
             /** Has Cover Image */
             has_cover_image: boolean;
         };
@@ -3018,6 +3183,8 @@ export interface components {
             status?: components["schemas"]["FairStatus"] | null;
             /** Registration Deadline */
             registration_deadline?: string | null;
+            /** Program Published At */
+            program_published_at?: string | null;
         };
         /** FunderCreate */
         FunderCreate: {
@@ -3593,6 +3760,17 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** OptionCount */
+        OptionCount: {
+            /** Code */
+            code: string;
+            /** Label */
+            label: {
+                [key: string]: string;
+            } | null;
+            /** Count */
+            count: number;
         };
         /** OrderCreate */
         OrderCreate: {
@@ -4875,11 +5053,52 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** QuestionResult */
+        QuestionResult: {
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Position */
+            position: number;
+            type: components["schemas"]["QuestionType"];
+            /** Label */
+            label: {
+                [key: string]: string;
+            };
+            stat_key: components["schemas"]["StatKey"] | null;
+            /** Answer Count */
+            answer_count: number;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Options */
+            options: components["schemas"]["OptionCount"][];
+            /** Average */
+            average: string | null;
+            /** Texts */
+            texts: string[];
+        };
         /**
          * QuestionType
          * @enum {string}
          */
         QuestionType: "single_choice" | "multiple_choice" | "scale_1_5" | "number" | "short_text";
+        /**
+         * ReceivedPaymentCreate
+         * @description Cheque, transfer or cash handed to an organizer; Klarna payments arrive by webhook.
+         */
+        ReceivedPaymentCreate: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cheque" | "transfer" | "cash";
+            /** Reference */
+            reference?: string | null;
+            /** Amount */
+            amount?: number | string | null;
+        };
         /** RegistrationCreate */
         RegistrationCreate: {
             /** @default draft */
@@ -5066,6 +5285,19 @@ export interface components {
         /** RequestMissingResponse */
         RequestMissingResponse: {
             registration: components["schemas"]["RegistrationRead"];
+            /** Email Sent */
+            email_sent: boolean;
+        };
+        /** SendQuoteBody */
+        SendQuoteBody: {
+            /** Quote Amount */
+            quote_amount: number | string;
+            /** @default fr */
+            locale?: components["schemas"]["Locale"];
+        };
+        /** SendQuoteResponse */
+        SendQuoteResponse: {
+            sponsorship: components["schemas"]["SponsorshipRead"];
             /** Email Sent */
             email_sent: boolean;
         };
@@ -5641,6 +5873,20 @@ export interface components {
          * @enum {string}
          */
         StatKey: "age_bracket" | "discovery_channel" | "origin" | "group_type" | "visit_count" | "stay" | "satisfaction" | "next_year";
+        /**
+         * StatisticSeries
+         * @description One standard question compared from one fair or edition to the next.
+         */
+        StatisticSeries: {
+            stat_key: components["schemas"]["StatKey"];
+            type: components["schemas"]["QuestionType"];
+            /** Label */
+            label: {
+                [key: string]: string;
+            };
+            /** Editions */
+            editions: components["schemas"]["EditionStatistic"][];
+        };
         /** SupplierCreate */
         SupplierCreate: {
             /** Name */
@@ -5737,6 +5983,13 @@ export interface components {
             opens_at?: string | null;
             /** Closes At */
             closes_at?: string | null;
+        };
+        /** SurveyPublicLink */
+        SurveyPublicLink: {
+            /** Url */
+            url: string;
+            /** Qr Code Svg */
+            qr_code_svg: string;
         };
         /** SurveyQuestionCreate */
         SurveyQuestionCreate: {
@@ -5913,6 +6166,27 @@ export interface components {
              * @default
              */
             fax_number?: string;
+        };
+        /** SurveyResults */
+        SurveyResults: {
+            /**
+             * Survey Id
+             * Format: uuid
+             */
+            survey_id: string;
+            /** Response Count */
+            response_count: number;
+            /** Min Answers */
+            min_answers: number;
+            /** Questions */
+            questions: components["schemas"]["QuestionResult"][];
+        };
+        /** SurveyStatistics */
+        SurveyStatistics: {
+            /** Min Answers */
+            min_answers: number;
+            /** Series */
+            series: components["schemas"]["StatisticSeries"][];
         };
         /**
          * SurveyStatus
@@ -7391,6 +7665,238 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestMissingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_quote_api_v1_sponsorships__sponsorship_id__send_quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sponsorship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendQuoteBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendQuoteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_sponsorship_payment_api_v1_sponsorships__sponsorship_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sponsorship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivedPaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorshipRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_booking_payment_api_v1_bookings__booking_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivedPaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_bookings_api_v1_fairs__fair_id__bookings_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_survey_results_api_v1_surveys__survey_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                survey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyResults"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_survey_statistics_api_v1_organizations__organization_id__survey_statistics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyStatistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_survey_public_link_api_v1_surveys__survey_id__public_link_get: {
+        parameters: {
+            query?: {
+                locale?: components["schemas"]["Locale"];
+                channel?: components["schemas"]["SurveyChannel"];
+            };
+            header?: never;
+            path: {
+                survey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyPublicLink"];
                 };
             };
             /** @description Validation Error */
