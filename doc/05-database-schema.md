@@ -199,7 +199,7 @@ Données générées automatiquement pour un dossier :
 |---|---|
 | `payments` | organization_id, payable_type (`registration`, `sponsorship`, `booking`, `grant`), payable_id, amount, method (`klarna`, `cheque`, `transfer`, `cash`), reference (n° de chèque ou id Klarna), status (`pending`, `paid`, `failed`, `refunded`), received_at, cashed_at |
 
-## 9. Sondage visiteurs
+## 10. Sondage visiteurs
 
 Objectif : connaître le public de chaque foire (âge, provenance, comment il a connu la foire…) pour mieux cibler la communication. Le sondage est anonyme : aucun compte, aucun nom, aucune adresse IP stockée.
 

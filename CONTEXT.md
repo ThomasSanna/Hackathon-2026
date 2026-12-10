@@ -105,6 +105,7 @@ Six profiles. Only admins and fair organizers have an account; everyone else goe
 
 - See current and upcoming fairs, programme, interactive map (stands, exhibitors, displayed partners, services), local offers.
 - Book their entry (3 €) without logging in and receive a personal link by e-mail.
+- Answer an anonymous survey (QR code, link, or a volunteer's tablet at the entrance): age bracket, origin, how they heard of the fair, satisfaction. Organizers get aggregated statistics per fair and edition to target communication.
 - Share the fair.
 
 ## 4. Main flows
@@ -168,7 +169,7 @@ From [AGENTS.md](AGENTS.md):
 
 ## 9. Open points
 
-- **Visitor survey**: branch `docs/visitor-survey` (not merged) adds an anonymous visitor survey module to the schema (age bracket, origin, discovery channel, satisfaction…). It will need to be reconciled with the current schema, whose section numbering changed.
+- **Newsletter consent**: the visitor survey section refers to a `consents` / newsletter table for visitors who want next year's programme; that table is not defined in the schema yet.
 - **Suppliers and partners** are kept separate; a supplier who is also a partner would need a link later.
 - **Young volunteer statistics** were dropped with `users.birth_year`; to restore if the grant reports need them.
 - **AI assistant**: wanted by the client, depending on its cost; not designed yet.
