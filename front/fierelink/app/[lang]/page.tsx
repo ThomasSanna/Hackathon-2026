@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { FairCard } from "@/components/fair-card";
+import { FairsOverviewMap } from "@/components/map/fairs-overview-map";
 import { PageTitle, SectionTitle } from "@/components/page-title";
 import { getPublicFairs } from "@/lib/api/public";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
@@ -14,13 +15,16 @@ async function FairList() {
   const [locale, dict, fairs] = await Promise.all([getLocale(), getDictionary(), getPublicFairs()]);
   if (fairs.length === 0) return <p className="text-lg">{dict.home.noFairs}</p>;
   return (
-    <ul className="space-y-6">
-      {fairs.map((fair) => (
-        <li key={fair.slug}>
-          <FairCard fair={fair} locale={locale} dict={dict} />
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-10">
+      <FairsOverviewMap fairs={fairs} locale={locale} dict={dict} />
+      <ul className="space-y-6">
+        {fairs.map((fair) => (
+          <li key={fair.slug}>
+            <FairCard fair={fair} locale={locale} dict={dict} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

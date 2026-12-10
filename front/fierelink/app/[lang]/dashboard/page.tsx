@@ -21,8 +21,11 @@ async function Overview() {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   const t = dict.dashboard;
   const { user, headers } = await requireUser(locale);
+  const visibleOrganizations = user.is_platform_admin
+    ? expectData(await api.GET("/api/v1/organizations", { headers }), locale)
+    : user.organizations;
   const organizations = await Promise.all(
-    user.organizations.map(async (organization) => ({
+    visibleOrganizations.map(async (organization) => ({
       organization,
       fairs: await allPages(async (limit, offset) =>
         expectData(

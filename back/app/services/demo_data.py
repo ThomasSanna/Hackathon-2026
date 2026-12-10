@@ -32,6 +32,7 @@ from app.models.enums import (
     StatKey,
     SurveyStatus,
 )
+from app.services.demo_map_data import seed_demo_map_and_program
 from app.services.surveys import copy_template_questions
 
 ORGANIZATION_SLUG = "a-leva"
@@ -315,12 +316,17 @@ def _add_fair(db: Session, organization: Organization, template: SurveyTemplate)
     db.add(survey)
     db.flush()
     copy_template_questions(db, survey.id, template.id)
+    seed_demo_map_and_program(db, fair)
 
 
 def seed_demo(db: Session) -> bool:
-    """Create the demo organization and its 2027 fair. Returns False if it already exists."""
+    """Create the demo organization and its 2027 fair. Returns False if already complete."""
     exists = db.scalar(select(Organization.id).where(Organization.slug == ORGANIZATION_SLUG))
     if exists is not None:
+        fair = db.scalars(select(Fair).where(Fair.slug == FAIR_SLUG)).one_or_none()
+        if fair is not None and seed_demo_map_and_program(db, fair):
+            db.commit()
+            return True
         return False
     organization = Organization(
         name="A Leva",

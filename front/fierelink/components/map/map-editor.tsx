@@ -19,7 +19,7 @@ import type { Schemas } from "@/lib/api/types";
 import { zoneTypes } from "@/lib/enums";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { localized } from "@/lib/i18n/format";
+import { fill, localized } from "@/lib/i18n/format";
 import {
   type BoundsTuple,
   DEFAULT_CORSICA_CENTER,
@@ -30,7 +30,7 @@ import {
   parseGeometry,
 } from "@/lib/map-geometry";
 
-type EditorMode = "inspect" | "zone" | "stand";
+type EditorMode = "inspect" | "zone-rect" | "zone-polygon" | "stand";
 
 export type StandOccupancy = {
   company: string;
@@ -80,6 +80,7 @@ export function MapEditor({
   const [editingZone, setEditingZone] = useState<Schemas["ZoneRead"] | null>(null);
   const [zoneType, setZoneType] = useState<Schemas["ZoneType"]>("stands");
   const [zoneGeom, setZoneGeom] = useState<MapGeometry | null>(null);
+  const [polygonDraft, setPolygonDraft] = useState<LatLngTuple[]>([]);
 
   const [editingStand, setEditingStand] = useState<Schemas["StandRead"] | null>(null);
   const [standGeom, setStandGeom] = useState<MapGeometry | null>(null);
@@ -128,9 +129,21 @@ export function MapEditor({
     .filter((item): item is MapStandOverlay => item !== null);
 
   const interactionMode: InteractionMode =
-    editorMode === "zone" ? "draw-rect" : editorMode === "stand" ? "pick-point" : "inspect";
+    editorMode === "zone-rect"
+      ? "draw-rect"
+      : editorMode === "zone-polygon"
+        ? "draw-polygon"
+        : editorMode === "stand"
+          ? "pick-point"
+          : "inspect";
 
   const draftRect: BoundsTuple | null = zoneGeom?.type === "rect" ? zoneGeom.bounds : null;
+  const draftPolygon: LatLngTuple[] | null =
+    editorMode === "zone-polygon"
+      ? polygonDraft
+      : zoneGeom?.type === "polygon"
+        ? zoneGeom.points
+        : null;
   const draftPoint: LatLngTuple | null =
     standGeom?.type === "point" ? [standGeom.lat, standGeom.lng] : null;
 
@@ -138,8 +151,15 @@ export function MapEditor({
     setSelectedId(zone.id);
     setEditingZone(zone);
     setZoneType(zone.type);
-    setZoneGeom(parseGeometry(zone.map_geometry));
-    setEditorMode("zone");
+    const parsed = parseGeometry(zone.map_geometry);
+    setZoneGeom(parsed);
+    if (parsed?.type === "polygon") {
+      setPolygonDraft(parsed.points);
+      setEditorMode("zone-polygon");
+    } else {
+      setPolygonDraft([]);
+      setEditorMode("zone-rect");
+    }
   }
 
   function selectStandForEdit(stand: Schemas["StandRead"]) {
@@ -153,6 +173,7 @@ export function MapEditor({
     setEditingZone(null);
     setZoneType("stands");
     setZoneGeom(null);
+    setPolygonDraft([]);
   }
 
   function resetStandForm() {
@@ -198,8 +219,15 @@ export function MapEditor({
           </Button>
           <Button
             type="button"
-            variant={editorMode === "zone" ? "primary" : "secondary"}
-            onClick={() => setEditorMode("zone")}
+            variant={editorMode === "zone-polygon" ? "primary" : "secondary"}
+            onClick={() => setEditorMode("zone-polygon")}
+          >
+            {t.mapModeDrawPolygon}
+          </Button>
+          <Button
+            type="button"
+            variant={editorMode === "zone-rect" ? "primary" : "secondary"}
+            onClick={() => setEditorMode("zone-rect")}
           >
             {t.mapModeDrawZone}
           </Button>
@@ -213,7 +241,9 @@ export function MapEditor({
         </div>
 
         <p aria-live="polite" className="text-base font-medium text-text-dark">
-          {editorMode === "zone" && (zoneGeom ? t.mapGeometrySet : t.mapDrawHintFirst)}
+          {editorMode === "zone-rect" && (zoneGeom ? t.mapGeometrySet : t.mapDrawHintFirst)}
+          {editorMode === "zone-polygon" &&
+            fill(t.mapDrawPolygonHint, { count: polygonDraft.length })}
           {editorMode === "stand" && (standGeom ? t.mapGeometrySet : t.mapPlaceStandHint)}
           {editorMode === "inspect" && t.mapEditorIntro}
         </p>
@@ -223,6 +253,7 @@ export function MapEditor({
           center={mapCenter}
           zoom={17}
           heightClass="h-[28rem]"
+          fitToContent
           sites={
             siteLat !== null && siteLng !== null && activeSite
               ? [{ id: activeSite.id, label: activeSite.name, position: [siteLat, siteLng] }]
@@ -232,7 +263,8 @@ export function MapEditor({
           stands={standOverlays}
           selectedId={selectedId}
           mode={interactionMode}
-          draftRect={editorMode === "zone" ? draftRect : null}
+          draftRect={editorMode === "zone-rect" ? draftRect : null}
+          draftPolygon={draftPolygon}
           draftPoint={editorMode === "stand" ? draftPoint : null}
           onSelectZone={(id) => {
             const found = siteZones.find((z) => z.id === id);
@@ -242,7 +274,17 @@ export function MapEditor({
             const found = siteStands.find((s) => s.id === id);
             if (found) selectStandForEdit(found);
           }}
-          onDrawRect={(bounds) => setZoneGeom({ type: "rect", bounds })}
+          onDrawRect={(bounds) => {
+            setPolygonDraft([]);
+            setZoneGeom({ type: "rect", bounds });
+          }}
+          onAddPolygonPoint={(pt) => {
+            const next = [...polygonDraft, pt];
+            setPolygonDraft(next);
+            if (next.length >= 3) {
+              setZoneGeom({ type: "polygon", points: next });
+            }
+          }}
           onPickPoint={([lat, lng]) => setStandGeom({ type: "point", lat, lng })}
         />
       </div>
@@ -322,12 +364,34 @@ export function MapEditor({
                   />
                 )}
               </div>
-              {zoneGeom && (
+              {(zoneGeom || polygonDraft.length > 0) && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary-light/60 p-3 text-base">
-                  <span>{t.mapGeometrySet}</span>
-                  <Button type="button" variant="secondary" onClick={() => setZoneGeom(null)}>
-                    {t.mapGeometryClear}
-                  </Button>
+                  <span>{zoneGeom ? t.mapGeometrySet : fill(t.mapDrawPolygonHint, { count: polygonDraft.length })}</span>
+                  <div className="flex flex-wrap gap-2">
+                    {polygonDraft.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                          const next = polygonDraft.slice(0, -1);
+                          setPolygonDraft(next);
+                          setZoneGeom(next.length >= 3 ? { type: "polygon", points: next } : null);
+                        }}
+                      >
+                        {t.mapUndoPoint}
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        setPolygonDraft([]);
+                        setZoneGeom(null);
+                      }}
+                    >
+                      {t.mapGeometryClear}
+                    </Button>
+                  </div>
                 </div>
               )}
             </Fieldset>
