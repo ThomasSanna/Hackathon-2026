@@ -5,14 +5,19 @@ import "leaflet/dist/leaflet.css";
 import type L from "leaflet";
 import { useEffect, useRef, useState } from "react";
 
+import {
+  renderDraftLayer,
+  renderFairsLayer,
+  renderFestivalPlanLayer,
+  renderSitesLayer,
+} from "@/components/map/osm-layers";
 import type { Schemas } from "@/lib/api/types";
 import {
   type BoundsTuple,
   DEFAULT_CORSICA_CENTER,
   type LatLngTuple,
   type MapGeometry,
-  geometryCenter,
-  zoneColors,
+  geometryPoints,
 } from "@/lib/map-geometry";
 
 export type MapZoneOverlay = {
@@ -20,6 +25,7 @@ export type MapZoneOverlay = {
   label: string;
   type: Schemas["ZoneType"];
   geometry: MapGeometry;
+  standCount?: number;
 };
 
 export type MapStandOverlay = {
@@ -34,62 +40,73 @@ export type MapStandOverlay = {
 export type MapSiteMarker = {
   id: string;
   label: string;
+  subtitle?: string;
   position: LatLngTuple;
 };
 
-export type InteractionMode = "inspect" | "pick-point" | "draw-rect";
-
-const standToneColors: Record<NonNullable<MapStandOverlay["tone"]>, { bg: string; fg: string; border: string }> = {
-  free: { bg: "#FFFFFF", fg: "#5A3378", border: "#5A3378" },
-  occupied: { bg: "#5A3378", fg: "#FFFFFF", border: "#000000" },
-  suggested: { bg: "#D5B57B", fg: "#000000", border: "#5A3378" },
-  partner: { bg: "#1B5E20", fg: "#FFFFFF", border: "#000000" },
+export type MapFairMarker = {
+  slug: string;
+  label: string;
+  position: LatLngTuple;
+  isCurrent?: boolean;
 };
 
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
+export type InteractionMode = "inspect" | "pick-point" | "draw-rect" | "draw-polygon";
 
 /**
- * Interactive OpenStreetMap canvas built on Leaflet.
- * Always pair with an accessible keyboard-navigable list or form inputs.
+ * Interactive OpenStreetMap canvas built on Leaflet with organic festival footprints,
+ * SVG pictograms, and zoom-responsive level-of-detail + screen-space clustering.
  */
 export function OsmCanvas({
   ariaLabel,
   center = DEFAULT_CORSICA_CENTER,
   zoom = 16,
-  heightClass = "h-[26rem]",
+  heightClass = "h-[28rem]",
+  fairs = [],
   sites = [],
   zones = [],
   stands = [],
   selectedId,
+  fitToContent = false,
+  enableZoomLod = false,
+  zoomHintLabels,
   mode = "inspect",
   draftPoint = null,
   draftRect = null,
+  draftPolygon = null,
+  onSelectFair,
+  onZoomIntoFair,
+  onSelectSite,
   onSelectZone,
   onSelectStand,
   onPickPoint,
   onDrawRect,
+  onAddPolygonPoint,
 }: {
   ariaLabel: string;
   center?: LatLngTuple;
   zoom?: number;
   heightClass?: string;
+  fairs?: MapFairMarker[];
   sites?: MapSiteMarker[];
   zones?: MapZoneOverlay[];
   stands?: MapStandOverlay[];
   selectedId?: string | null;
+  fitToContent?: boolean;
+  enableZoomLod?: boolean;
+  zoomHintLabels?: { fairs: string; sites: string; zones: string; stands: string };
   mode?: InteractionMode;
   draftPoint?: LatLngTuple | null;
   draftRect?: BoundsTuple | null;
+  draftPolygon?: LatLngTuple[] | null;
+  onSelectFair?: (slug: string) => void;
+  onZoomIntoFair?: (slug: string, zoom: number) => void;
+  onSelectSite?: (siteId: string) => void;
   onSelectZone?: (id: string) => void;
   onSelectStand?: (id: string) => void;
   onPickPoint?: (point: LatLngTuple) => void;
   onDrawRect?: (bounds: BoundsTuple) => void;
+  onAddPolygonPoint?: (point: LatLngTuple) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -97,15 +114,47 @@ export function OsmCanvas({
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const firstCornerRef = useRef<LatLngTuple | null>(null);
   const [firstCorner, setFirstCorner] = useState<LatLngTuple | null>(null);
+  const [currentZoom, setCurrentZoom] = useState<number>(zoom);
   const [ready, setReady] = useState(false);
 
-  const callbacksRef = useRef({ onSelectZone, onSelectStand, onPickPoint, onDrawRect, mode });
+  const callbacksRef = useRef({
+    onSelectFair,
+    onZoomIntoFair,
+    onSelectSite,
+    onSelectZone,
+    onSelectStand,
+    onPickPoint,
+    onDrawRect,
+    onAddPolygonPoint,
+    fairs,
+    mode,
+  });
   useEffect(() => {
-    callbacksRef.current = { onSelectZone, onSelectStand, onPickPoint, onDrawRect, mode };
-    if (mode !== "draw-rect") {
-      firstCornerRef.current = null;
-    }
-  }, [onSelectZone, onSelectStand, onPickPoint, onDrawRect, mode]);
+    callbacksRef.current = {
+      onSelectFair,
+      onZoomIntoFair,
+      onSelectSite,
+      onSelectZone,
+      onSelectStand,
+      onPickPoint,
+      onDrawRect,
+      onAddPolygonPoint,
+      fairs,
+      mode,
+    };
+    if (mode !== "draw-rect") firstCornerRef.current = null;
+  }, [
+    onSelectFair,
+    onZoomIntoFair,
+    onSelectSite,
+    onSelectZone,
+    onSelectStand,
+    onPickPoint,
+    onDrawRect,
+    onAddPolygonPoint,
+    fairs,
+    mode,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -115,12 +164,7 @@ export function OsmCanvas({
       if (!active || !containerRef.current) return;
       leafletRef.current = leaflet;
 
-      const map = leaflet.map(containerRef.current, {
-        center,
-        zoom,
-        scrollWheelZoom: true,
-      });
-
+      const map = leaflet.map(containerRef.current, { center, zoom, scrollWheelZoom: true });
       leaflet
         .tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 20,
@@ -132,6 +176,17 @@ export function OsmCanvas({
       mapRef.current = map;
       layerGroupRef.current = group;
 
+      map.on("zoomend", () => {
+        const nextZoom = Math.round(map.getZoom());
+        setCurrentZoom(nextZoom);
+        const current = callbacksRef.current;
+        if (nextZoom >= 11 && current.onZoomIntoFair && current.fairs.length > 0) {
+          const bounds = map.getBounds();
+          const visible = current.fairs.filter((f) => bounds.contains(f.position));
+          if (visible.length === 1) current.onZoomIntoFair(visible[0].slug, nextZoom);
+        }
+      });
+
       map.on("click", (event: L.LeafletMouseEvent) => {
         const point: LatLngTuple = [
           Number(event.latlng.lat.toFixed(6)),
@@ -140,6 +195,8 @@ export function OsmCanvas({
         const current = callbacksRef.current;
         if (current.mode === "pick-point") {
           current.onPickPoint?.(point);
+        } else if (current.mode === "draw-polygon") {
+          current.onAddPolygonPoint?.(point);
         } else if (current.mode === "draw-rect") {
           if (!firstCornerRef.current) {
             firstCornerRef.current = point;
@@ -157,6 +214,7 @@ export function OsmCanvas({
         }
       });
 
+      setCurrentZoom(Math.round(map.getZoom()));
       setReady(true);
     }
     void init();
@@ -166,139 +224,96 @@ export function OsmCanvas({
       mapRef.current = null;
       layerGroupRef.current = null;
     };
-    // Center/zoom updates are handled by the dedicated effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Re-center when switching sites.
   const centerLat = center[0];
   const centerLng = center[1];
-  useEffect(() => {
-    if (!ready || !mapRef.current) return;
-    mapRef.current.setView([centerLat, centerLng], zoom);
-  }, [ready, centerLat, centerLng, zoom]);
-
-  // Render overlays (sites, zones, stands, and draft shapes).
+  const contentKey = `${fairs.map((f) => f.slug).join(",")}|${zones.map((z) => z.id).join(",")}|${stands.map((s) => s.id).join(",")}`;
   useEffect(() => {
     const leaflet = leafletRef.current;
+    const map = mapRef.current;
+    if (!ready || !leaflet || !map) return;
+
+    if (fitToContent && !selectedId) {
+      const allPts: LatLngTuple[] = [
+        ...zones.flatMap((z) => geometryPoints(z.geometry)),
+        ...stands.flatMap((s) => geometryPoints(s.geometry)),
+        ...(zones.length === 0 ? fairs.map((f) => f.position) : []),
+      ];
+      if (allPts.length >= 2) {
+        map.fitBounds(leaflet.latLngBounds(allPts), { padding: [44, 44], maxZoom: 18 });
+        return;
+      }
+    }
+    map.setView([centerLat, centerLng], zoom);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, centerLat, centerLng, zoom, fitToContent, contentKey]);
+
+  const isOverviewOnly = fairs.length > 0 && sites.length === 0 && zones.length === 0;
+  const lodLevel: "fairs" | "sites" | "zones" | "stands" = !enableZoomLod
+    ? "stands"
+    : isOverviewOnly || (currentZoom <= 11 && fairs.length > 0)
+      ? "fairs"
+      : currentZoom <= 14 && sites.length > 0
+        ? "sites"
+        : currentZoom <= 16
+          ? "zones"
+          : "stands";
+
+  useEffect(() => {
+    const leaflet = leafletRef.current;
+    const map = mapRef.current;
     const group = layerGroupRef.current;
-    if (!ready || !leaflet || !group) return;
+    if (!ready || !leaflet || !map || !group) return;
 
     group.clearLayers();
-
-    for (const site of sites) {
-      const icon = leaflet.divIcon({
-        className: "",
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
-        html: `<div style="width:28px;height:28px;border-radius:9999px;background:#5A3378;color:#FFFFFF;border:3px solid #D5B57B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 2px 4px rgba(0,0,0,.35);">★</div>`,
-      });
-      leaflet.marker(site.position, { icon }).bindTooltip(escapeHtml(site.label), { direction: "top" }).addTo(group);
+    if (lodLevel === "fairs") {
+      renderFairsLayer(leaflet, map, group, fairs, currentZoom, (slug) =>
+        callbacksRef.current.onSelectFair?.(slug),
+      );
+      return;
     }
-
-    for (const zone of zones) {
-      const style = zoneColors[zone.type];
-      const isSelected = selectedId === zone.id;
-      const layer =
-        zone.geometry.type === "rect"
-          ? leaflet.rectangle(zone.geometry.bounds, {
-              color: isSelected ? "#000000" : style.stroke,
-              fillColor: style.fill,
-              fillOpacity: isSelected ? 0.35 : 0.2,
-              weight: isSelected ? 4 : 2,
-            })
-          : leaflet.circle([zone.geometry.lat, zone.geometry.lng], {
-              radius: 14,
-              color: isSelected ? "#000000" : style.stroke,
-              fillColor: style.fill,
-              fillOpacity: isSelected ? 0.35 : 0.22,
-              weight: isSelected ? 4 : 2,
-            });
-      layer.bindTooltip(escapeHtml(zone.label), { sticky: true });
-      layer.on("click", (ev) => {
-        if (callbacksRef.current.mode === "inspect") {
-          leaflet.DomEvent.stopPropagation(ev);
-          callbacksRef.current.onSelectZone?.(zone.id);
-        }
-      });
-      layer.addTo(group);
-
-      // Center badge with zone short code so colors are never the only visual cue.
-      const badgeCenter = geometryCenter(zone.geometry);
-      const badgeIcon = leaflet.divIcon({
-        className: "",
-        iconSize: [34, 24],
-        iconAnchor: [17, 12],
-        html: `<div style="padding:1px 6px;border-radius:6px;background:${style.stroke};color:#FFFFFF;border:2px solid #FFFFFF;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;">${escapeHtml(style.short)}</div>`,
-      });
-      const badge = leaflet.marker(badgeCenter, { icon: badgeIcon, interactive: callbacksRef.current.mode === "inspect" });
-      badge.on("click", (ev) => {
-        if (callbacksRef.current.mode === "inspect") {
-          leaflet.DomEvent.stopPropagation(ev);
-          callbacksRef.current.onSelectZone?.(zone.id);
-        }
-      });
-      badge.addTo(group);
+    if (lodLevel === "sites") {
+      renderSitesLayer(leaflet, map, group, sites, zones, (siteId) =>
+        callbacksRef.current.onSelectSite?.(siteId),
+      );
+      return;
     }
+    renderFestivalPlanLayer({
+      leaflet,
+      map,
+      group,
+      sites,
+      zones,
+      stands,
+      selectedId,
+      currentZoom,
+      lodLevel,
+      enableZoomLod,
+      isInspectMode: () => callbacksRef.current.mode === "inspect",
+      onSelectZone: (id) => callbacksRef.current.onSelectZone?.(id),
+      onSelectStand: (id) => callbacksRef.current.onSelectStand?.(id),
+    });
+    renderDraftLayer(leaflet, group, mode, draftPoint, firstCorner, draftRect, draftPolygon);
+  }, [
+    ready,
+    currentZoom,
+    lodLevel,
+    enableZoomLod,
+    fairs,
+    sites,
+    zones,
+    stands,
+    selectedId,
+    draftPoint,
+    draftRect,
+    draftPolygon,
+    firstCorner,
+    mode,
+  ]);
 
-    for (const stand of stands) {
-      const pos = geometryCenter(stand.geometry);
-      const tone = standToneColors[stand.tone ?? "free"];
-      const isSelected = selectedId === stand.id;
-      const elec = stand.hasElectricity ? " ⚡" : "";
-      const icon = leaflet.divIcon({
-        className: "",
-        iconSize: [48, 30],
-        iconAnchor: [24, 15],
-        html: `<div style="min-width:44px;height:28px;padding:0 6px;border-radius:8px;background:${tone.bg};color:${tone.fg};border:${isSelected ? "3px solid #000000" : `2px solid ${tone.border}`};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 2px 4px rgba(0,0,0,.3);white-space:nowrap;">${escapeHtml(stand.number)}${elec}</div>`,
-      });
-      const marker = leaflet.marker(pos, { icon });
-      marker.bindTooltip(escapeHtml(stand.label), { direction: "top" });
-      marker.on("click", (ev) => {
-        if (callbacksRef.current.mode === "inspect") {
-          leaflet.DomEvent.stopPropagation(ev);
-          callbacksRef.current.onSelectStand?.(stand.id);
-        }
-      });
-      marker.addTo(group);
-    }
-
-    if (draftPoint) {
-      leaflet
-        .circleMarker(draftPoint, {
-          radius: 10,
-          color: "#000000",
-          fillColor: "#D5B57B",
-          fillOpacity: 0.9,
-          weight: 3,
-        })
-        .addTo(group);
-    }
-
-    if (firstCorner && mode === "draw-rect") {
-      leaflet
-        .circleMarker(firstCorner, {
-          radius: 8,
-          color: "#5A3378",
-          fillColor: "#D5B57B",
-          fillOpacity: 0.95,
-          weight: 3,
-        })
-        .addTo(group);
-    }
-
-    if (draftRect) {
-      leaflet
-        .rectangle(draftRect, {
-          color: "#5A3378",
-          fillColor: "#D5B57B",
-          fillOpacity: 0.35,
-          weight: 3,
-          dashArray: "6 6",
-        })
-        .addTo(group);
-    }
-  }, [ready, sites, zones, stands, selectedId, draftPoint, draftRect, firstCorner, mode]);
+  const hintText = enableZoomLod && zoomHintLabels ? zoomHintLabels[lodLevel] : undefined;
 
   return (
     <div
@@ -309,6 +324,11 @@ export function OsmCanvas({
       }`}
     >
       <div ref={containerRef} className="h-full w-full" />
+      {hintText && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-lg border-2 border-primary bg-bg-main/95 px-3 py-1.5 text-sm font-semibold text-text-dark shadow">
+          {hintText}
+        </div>
+      )}
     </div>
   );
 }

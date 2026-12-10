@@ -9,7 +9,7 @@ import { PublicFairMap } from "@/components/map/public-fair-map";
 import { PageTitle, SectionTitle } from "@/components/page-title";
 import { ShareButtons } from "@/components/share-buttons";
 import { ButtonLink } from "@/components/ui/button";
-import { getPublicFair } from "@/lib/api/public";
+import { getPublicFair, getPublicFairs } from "@/lib/api/public";
 import type { Locale } from "@/lib/i18n/config";
 import { type Dictionary, getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, formatDate, formatMoney, localized } from "@/lib/i18n/format";
@@ -42,7 +42,12 @@ function fairDates(fair: { start_date: string; end_date: string }, locale: Local
 
 async function FairDetail({ params }: Props) {
   const { slug } = await params;
-  const [fair, locale, dict] = await Promise.all([getPublicFair(slug), getLocale(), getDictionary()]);
+  const [fair, allFairs, locale, dict] = await Promise.all([
+    getPublicFair(slug),
+    getPublicFairs(),
+    getLocale(),
+    getDictionary(),
+  ]);
   const base = `/${locale}/fairs/${slug}`;
   const partners = fair.partners.filter((partner) => partner.shown_on_website);
   const announcements = fair.announcements.filter((item) => item.audience === "public");
@@ -143,8 +148,11 @@ async function FairDetail({ params }: Props) {
         <section aria-labelledby="fair-map" className="mt-10">
           <SectionTitle id="fair-map">{dict.fair.mapTitle}</SectionTitle>
           <PublicFairMap
+            currentFairSlug={fair.slug}
+            allFairs={allFairs}
             sites={fair.sites}
             zones={fair.zones}
+            program={fair.program}
             partners={fair.partners}
             locale={locale}
             dict={dict}

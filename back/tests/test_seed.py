@@ -3,7 +3,17 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import DocumentType, Fair, FairPricing, PartnershipOffer, Site, SurveyQuestion
+from app.models import (
+    DocumentType,
+    Fair,
+    FairPricing,
+    PartnershipOffer,
+    ProgramEvent,
+    Site,
+    Stand,
+    SurveyQuestion,
+    Zone,
+)
 from app.services.demo_data import FAIR_SLUG, seed_demo
 
 
@@ -27,3 +37,6 @@ def test_seed_loads_the_reference_data_once(db: Session) -> None:
     assert set(db.scalars(select(DocumentType.code))) == {"kbis", "rc_pro", "ffraac_declaration"}
     # Template questions plus their copy in the fair's survey.
     assert db.scalar(select(func.count()).select_from(SurveyQuestion)) == 16
+    assert (db.scalar(select(func.count()).select_from(Zone)) or 0) >= 10
+    assert (db.scalar(select(func.count()).select_from(Stand)) or 0) >= 10
+    assert (db.scalar(select(func.count()).select_from(ProgramEvent)) or 0) >= 5
