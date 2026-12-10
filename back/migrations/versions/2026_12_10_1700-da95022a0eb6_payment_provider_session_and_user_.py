@@ -1,7 +1,7 @@
 """payment provider session and user deactivation
 
 Revision ID: da95022a0eb6
-Revises: 81e82852b565
+Revises: a1154fc078e2
 Create Date: 2026-12-10 16:13:40.497458
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "da95022a0eb6"
-down_revision: str | Sequence[str] | None = "81e82852b565"
+down_revision: str | Sequence[str] | None = "a1154fc078e2"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -70,15 +70,20 @@ def login(body: LoginRequest, db: DbSession) -> TokenResponse:
 
 @router.get("/me")
 def read_me(user: CurrentUser, db: DbSession) -> MeRead:
-    organizations = db.scalars(
-        select(Organization)
+    rows = db.execute(
+        select(Organization, Membership.role)
         .join(Membership, Membership.organization_id == Organization.id)
         .where(Membership.user_id == user.id)
         .order_by(Organization.name)
     ).all()
     return MeRead(
         **UserRead.model_validate(user).model_dump(),
-        organizations=[OrganizationSummary.model_validate(o) for o in organizations],
+        organizations=[
+            OrganizationSummary(
+                id=organization.id, name=organization.name, slug=organization.slug, role=role
+            )
+            for organization, role in rows
+        ],
     )
 
 
@@ -103,7 +108,7 @@ def change_password(body: PasswordChange, user: CurrentUser, db: DbSession) -> R
 
 @router.post("/invitations/accept", dependencies=[PublicFormGuard])
 def accept_invitation(body: InvitationAccept, db: DbSession) -> TokenResponse:
-    """Create the organizer account from an invitation and log the new organizer in."""
+    """Create the account of an invited member, with the invited role, and log them in."""
     invitation = _pending_invitation(db, body.token)
     if invitation.email is not None and body.email not in (None, invitation.email):
         raise field_error("email", "must_match_invitation")
@@ -119,13 +124,19 @@ def accept_invitation(body: InvitationAccept, db: DbSession) -> TokenResponse:
     user = User(
         email=email,
         full_name=body.full_name,
+        # The inviter typed it to send the link: it is how the team reaches the new member.
+        phone=invitation.phone,
         password_hash=hash_password(body.password),
         consent_at=now,
         last_login_at=now,
     )
     db.add(user)
     db.flush()
-    db.add(Membership(user_id=user.id, organization_id=invitation.organization_id))
+    db.add(
+        Membership(
+            user_id=user.id, organization_id=invitation.organization_id, role=invitation.role
+        )
+    )
     invitation.accepted_at = now
     db.commit()
     return _token_response(user)
@@ -142,8 +153,13 @@ def join_with_invitation(body: InvitationJoin, user: CurrentUser, db: DbSession)
             Membership.organization_id == invitation.organization_id,
         )
     ).first()
+    # An existing member keeps their role: an invitation never demotes an organizer.
     if already_member is None:
-        db.add(Membership(user_id=user.id, organization_id=invitation.organization_id))
+        db.add(
+            Membership(
+                user_id=user.id, organization_id=invitation.organization_id, role=invitation.role
+            )
+        )
     invitation.accepted_at = datetime.now(UTC)
     db.commit()
     return read_me(user, db)

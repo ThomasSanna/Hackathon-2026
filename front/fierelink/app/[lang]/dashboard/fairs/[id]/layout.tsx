@@ -44,9 +44,11 @@ async function FairHeader({ params }: { params: Props["params"] }) {
           </p>
         </div>
         {fair.status !== "draft" && (
-          <ButtonLink href={`/${locale}/fairs/${fair.slug}`} variant="secondary">
-            {t.viewPublicPage}
-          </ButtonLink>
+          <div className="print:hidden">
+            <ButtonLink href={`/${locale}/fairs/${fair.slug}`} variant="secondary">
+              {t.viewPublicPage}
+            </ButtonLink>
+          </div>
         )}
       </div>
       <FairNav
@@ -56,6 +58,9 @@ async function FairHeader({ params }: { params: Props["params"] }) {
           { href: `${base}/settings`, label: t.navSettings },
           { href: `${base}/map`, label: t.navMap },
           { href: `${base}/exhibitors`, label: t.navExhibitors },
+          { href: `${base}/volunteers`, label: dict.volunteers.navVolunteers },
+          { href: `${base}/shifts`, label: dict.volunteers.navShifts },
+          { href: `${base}/tasks`, label: dict.volunteers.navTasks },
           { href: `${base}/orders`, label: dict.orders.nav },
           { href: `${base}/report`, label: dict.report.nav },
           { href: `${base}/assistant`, label: dict.assistant.nav },

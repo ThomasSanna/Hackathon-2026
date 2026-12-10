@@ -33,10 +33,20 @@ export function decimal(form: FormData, name: string): string | undefined {
   return text(form, name)?.replace(",", ".");
 }
 
-/** Whole number typed in a field; NaN when it is not one, undefined when the field is empty. */
+/** Text typed in each language ("title_fr", "title_it"...), or undefined when all are empty. */
+export function localizedText(form: FormData, prefix: string): Record<string, string> | undefined {
+  const map: Record<string, string> = {};
+  for (const lang of ["fr", "it", "co"] as const) {
+    const value = text(form, `${prefix}_${lang}`);
+    if (value) map[lang] = value;
+  }
+  return Object.keys(map).length > 0 ? map : undefined;
+}
+
+/** Whole number of a field: undefined when empty, NaN when it is not a number. */
 export function integer(form: FormData, name: string): number | undefined {
   const raw = text(form, name);
-  if (raw === undefined) return undefined;
+  if (!raw) return undefined;
   return /^-?\d+$/.test(raw) ? Number.parseInt(raw, 10) : Number.NaN;
 }
 
@@ -47,16 +57,6 @@ export function integer(form: FormData, name: string): number | undefined {
 export function dayTimestamp(form: FormData, name: string): string | undefined {
   const day = text(form, name);
   return day ? `${day}T12:00:00Z` : undefined;
-}
-
-/** {"fr", "it", "co"} from fields named `${prefix}_fr`...; undefined when all are empty. */
-export function localizedFields(form: FormData, prefix: string): Record<string, string> | undefined {
-  const map: Record<string, string> = {};
-  for (const lang of ["fr", "it", "co"] as const) {
-    const value = text(form, `${prefix}_${lang}`);
-    if (value) map[lang] = value;
-  }
-  return Object.keys(map).length > 0 ? map : undefined;
 }
 
 /** "YYYY-MM-DD" of an API timestamp or date, for the value of a date input. */

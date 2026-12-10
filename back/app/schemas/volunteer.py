@@ -78,6 +78,7 @@ class ShiftCreate(InputModel):
     ends_at: AwareDatetime
     required_count: Annotated[int, Field(ge=1, le=1000)] = 1
     required_skill_id: uuid.UUID | None = None
+    contact_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def _times_ordered(self) -> Self:
@@ -99,6 +100,7 @@ class ShiftRead(EntityRead):
     ends_at: datetime
     required_count: int
     required_skill_id: uuid.UUID | None
+    contact_id: uuid.UUID | None
 
 
 class ShiftAssignmentCreate(InputModel):

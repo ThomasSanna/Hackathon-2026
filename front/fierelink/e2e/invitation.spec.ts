@@ -18,10 +18,10 @@ test("an invited organizer creates an account, then logs in again", async ({ pag
   await expectAccessible(page);
 
   await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByRole("button", { name: "Envoyer l'invitation" }).click();
-  await expect(page.getByText("L'invitation est créée.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Invitations en attente" })).toBeVisible();
-  await expect(page.getByText(email)).toBeVisible();
+  await page.getByLabel("Rôle de la personne invitée").selectOption({ label: "Organisateur" });
+  await page.getByRole("button", { name: "Créer l'invitation" }).click();
+  await expect(page.getByText("L'invitation a été créée.")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Invitations" })).toContainText(email);
 
   // The invited person has no session: a fresh browser, as on their own computer.
   const guest = await browser.newContext({ locale: "fr-FR", storageState: { cookies: [], origins: [] } });

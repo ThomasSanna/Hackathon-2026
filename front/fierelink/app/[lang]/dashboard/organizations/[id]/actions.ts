@@ -20,7 +20,7 @@ import {
   dayTimestamp,
   decimal,
   file,
-  localizedFields,
+  localizedText,
   text,
 } from "@/lib/form-data";
 import { defaultLocale, isLocale } from "@/lib/i18n/config";
@@ -307,7 +307,7 @@ export async function detachApplicationDocument(id: string): Promise<ActionState
 
 function documentTypeBody(form: FormData) {
   const code = text(form, "code");
-  const label = localizedFields(form, "label");
+  const label = localizedText(form, "label");
   const appliesTo = choice(form, "applies_to", documentScopes);
   const fields: Record<string, string> = {};
   if (!code) fields.code = "missing";

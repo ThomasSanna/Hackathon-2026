@@ -1,154 +1,268 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { InvitationForm } from "@/components/admin/invitation-form";
-import { DashboardSection, DetailCard, EmptyState, StatusBadge } from "@/components/dashboard/shell";
+import { type Column, DataTable } from "@/components/dashboard/data-table";
+import { type BadgeTone, DashboardSection, EmptyState, StatusBadge } from "@/components/dashboard/shell";
+import { ActionButton } from "@/components/forms/action-button";
 import { ConfirmActionButton } from "@/components/forms/confirm-action-button";
+import { InviteForm } from "@/components/volunteers/invite-form";
+import { RoleForm } from "@/components/volunteers/role-form";
+import { SkillsCatalog } from "@/components/volunteers/skills-catalog";
 import { api } from "@/lib/api/client";
-import { expired } from "@/lib/document-expiry";
-import { locales } from "@/lib/enums";
+import { allPages } from "@/lib/api/pages";
+import type { Schemas } from "@/lib/api/types";
+import { memberRoles } from "@/lib/enums";
+import { requestTime } from "@/lib/fair-time";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, formatShortDate } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
 
-import { inviteMember, removeMember, revokeInvitation } from "./actions";
+import {
+  changeMemberRole,
+  createInvitation,
+  createSkill,
+  deleteSkill,
+  removeMember,
+  revokeInvitation,
+  updateSkill,
+} from "./actions";
 
 type Props = PageProps<"/[lang]/dashboard/organizations/[id]/members">;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getDictionary()).members.title };
+  return { title: (await getDictionary()).volunteers.membersList };
+}
+
+type InvitationState = "pending" | "accepted" | "expired";
+
+const invitationTone: Record<InvitationState, BadgeTone> = {
+  pending: "primary",
+  accepted: "success",
+  expired: "neutral",
+};
+
+function invitationState(invitation: Schemas["InvitationRead"], now: number): InvitationState {
+  if (invitation.accepted_at) return "accepted";
+  return Date.parse(invitation.expires_at) < now ? "expired" : "pending";
 }
 
 async function Members({ params }: Props) {
   const [{ id }, locale, dict] = await Promise.all([params, getLocale(), getDictionary()]);
-  const t = dict.members;
+  const t = dict.volunteers;
   const { user, headers } = await requireUser(locale);
-  const path = { organization_id: id };
-  const [members, invitations] = await Promise.all([
-    api.GET("/api/v1/organizations/{organization_id}/members", { headers, params: { path } }).then((r) => expectData(r, locale)),
-    api.GET("/api/v1/organizations/{organization_id}/invitations", { headers, params: { path } }).then((r) => expectData(r, locale)),
+  const membership = user.organizations.find((item) => item.id === id);
+  // Only organizers manage members (platform admins count as organizers); the API refuses others too.
+  if (!user.is_platform_admin && membership?.role !== "organizer") notFound();
+  const organization = expectData(
+    await api.GET("/api/v1/organizations/{organization_id}", {
+      headers,
+      params: { path: { organization_id: id } },
+    }),
+    locale,
+  );
+  const roles = memberRoles.map((value) => ({ value, label: dict.enums.memberRole[value] }));
+
+  const [members, invitations, skills] = await Promise.all([
+    expectData(
+      await api.GET("/api/v1/organizations/{organization_id}/members", {
+        headers,
+        params: { path: { organization_id: id } },
+      }),
+      locale,
+    ),
+    expectData(
+      await api.GET("/api/v1/organizations/{organization_id}/invitations", {
+        headers,
+        params: { path: { organization_id: id } },
+      }),
+      locale,
+    ),
+    allPages(async (limit, offset) =>
+      expectData(
+        await api.GET("/api/v1/organizations/{parent_id}/skills", {
+          headers,
+          params: { path: { parent_id: id }, query: { limit, offset } },
+        }),
+        locale,
+      ),
+    ),
   ]);
-  const pending = invitations.filter((invitation) => !invitation.accepted_at);
-  const actionProps = { pendingLabel: dict.common.sending, errors: dict.errors, errorTitle: dict.common.errorSummary };
+
+  const now = requestTime().getTime();
+  const memberColumns: Column<Schemas["MemberRead"]>[] = [
+    {
+      key: "name",
+      header: t.memberName,
+      isRowHeader: true,
+      cell: (member) => (member.user_id === user.id ? `${member.full_name} ${t.you}` : member.full_name),
+    },
+    {
+      key: "email",
+      header: t.memberEmail,
+      cell: (member) => (
+        <a href={`mailto:${member.email}`} className="text-primary underline">
+          {member.email}
+        </a>
+      ),
+    },
+    {
+      key: "phone",
+      header: t.memberPhone,
+      cell: (member) =>
+        member.phone && (
+          <a href={`tel:${member.phone}`} className="text-primary underline">
+            {member.phone}
+          </a>
+        ),
+    },
+    {
+      key: "role",
+      header: t.memberRole,
+      cell: (member) =>
+        member.user_id === user.id ? (
+          dict.enums.memberRole[member.role]
+        ) : (
+          <RoleForm
+            id={member.membership_id}
+            name={member.full_name}
+            role={member.role}
+            roles={roles}
+            action={changeMemberRole.bind(null, member.membership_id)}
+            t={t}
+            common={dict.common}
+            errors={dict.errors}
+          />
+        ),
+    },
+    {
+      key: "joined",
+      header: t.memberJoined,
+      cell: (member) => formatShortDate(member.joined_at, locale),
+    },
+    {
+      key: "remove",
+      header: t.colActions,
+      cell: (member) => {
+        const isMe = member.user_id === user.id;
+        // The API lets a member leave; removing someone else is for platform admins.
+        if (!isMe && !user.is_platform_admin) return null;
+        const m = dict.members;
+        return (
+          <ConfirmActionButton
+            action={removeMember.bind(null, member.membership_id)}
+            label={isMe ? m.leave : m.remove}
+            accessibleLabel={isMe ? m.leave : fill(m.removeNamed, { name: member.full_name })}
+            question={isMe ? m.leaveQuestion : fill(m.removeQuestion, { name: member.full_name })}
+            confirmLabel={isMe ? m.confirmLeave : m.confirmRemove}
+            cancelLabel={dict.records.cancel}
+            pendingLabel={dict.common.sending}
+            errors={dict.errors}
+            errorTitle={dict.common.errorSummary}
+          />
+        );
+      },
+    },
+  ];
+
+  const invitationColumns: Column<Schemas["InvitationRead"]>[] = [
+    {
+      key: "contact",
+      header: t.invitationContact,
+      isRowHeader: true,
+      cell: (invitation) => [invitation.email, invitation.phone].filter(Boolean).join(" · "),
+    },
+    {
+      key: "role",
+      header: t.memberRole,
+      cell: (invitation) => dict.enums.memberRole[invitation.role],
+    },
+    {
+      key: "state",
+      header: t.invitationState,
+      cell: (invitation) => {
+        const value = invitationState(invitation, now);
+        const labels = { pending: t.invitationPending, accepted: t.invitationAccepted, expired: t.invitationExpired };
+        return <StatusBadge tone={invitationTone[value]}>{labels[value]}</StatusBadge>;
+      },
+    },
+    {
+      key: "expires",
+      header: t.invitationExpires,
+      cell: (invitation) => formatShortDate(invitation.expires_at, locale),
+    },
+    {
+      key: "actions",
+      header: t.colActions,
+      cell: (invitation) =>
+        !invitation.accepted_at && (
+          <ActionButton
+            action={revokeInvitation.bind(null, invitation.id)}
+            label={t.revoke}
+            pendingLabel={dict.common.sending}
+            doneMessage={t.revoked}
+            errors={dict.errors}
+            errorTitle={dict.common.errorSummary}
+            variant="secondary"
+          />
+        ),
+    },
+  ];
 
   return (
     <>
-      <DashboardSection id="members" title={t.title} intro={t.intro}>
+      {/* The association layout already shows the way back, its name and its tabs. */}
+      <DashboardSection id="members-list" title={fill(t.membersTitle, { name: organization.name })} intro={t.roleHint}>
         {members.length === 0 ? (
-          <EmptyState message={t.empty} />
+          <EmptyState message={t.noMembers} />
         ) : (
-          <ul className="space-y-4">
-            {members.map((member) => {
-              const isMe = member.user_id === user.id;
-              // The API lets an organizer leave; removing someone else is for platform admins.
-              const canRemove = user.is_platform_admin || isMe;
-              return (
-                <li key={member.membership_id}>
-                  <DetailCard
-                    title={member.full_name}
-                    badge={isMe ? <StatusBadge tone="primary">{t.you}</StatusBadge> : undefined}
-                    actions={
-                      canRemove ? (
-                        <ConfirmActionButton
-                          action={removeMember.bind(null, member.membership_id)}
-                          label={isMe ? t.leave : t.remove}
-                          accessibleLabel={isMe ? t.leave : fill(t.removeNamed, { name: member.full_name })}
-                          question={isMe ? t.leaveQuestion : fill(t.removeQuestion, { name: member.full_name })}
-                          confirmLabel={isMe ? t.confirmLeave : t.confirmRemove}
-                          cancelLabel={dict.records.cancel}
-                          {...actionProps}
-                        />
-                      ) : undefined
-                    }
-                  >
-                    <ul className="flex flex-wrap gap-x-6 gap-y-1 text-lg">
-                      <li>
-                        <a href={`mailto:${member.email}`} className="underline">
-                          {member.email}
-                        </a>
-                      </li>
-                      {member.phone && (
-                        <li>
-                          <a href={`tel:${member.phone.replace(/[^+\d]/g, "")}`} className="underline">
-                            {member.phone}
-                          </a>
-                        </li>
-                      )}
-                      <li>{fill(t.joinedOn, { date: formatShortDate(member.joined_at, locale) })}</li>
-                    </ul>
-                  </DetailCard>
-                </li>
-              );
-            })}
-          </ul>
+          <DataTable
+            id="members"
+            caption={t.membersList}
+            columns={memberColumns}
+            rows={members}
+            rowKey={(member) => member.membership_id}
+          />
         )}
       </DashboardSection>
 
-      <DashboardSection id="invite" title={t.inviteTitle} intro={t.inviteIntro}>
-        <InvitationForm
-          action={inviteMember.bind(null, id)}
-          locales={locales.map((value) => ({ value, label: dict.enums.locale[value] }))}
-          defaultLocale={locale}
-          labels={{
-            email: t.email,
-            emailHint: t.emailHint,
-            phone: t.phone,
-            phoneHint: t.phoneHint,
-            locale: t.locale,
-            sent: t.sent,
-            link: t.link,
-            linkHint: t.linkHint,
-            copy: t.copy,
-            copied: t.copied,
-            optional: dict.common.optional,
-          }}
+      <DashboardSection id="invite" title={t.inviteTitle}>
+        <InviteForm
+          action={createInvitation.bind(null, id)}
+          locale={locale}
+          organizationName={organization.name}
+          roles={roles}
+          t={t}
+          common={dict.common}
           errors={dict.errors}
-          errorTitle={dict.common.errorSummary}
-          submitLabel={t.invite}
-          pendingLabel={dict.common.sending}
         />
       </DashboardSection>
 
-      <DashboardSection id="pending-invitations" title={t.pendingTitle}>
-        {pending.length === 0 ? (
-          <EmptyState message={t.noPending} />
+      <DashboardSection id="invitations" title={t.invitationsTitle}>
+        {invitations.length === 0 ? (
+          <EmptyState message={t.noInvitations} />
         ) : (
-          <ul className="space-y-4">
-            {pending.map((invitation) => {
-              const contact = invitation.email ?? invitation.phone ?? "";
-              const isExpired = expired(invitation.expires_at);
-              return (
-                <li key={invitation.id}>
-                  <DetailCard
-                    title={contact}
-                    badge={
-                      isExpired ? (
-                        <StatusBadge tone="danger">{t.expired}</StatusBadge>
-                      ) : (
-                        <StatusBadge tone="warning">
-                          {fill(t.expiresOn, { date: formatShortDate(invitation.expires_at, locale) })}
-                        </StatusBadge>
-                      )
-                    }
-                    actions={
-                      <ConfirmActionButton
-                        action={revokeInvitation.bind(null, invitation.id)}
-                        label={t.revoke}
-                        accessibleLabel={fill(t.revokeNamed, { name: contact })}
-                        question={fill(t.revokeQuestion, { name: contact })}
-                        confirmLabel={t.confirmRevoke}
-                        cancelLabel={dict.records.cancel}
-                        {...actionProps}
-                      />
-                    }
-                  >
-                    <p className="text-base">{fill(t.invitedOn, { date: formatShortDate(invitation.created_at, locale) })}</p>
-                  </DetailCard>
-                </li>
-              );
-            })}
-          </ul>
+          <DataTable
+            id="invitations-table"
+            caption={t.invitationsTitle}
+            columns={invitationColumns}
+            rows={invitations}
+            rowKey={(invitation) => invitation.id}
+          />
         )}
+      </DashboardSection>
+
+      <DashboardSection id="skills-catalog" title={t.skillsCatalogTitle} intro={t.skillsCatalogIntro}>
+        <SkillsCatalog
+          skills={skills}
+          locale={locale}
+          onCreate={createSkill.bind(null, id)}
+          onUpdate={updateSkill}
+          onDelete={deleteSkill}
+          t={t}
+          common={dict.common}
+          errors={dict.errors}
+        />
       </DashboardSection>
     </>
   );

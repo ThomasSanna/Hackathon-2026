@@ -9,7 +9,7 @@ Mobile-first tool to help volunteers organise Corsican fairs: programme and stan
 ├── back/                     FastAPI REST API (Python 3.13, uv)
 │   ├── app/
 │   │   ├── main.py           App factory: CORS, error handlers, routers
-│   │   ├── cli.py            Admin commands (create-admin, seed-demo, purge-personal-data)
+│   │   ├── cli.py            Admin commands (create-admin, seed-demo, purge-personal-data, send-shift-reminders)
 │   │   ├── api/
 │   │   │   ├── router.py     /api/v1 aggregator
 │   │   │   ├── deps.py       DB session, current user, admin, access token, rate limits
@@ -111,6 +111,7 @@ Admin commands, from `back/`:
 uv run python -m app.cli create-admin --email you@example.com --full-name "Your Name"
 uv run python -m app.cli seed-demo            # A Leva and its 2027 fair, public reference data only
 uv run python -m app.cli purge-personal-data  # retention periods, to schedule once a day
+uv run python -m app.cli send-shift-reminders  # e-mail volunteers the day before their shift, to schedule once a day
 ```
 
 Uploaded files are stored in `back/uploads/` (git-ignored), or in the `uploads` volume with Docker.

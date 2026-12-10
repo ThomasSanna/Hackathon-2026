@@ -4,7 +4,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, StringConstraints, model_validator
 
-from app.models.enums import DocumentScope, LegalIdType, Locale
+from app.models.enums import DocumentScope, LegalIdType, Locale, MemberRole
 from app.schemas.common import (
     Code,
     CountryCode,
@@ -106,6 +106,11 @@ class PasswordChange(InputModel):
 
 class MembershipCreate(InputModel):
     user_id: uuid.UUID
+    role: MemberRole = MemberRole.ORGANIZER
+
+
+class MembershipUpdate(InputModel):
+    role: MemberRole
 
 
 class MemberRead(ReadModel):
@@ -116,6 +121,7 @@ class MemberRead(ReadModel):
     full_name: str
     email: str
     phone: str | None
+    role: MemberRole
     joined_at: datetime
 
 
@@ -132,6 +138,8 @@ class OrganizationSummary(ReadModel):
     id: uuid.UUID
     name: str
     slug: str
+    # What the user may do there: organizers manage, volunteers only see their own shifts.
+    role: MemberRole
 
 
 class MeRead(UserRead):
@@ -173,6 +181,7 @@ class InvitationCreate(InputModel):
     email: Email | None = None
     phone: Phone | None = None
     locale: Locale = Locale.FR
+    role: MemberRole = MemberRole.VOLUNTEER
 
     @model_validator(mode="after")
     def _has_contact(self) -> Self:
@@ -186,6 +195,7 @@ class InvitationRead(EntityRead):
     organization_id: uuid.UUID
     email: str | None
     phone: str | None
+    role: MemberRole
     expires_at: datetime
     sent_at: datetime | None
     accepted_at: datetime | None
