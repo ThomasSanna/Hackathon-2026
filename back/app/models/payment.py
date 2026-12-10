@@ -22,6 +22,8 @@ class Payment(Entity):
     method: Mapped[PaymentMethod] = enum_column(PaymentMethod, "method")
     # Cheque number or Klarna order id.
     reference: Mapped[str | None] = mapped_column(String(100))
+    # Hosted payment page session at the provider (Klarna), used to confirm the payment.
+    provider_session_id: Mapped[str | None] = mapped_column(String(100), unique=True)
     status: Mapped[PaymentStatus] = enum_column(
         PaymentStatus, "status", default=PaymentStatus.PENDING
     )

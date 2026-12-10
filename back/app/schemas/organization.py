@@ -73,6 +73,7 @@ class UserRead(EntityRead):
     is_platform_admin: bool
     consent_at: datetime | None
     last_login_at: datetime | None
+    deactivated_at: datetime | None
 
 
 class UserCreate(InputModel):
@@ -115,6 +116,15 @@ class MemberRead(ReadModel):
     full_name: str
     email: str
     phone: str | None
+    joined_at: datetime
+
+
+class UserMembershipRead(ReadModel):
+    """An organization a user belongs to, as listed for platform admins."""
+
+    membership_id: uuid.UUID
+    organization_id: uuid.UUID
+    organization_name: str
     joined_at: datetime
 
 

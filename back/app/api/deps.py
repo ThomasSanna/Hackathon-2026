@@ -47,8 +47,8 @@ def get_current_user(subject: CurrentSubject, db: DbSession) -> User:
     except ValueError as exc:
         raise _unauthorized() from exc
     user = db.get(User, user_id)
-    # A deleted account loses access immediately, even with an unexpired token.
-    if user is None or user.deleted_at is not None:
+    # A deleted or deactivated account loses access immediately, even with an unexpired token.
+    if user is None or user.deleted_at is not None or user.deactivated_at is not None:
         raise _unauthorized()
     return user
 

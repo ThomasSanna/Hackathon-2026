@@ -38,6 +38,8 @@ class User(Entity):
     is_platform_admin: Mapped[bool] = flag(default=False)
     consent_at: Mapped[datetime | None]
     last_login_at: Mapped[datetime | None]
+    # Set by a platform admin: the account can no longer log in, until it is reactivated.
+    deactivated_at: Mapped[datetime | None]
     deleted_at: Mapped[datetime | None]
 
     __table_args__ = (CheckConstraint("email = lower(email)", name="email_lowercase"),)

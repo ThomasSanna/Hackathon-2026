@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -51,6 +52,30 @@ class Settings(BaseSettings):
     public_form_rate_limit: int = Field(default=20, gt=0)
     # Survey answers per IP and per hour: higher, a volunteer's tablet serves a whole queue.
     survey_rate_limit: int = Field(default=300, gt=0)
+
+    # Klarna Hosted Payment Page. Payments stay off until both credentials are set.
+    # Playground (test): https://api.playground.klarna.com; live (EU): https://api.klarna.com.
+    klarna_api_url: str = "https://api.playground.klarna.com"
+    klarna_username: str | None = None
+    klarna_password: SecretStr | None = None
+    klarna_timeout_seconds: float = Field(default=10, gt=0)
+
+    # Valuation of volunteer work in grant reports, per hour (French gross minimum wage by
+    # default; organizers can pass another rate when they generate the report).
+    volunteer_hourly_rate: Decimal = Field(default=Decimal("11.88"), ge=0)
+
+    # Optional assistant through an OpenAI-compatible chat API, such as a local Ollama server
+    # (http://ollama:11434/v1). Off while ai_base_url is empty.
+    ai_base_url: str | None = None
+    ai_model: str = "qwen2.5:3b"
+    ai_api_key: SecretStr | None = None
+    ai_timeout_seconds: float = Field(default=120, gt=0)
+    # Assistant requests per user and per hour.
+    ai_rate_limit: int = Field(default=30, gt=0)
+
+    @property
+    def payments_enabled(self) -> bool:
+        return bool(self.klarna_username) and self.klarna_password is not None
 
     # Plain property rather than a field so the password never appears in dumps or reprs.
     @property

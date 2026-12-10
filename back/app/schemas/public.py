@@ -262,6 +262,14 @@ class PublicFairRef(ReadModel):
     end_date: date
 
 
+class PublicPayment(ReadModel):
+    """Online payment from the personal link: whether it is possible, due, or done."""
+
+    enabled: bool
+    amount_due: Decimal | None
+    paid: bool
+
+
 class PublicRegistrationRead(ReadModel):
     fair: PublicFairRef
     exhibitor: PublicExhibitor
@@ -281,6 +289,7 @@ class PublicRegistrationRead(ReadModel):
     stand_number: str | None
     documents: list[PublicDocument]
     document_types: list[PublicDocumentType]
+    payment: PublicPayment
 
 
 # --- Partnership --------------------------------------------------------------------------
@@ -315,6 +324,7 @@ class PublicSponsorshipRead(ReadModel):
     has_logo: bool
     has_visual: bool
     is_displayed: bool
+    payment: PublicPayment
 
 
 # --- Visitor booking ----------------------------------------------------------------------
@@ -336,6 +346,7 @@ class PublicBookingRead(ReadModel):
     amount: Decimal
     status: BookingStatus
     created_at: datetime
+    payment: PublicPayment
 
 
 # --- Personal link ------------------------------------------------------------------------
