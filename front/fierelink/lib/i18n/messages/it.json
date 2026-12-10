@@ -88,7 +88,8 @@
     "assistant_unavailable": "L'assistente non è attivo su questa piattaforma.",
     "assistant_error": "L'assistente non risponde. Riprovi tra un momento.",
     "reference_conflict": "Questo elemento è ancora usato altrove: non può essere eliminato.",
-    "check_violation": "Questi valori non sono coerenti tra loro."
+    "check_violation": "Questi valori non sono coerenti tra loro.",
+    "network_error": "Nessuna connessione internet. Controlli la rete e riprovi."
   },
   "enums": {
     "activity": {
@@ -302,7 +303,11 @@
     "mapParkingSpots": "{count} posti auto",
     "mapCapacity": "Capienza: {count} persone",
     "mapShowOnMap": "Vedi sulla mappa",
-    "mapMeters": "{meters} m"
+    "mapMeters": "{meters} m",
+    "practicalTitle": "Informazioni pratiche",
+    "practicalParkingTotal": "{count} posti auto in totale",
+    "practicalSeeMap": "Vedi questi luoghi sulla mappa",
+    "practicalDirections": "Percorso fino a {name}"
   },
   "registrationForm": {
     "title": "Iscrizione espositore",
@@ -449,7 +454,13 @@
     "alreadyTitle": "Ha già risposto",
     "alreadyText": "Grazie! Una risposta è già stata inviata da questo dispositivo.",
     "closedTitle": "Questionario chiuso",
-    "closedText": "Questo questionario non è aperto in questo momento."
+    "closedText": "Questo questionario non è aperto in questo momento.",
+    "savedOfflineText": "Nessuna rete per ora: la risposta è conservata su questo tablet e partirà da sola appena torna la connessione.",
+    "offlineWaiting": "{count} risposta/e in attesa di invio su questo tablet.",
+    "offlineSendNow": "Invia ora",
+    "offlineSending": "Invio in corso…",
+    "offlineSent": "{count} risposta/e inviata/e.",
+    "offlineDropped": "{count} risposta/e rifiutata/e: il questionario potrebbe essere stato chiuso."
   },
   "login": {
     "title": "Area organizzatori",
@@ -668,13 +679,15 @@
     "collectedTitle": "Quali dati?",
     "collected": "Per espositori e partner: nome della struttura, persona da contattare, recapiti, identificativo dell'impresa e documenti richiesti. Per i visitatori che prenotano: nome, indirizzo e-mail e numero di ingressi. Per gli organizzatori: nome, indirizzo e-mail e telefono.",
     "surveyTitle": "Il questionario per i visitatori",
-    "survey": "È anonimo: non vengono conservati né nomi, né account, né indirizzi IP, e la data è registrata senza l'ora. Le risposte scritte vengono cancellate dopo due anni. Per evitare risposte doppie, il suo browser conserva solo la data in cui ha risposto, senza nulla che la identifichi.",
+    "survey": "È anonimo: non vengono conservati né nomi, né account, né indirizzi IP, e la data è registrata senza l'ora. Le risposte scritte vengono cancellate dopo due anni. Per evitare risposte doppie, il suo browser conserva solo la data in cui ha risposto, senza nulla che la identifichi. Sul tablet di un volontario senza rete, le risposte attendono nel browser del tablet e vengono cancellate appena inviate.",
     "retentionTitle": "Per quanto tempo?",
     "retention": "Il nome e l'indirizzo e-mail dei visitatori vengono cancellati qualche mese dopo la fiera. Gli altri dati sono conservati finché partecipa alle fiere, poi resi anonimi su richiesta.",
     "cookiesTitle": "Cookie",
     "cookies": "Il sito non usa né pubblicità né statistiche di visita. Deposita solo i cookie indispensabili: la sessione degli organizzatori e il suo link personale, cancellato alla chiusura del browser.",
     "rightsTitle": "I suoi diritti",
-    "rights": "Può chiedere l'accesso, la correzione o la cancellazione dei suoi dati all'associazione che organizza la fiera."
+    "rights": "Può chiedere l'accesso, la correzione o la cancellazione dei suoi dati all'associazione che organizza la fiera.",
+    "paymentTitle": "Il pagamento online",
+    "payment": "Il pagamento avviene sulla pagina sicura di Klarna, che tratta i suoi dati bancari secondo la propria informativa sulla privacy. FiereLink non riceve né conserva alcun dato della carta: solo l'importo, la data e il riferimento del pagamento."
   },
   "payment": {
     "title": "Pagamento",

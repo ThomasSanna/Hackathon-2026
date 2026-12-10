@@ -88,7 +88,8 @@
     "assistant_unavailable": "L'assistant n'est pas activé sur cette plateforme.",
     "assistant_error": "L'assistant ne répond pas. Réessayez dans un instant.",
     "reference_conflict": "Cet élément est encore utilisé ailleurs : il ne peut pas être supprimé.",
-    "check_violation": "Ces valeurs ne sont pas cohérentes entre elles."
+    "check_violation": "Ces valeurs ne sont pas cohérentes entre elles.",
+    "network_error": "Pas de connexion internet. Vérifiez le réseau puis réessayez."
   },
   "enums": {
     "activity": {
@@ -302,7 +303,11 @@
     "mapParkingSpots": "{count} places de parking",
     "mapCapacity": "Capacité : {count} personnes",
     "mapShowOnMap": "Voir sur la carte",
-    "mapMeters": "{meters} m"
+    "mapMeters": "{meters} m",
+    "practicalTitle": "Infos pratiques",
+    "practicalParkingTotal": "{count} places de parking au total",
+    "practicalSeeMap": "Voir ces lieux sur le plan",
+    "practicalDirections": "Itinéraire jusqu'à {name}"
   },
   "registrationForm": {
     "title": "Inscription exposant",
@@ -449,7 +454,13 @@
     "alreadyTitle": "Vous avez déjà répondu",
     "alreadyText": "Merci ! Une réponse a déjà été envoyée depuis cet appareil.",
     "closedTitle": "Questionnaire fermé",
-    "closedText": "Ce questionnaire n'est pas ouvert en ce moment."
+    "closedText": "Ce questionnaire n'est pas ouvert en ce moment.",
+    "savedOfflineText": "Pas de réseau pour le moment : la réponse est gardée sur cette tablette et partira toute seule dès le retour de la connexion.",
+    "offlineWaiting": "{count} réponse(s) en attente d'envoi sur cette tablette.",
+    "offlineSendNow": "Envoyer maintenant",
+    "offlineSending": "Envoi en cours…",
+    "offlineSent": "{count} réponse(s) envoyée(s).",
+    "offlineDropped": "{count} réponse(s) refusée(s) : le questionnaire a peut-être été fermé."
   },
   "login": {
     "title": "Espace organisateur",
@@ -668,13 +679,15 @@
     "collectedTitle": "Quelles données ?",
     "collected": "Pour les exposants et les partenaires : nom de la structure, personne à contacter, coordonnées, identifiant d'entreprise et documents demandés. Pour les visiteurs qui réservent : nom, adresse e-mail et nombre d'entrées. Pour les organisateurs : nom, adresse e-mail et téléphone.",
     "surveyTitle": "Le questionnaire visiteurs",
-    "survey": "Il est anonyme : aucun nom, aucun compte et aucune adresse IP ne sont conservés, et la date est enregistrée sans l'heure. Les réponses écrites sont supprimées au bout de deux ans. Pour éviter les doubles réponses, votre navigateur garde seulement la date à laquelle vous avez répondu, sans rien qui vous identifie.",
+    "survey": "Il est anonyme : aucun nom, aucun compte et aucune adresse IP ne sont conservés, et la date est enregistrée sans l'heure. Les réponses écrites sont supprimées au bout de deux ans. Pour éviter les doubles réponses, votre navigateur garde seulement la date à laquelle vous avez répondu, sans rien qui vous identifie. Sur la tablette d'un bénévole sans réseau, les réponses attendent dans le navigateur de la tablette et y sont effacées dès qu'elles sont envoyées.",
     "retentionTitle": "Combien de temps ?",
     "retention": "Le nom et l'adresse e-mail des visiteurs sont effacés quelques mois après la foire. Les autres données sont conservées tant que vous participez aux foires, puis anonymisées sur demande.",
     "cookiesTitle": "Cookies",
     "cookies": "Le site n'utilise ni publicité ni mesure d'audience. Il dépose seulement les cookies indispensables : la session des organisateurs et votre lien personnel, effacé à la fermeture du navigateur.",
     "rightsTitle": "Vos droits",
-    "rights": "Vous pouvez demander l'accès, la correction ou la suppression de vos données à l'association organisatrice de la foire."
+    "rights": "Vous pouvez demander l'accès, la correction ou la suppression de vos données à l'association organisatrice de la foire.",
+    "paymentTitle": "Le paiement en ligne",
+    "payment": "Le paiement se fait sur la page sécurisée de Klarna, qui traite vos coordonnées bancaires selon sa propre politique de confidentialité. FiereLink ne reçoit ni ne conserve aucune donnée de carte : seulement le montant, la date et la référence du paiement."
   },
   "payment": {
     "title": "Paiement",

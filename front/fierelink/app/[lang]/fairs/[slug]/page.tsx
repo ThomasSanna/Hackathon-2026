@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { FairDates } from "@/components/fair-card";
+import { FairPracticalInfo } from "@/components/fair-practical-info";
 import { FairProgram } from "@/components/fair-program";
 import { PublicFairMap } from "@/components/map/public-fair-map";
 import { PageTitle, SectionTitle } from "@/components/page-title";
@@ -88,6 +89,19 @@ async function FairDetail({ params }: Props) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {(fair.zones.some((zone) => zone.type !== "stands") || fair.sites.some((s) => s.latitude && s.longitude)) && (
+        <section aria-labelledby="practical" className="mt-10">
+          <SectionTitle id="practical">{dict.fair.practicalTitle}</SectionTitle>
+          <FairPracticalInfo
+            sites={fair.sites}
+            zones={fair.zones}
+            locale={locale}
+            dict={dict}
+            hasMap={fair.zones.length > 0 || fair.sites.some((s) => s.latitude && s.longitude)}
+          />
         </section>
       )}
 
