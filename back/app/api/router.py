@@ -10,7 +10,10 @@ from app.api.routes import (
     health,
     organizations,
     public_access,
+    public_bookings,
     public_fairs,
+    public_registrations,
+    public_sponsorships,
     public_surveys,
     users,
 )
@@ -24,6 +27,9 @@ api_router.include_router(exhibitors.router)
 api_router.include_router(fairs.router)
 api_router.include_router(files.router)
 api_router.include_router(public_fairs.router)
+api_router.include_router(public_registrations.router)
+api_router.include_router(public_sponsorships.router)
+api_router.include_router(public_bookings.router)
 api_router.include_router(public_access.router)
 api_router.include_router(public_surveys.router)
 # Generic module CRUD last: the dedicated routes above take precedence on overlapping paths.
