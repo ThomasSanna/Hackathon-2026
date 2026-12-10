@@ -1,0 +1,34 @@
+/** Trimmed text of a form field; empty fields are left out of the API request. */
+export function text(form: FormData, name: string): string | undefined {
+  const value = form.get(name);
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed === "" ? undefined : trimmed;
+}
+
+/** The exact value, spaces included: for passwords. */
+export function secret(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+export function checked(form: FormData, name: string): boolean {
+  return form.get(name) === "on";
+}
+
+/** A file input left empty still sends an empty, unnamed file. */
+export function file(form: FormData, name: string): File | undefined {
+  const value = form.get(name);
+  return value instanceof File && value.size > 0 ? value : undefined;
+}
+
+/** The field's value if it is one of the allowed choices. */
+export function choice<T extends string>(form: FormData, name: string, allowed: readonly T[]): T | undefined {
+  const value = text(form, name);
+  return allowed.find((option) => option === value);
+}
+
+/** Decimal typed with a comma or a point, as people write it in French and Italian. */
+export function decimal(form: FormData, name: string): string | undefined {
+  return text(form, name)?.replace(",", ".");
+}

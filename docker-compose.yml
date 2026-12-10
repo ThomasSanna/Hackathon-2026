@@ -33,6 +33,8 @@ services:
       POSTGRES_PORT: 5432
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
+      # Rate limits count visitors, not the front end: trust its X-Forwarded-For, and nobody else's.
+      FORWARDED_ALLOW_IPS: 172.30.42.10
     depends_on:
       db:
         condition: service_healthy
@@ -55,8 +57,22 @@ services:
 
   front:
     build: ./front/fierelink
+    environment:
+      API_URL: http://back:8000
+    depends_on:
+      back:
+        condition: service_healthy
+    networks:
+      default:
+        ipv4_address: 172.30.42.10
     ports:
       - "127.0.0.1:3000:3000"
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.42.0/24
 
 volumes:
   pgdata:

@@ -28,6 +28,12 @@ Mobile-first tool to help volunteers organise Corsican fairs: programme and stan
 │   ├── migrations/           Alembic environment, revisions in versions/
 │   └── tests/                Pytest, against a dedicated test database and Mailpit
 ├── front/fierelink/          Next.js PWA (React, TypeScript, Tailwind)
+│   ├── proxy.ts              Sends paths without a language to /fr, /it or /co
+│   ├── app/[lang]/           Pages: home, fair, forms, personal links, survey, login,
+│   │                         invitation, organizer dashboard; server actions next to them
+│   ├── app/api/              Routes that stream images and documents from the API
+│   ├── components/           UI primitives (fields, buttons, notices) and feature components
+│   └── lib/                  Typed API client, session and link cookies, i18n, form parsing
 ├── doc/                      Challenge material (contains personal data: keep private)
 ├── docker-compose.yml        db (PostgreSQL 18), mailpit, back (:8000), front (:3000)
 └── .github/workflows/ci.yml  Lint, types, migrations, tests, builds
@@ -47,7 +53,11 @@ API endpoints are versioned under `/api/v1`. Interactive docs are at `http://loc
 
 Errors carry a stable snake_case code in `detail` (for example `not_found`, `registration_locked`); field errors use the FastAPI validation format, with the code in `type`.
 
-Personal links sent by e-mail put the token in the URL fragment (`/{locale}/access/registration#token=...`), so it never reaches a server log; the front end sends it back in the `X-Access-Token` header.
+Personal links sent by e-mail put the token in the URL fragment (`/{locale}/access/registration#token=...`), so it never reaches a server log. The page moves it into an httpOnly session cookie, removes it from the address bar, and the Next.js server sends it to the API in the `X-Access-Token` header.
+
+Only the Next.js server calls the API (server components and server actions): the browser never sees the API address, the organizer's JWT (httpOnly `fl_session` cookie) or the link tokens. Because every call comes from the front end, it forwards the visitor's address in `X-Forwarded-For` so the API rate-limits visitors rather than the front end; the API trusts that header only from the front end (`FORWARDED_ALLOW_IPS`, set in `docker-compose.yml`). In production, the reverse proxy in front of Next.js must set `X-Forwarded-For` itself.
+
+The interface is in French and Italian (`front/fierelink/lib/i18n/messages/`); Corsican pages fall back to French, key by key, until translations are added to `co.json`.
 
 ## Prerequisites
 
@@ -105,11 +115,17 @@ uv run python -m app.cli purge-personal-data  # retention periods, to schedule o
 
 Uploaded files are stored in `back/uploads/` (git-ignored), or in the `uploads` volume with Docker.
 
-Front on `http://localhost:3000`, from `front/fierelink/`:
+Front on `http://localhost:3000`, from `front/fierelink/`, with the API running:
 
 ```bash
 npm ci
 npm run dev
+```
+
+The front end reaches the API at `API_URL` (default `http://127.0.0.1:8000`; `http://back:8000` in Docker). After changing the API, regenerate its TypeScript types with the API running:
+
+```bash
+npm run api:types
 ```
 
 ## Checks
