@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { FairDates } from "@/components/fair-card";
 import { FairProgram } from "@/components/fair-program";
+import { PublicFairMap } from "@/components/map/public-fair-map";
 import { PageTitle, SectionTitle } from "@/components/page-title";
 import { ButtonLink } from "@/components/ui/button";
 import { getPublicFair } from "@/lib/api/public";
@@ -87,6 +88,19 @@ async function FairDetail({ params }: Props) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {(fair.zones.length > 0 || fair.sites.some((s) => s.latitude && s.longitude)) && (
+        <section aria-labelledby="fair-map" className="mt-10">
+          <SectionTitle id="fair-map">{dict.fair.mapTitle}</SectionTitle>
+          <PublicFairMap
+            sites={fair.sites}
+            zones={fair.zones}
+            partners={fair.partners}
+            locale={locale}
+            dict={dict}
+          />
         </section>
       )}
 

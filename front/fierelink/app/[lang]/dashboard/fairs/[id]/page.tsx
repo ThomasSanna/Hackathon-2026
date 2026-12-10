@@ -1,28 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { BackLink } from "@/components/back-link";
-import { PageTitle } from "@/components/page-title";
+import { DashboardSection, StatCard, StatGrid, StatusBadge } from "@/components/dashboard/shell";
+import { ButtonLink } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { allPages } from "@/lib/api/pages";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
-import { intlLocales } from "@/lib/i18n/config";
-import { fill, formatMoney, formatNumber, formatShortDate, localized } from "@/lib/i18n/format";
+import { formatMoney } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
 
 type Props = PageProps<"/[lang]/dashboard/fairs/[id]">;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getDictionary()).dashboard.registrations };
+  return { title: (await getDictionary()).dashboard.overviewTitle };
 }
 
-async function Registrations({ params }: Props) {
+async function FairOverview({ params }: Props) {
   const [{ id }, locale, dict] = await Promise.all([params, getLocale(), getDictionary()]);
   const t = dict.dashboard;
   const { headers } = await requireUser(locale);
-  const [fair, registrations, exhibitors] = await Promise.all([
-    api.GET("/api/v1/fairs/{item_id}", { headers, params: { path: { item_id: id } } }),
+  const [sites, registrations, pricingResult] = await Promise.all([
+    allPages(async (limit, offset) =>
+      expectData(
+        await api.GET("/api/v1/fairs/{parent_id}/sites", {
+          headers,
+          params: { path: { parent_id: id }, query: { limit, offset } },
+        }),
+        locale,
+      ),
+    ),
     allPages(async (limit, offset) =>
       expectData(
         await api.GET("/api/v1/fairs/{parent_id}/registrations", {
@@ -32,72 +38,93 @@ async function Registrations({ params }: Props) {
         locale,
       ),
     ),
-    // Organizers see the exhibitors registered at their own fairs only.
-    allPages(async (limit, offset) =>
-      expectData(await api.GET("/api/v1/exhibitors", { headers, params: { query: { limit, offset } } }), locale),
-    ),
+    api.GET("/api/v1/fairs/{fair_id}/pricing", { headers, params: { path: { fair_id: id } } }),
   ]);
-  const name = localized(expectData(fair, locale).name, locale);
-  const companies = new Map(exhibitors.map((exhibitor) => [exhibitor.id, exhibitor.company_name]));
-  const rows = registrations
-    .map((registration) => ({ ...registration, company: companies.get(registration.exhibitor_id) ?? "" }))
-    .sort((a, b) => a.company.localeCompare(b.company, intlLocales[locale]));
+
+  const zonesBySite = await Promise.all(
+    sites.map((site) =>
+      allPages(async (limit, offset) =>
+        expectData(
+          await api.GET("/api/v1/sites/{parent_id}/zones", {
+            headers,
+            params: { path: { parent_id: site.id }, query: { limit, offset } },
+          }),
+          locale,
+        ),
+      ),
+    ),
+  );
+  const zones = zonesBySite.flat();
+  const standsByZone = await Promise.all(
+    zones.map((zone) =>
+      allPages(async (limit, offset) =>
+        expectData(
+          await api.GET("/api/v1/zones/{parent_id}/stands", {
+            headers,
+            params: { path: { parent_id: zone.id }, query: { limit, offset } },
+          }),
+          locale,
+        ),
+      ),
+    ),
+  );
+  const standsCount = standsByZone.reduce((sum, list) => sum + list.length, 0);
+
+  const toReview = registrations.filter((r) => r.status === "submitted").length;
+  const toCallBack = registrations.filter((r) => r.status === "to_call_back").length;
+  const confirmed = registrations.filter((r) => r.status === "confirmed").length;
+  const pricing = pricingResult.response.ok ? pricingResult.data : undefined;
+  const base = `/${locale}/dashboard/fairs/${id}`;
 
   return (
     <>
-      <BackLink href={`/${locale}/dashboard`}>{t.backToDashboard}</BackLink>
-      <PageTitle intro={fill(t.summary, { count: rows.length })}>{`${t.registrations} · ${name}`}</PageTitle>
-      {rows.length === 0 ? (
-        <p className="text-lg">{t.noRegistrations}</p>
-      ) : (
-        // Wide tables scroll sideways on phones; the region can be reached and scrolled by keyboard.
-        <div role="region" aria-labelledby="registrations-caption" tabIndex={0} className="overflow-x-auto">
-          <table className="w-full min-w-[48rem] border-collapse text-left text-lg">
-            <caption id="registrations-caption" className="sr-only">
-              {`${t.registrations} · ${name}`}
-            </caption>
-            <thead>
-              <tr className="border-b-2 border-text-dark">
-                <th scope="col" className="p-3">{t.company}</th>
-                <th scope="col" className="p-3">{t.status}</th>
-                <th scope="col" className="p-3">{t.meters}</th>
-                <th scope="col" className="p-3">{t.electricity}</th>
-                <th scope="col" className="p-3">{t.fee}</th>
-                <th scope="col" className="p-3">{t.submittedAt}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} className="border-b border-secondary">
-                  <th scope="row" className="p-3 font-semibold">
-                    <Link
-                      href={`/${locale}/dashboard/registrations/${row.id}`}
-                      aria-label={fill(t.details, { name: row.company })}
-                      className="text-primary underline"
-                    >
-                      {row.company}
-                    </Link>
-                  </th>
-                  <td className="p-3">{dict.enums.registrationStatus[row.status]}</td>
-                  <td className="p-3">{formatNumber(row.linear_meters, locale)}</td>
-                  <td className="p-3">{row.needs_electricity ? dict.common.yes : dict.common.no}</td>
-                  <td className="p-3">{row.fee_amount ? formatMoney(row.fee_amount, locale) : ""}</td>
-                  <td className="p-3">{row.submitted_at ? formatShortDate(row.submitted_at, locale) : ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <DashboardSection
+        id="overview-stats"
+        title={t.overviewTitle}
+        action={
+          <StatusBadge tone={pricing ? "success" : "warning"}>
+            {pricing
+              ? `${t.pricingConfigured} (${formatMoney(pricing.base_fee, locale)})`
+              : t.pricingMissing}
+          </StatusBadge>
+        }
+      >
+        <StatGrid>
+          <StatCard label={t.statSites} value={sites.length} />
+          <StatCard label={t.statZones} value={zones.length} />
+          <StatCard label={t.statStands} value={standsCount} />
+          <StatCard label={t.statRegistrations} value={registrations.length} tone="accent" />
+          <StatCard label={t.statToReview} value={toReview} tone={toReview > 0 ? "warning" : "neutral"} />
+          <StatCard label={t.statToCallBack} value={toCallBack} tone={toCallBack > 0 ? "warning" : "neutral"} />
+          <StatCard label={t.statConfirmed} value={confirmed} />
+        </StatGrid>
+      </DashboardSection>
+
+      <DashboardSection id="overview-actions" title={t.quickActions}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+          <ButtonLink href={`${base}/settings`}>{t.navSettings}</ButtonLink>
+          <ButtonLink href={`${base}/map`} variant="secondary">
+            {t.navMap}
+          </ButtonLink>
+          <ButtonLink href={`${base}/exhibitors`} variant="secondary">
+            {t.navExhibitors}
+          </ButtonLink>
+          {toCallBack > 0 && (
+            <ButtonLink href={`${base}/exhibitors?filter=to_call_back`} variant="secondary">
+              {`${t.filterCallBack} (${toCallBack})`}
+            </ButtonLink>
+          )}
         </div>
-      )}
+      </DashboardSection>
     </>
   );
 }
 
-export default async function FairRegistrationsPage(props: Props) {
+export default async function FairOverviewPage(props: Props) {
   const dict = await getDictionary();
   return (
     <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
-      <Registrations {...props} />
+      <FairOverview {...props} />
     </Suspense>
   );
 }

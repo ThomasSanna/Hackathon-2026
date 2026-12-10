@@ -19,17 +19,17 @@ Already done (merged in `dev`): data model and migration, JWT auth and invitatio
 
 ## Person 1: fair preparation, map and exhibitors
 
-- [ ] **P0** Dashboard shell, first because everyone builds on it. Navigation between the modules of a fair (tabs or menu), a page layout, and reusable list, detail and form patterns for CRUD screens.
-- [ ] **P0** Create and edit a fair: name, dates, edition, status, description, cover image, sites, pricing (`/fairs/{id}/pricing`).
-- [ ] **P0** Map editor: zones (stands, kitchen, bar, stage, kids, parking, first aid, toilets, reception, security) and numbered stands with length and electricity. Choose a simple geometry format for `map_geometry`, such as rectangles on a site plan image.
-- [ ] **P1** Stand suggestion algorithm in the back: size, electricity, last year's stand, activity grouping. The organizer confirms the suggestion; the exhibitor gets the number only after confirmation.
-- [ ] **P1** Exhibitor workflow:
+- [x] **P0** Dashboard shell, first because everyone builds on it. Navigation between the modules of a fair (tabs or menu), a page layout, and reusable list, detail and form patterns for CRUD screens.
+- [x] **P0** Create and edit a fair: name, dates, edition, status, description, cover image, sites, pricing (`/fairs/{id}/pricing`).
+- [x] **P0** Map editor: zones (stands, kitchen, bar, stage, kids, parking, first aid, toilets, reception, security) and numbered stands with length and electricity. Choose a simple geometry format for `map_geometry`, such as rectangles on a site plan image.
+- [x] **P1** Stand suggestion algorithm in the back: size, electricity, last year's stand, activity grouping. The organizer confirms the suggestion; the exhibitor gets the number only after confirmation.
+- [x] **P1** Exhibitor workflow:
   - validate or refuse documents;
   - mark a file "incomplete" and e-mail the exhibitor what is missing;
   - call-back list;
   - confirm and assign the stand.
-- [ ] **P1** Public interactive map on the fair page: stands, exhibitors, partners on display, services. The data is already in `/public/fairs/{slug}` (`zones`).
-- [ ] **P2** Import the existing Excel exhibitor lists. Merge duplicates by SIRET, then by normalised name. Run it locally only; the real files stay private.
+- [x] **P1** Public interactive map on the fair page: stands, exhibitors, partners on display, services. The data is already in `/public/fairs/{slug}` (`zones`).
+- [x] **P2** Import the existing Excel exhibitor lists. Merge duplicates by SIRET, then by normalised name. Run it locally only; the real files stay private.
 
 ## Person 2: volunteers and schedule
 

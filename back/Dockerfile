@@ -5,7 +5,7 @@ WORKDIR /app
 
 # 1. Install locked dependencies into /app/.venv
 FROM base AS builder
-COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /bin/uv
+RUN pip install --no-cache-dir uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=0

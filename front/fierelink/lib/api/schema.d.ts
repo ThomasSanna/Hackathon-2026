@@ -371,6 +371,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/registrations/{registration_id}/stand-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Stand Suggestions */
+        get: operations["list_stand_suggestions_api_v1_registrations__registration_id__stand_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registrations/{registration_id}/suggest-stand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Stand
+         * @description Compute the best matching stand and store it as a suggestion awaiting confirmation.
+         */
+        post: operations["suggest_stand_api_v1_registrations__registration_id__suggest_stand_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registrations/{registration_id}/confirm-stand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Stand
+         * @description Confirm the registration, assign the stand, and e-mail the stand number to the exhibitor.
+         */
+        post: operations["confirm_stand_api_v1_registrations__registration_id__confirm_stand_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registrations/{registration_id}/request-missing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Missing Items
+         * @description Mark a registration incomplete and e-mail the exhibitor what is missing with a fresh link.
+         */
+        post: operations["request_missing_items_api_v1_registrations__registration_id__request_missing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fairs/{fair_id}/pricing": {
         parameters: {
             query?: never;
@@ -2564,6 +2641,26 @@ export interface components {
          * @enum {string}
          */
         BookletFormat: "quarter" | "half" | "full" | "inside_back_cover" | "back_cover";
+        /** ConfirmStandBody */
+        ConfirmStandBody: {
+            /** Stand Id */
+            stand_id?: string | null;
+            /**
+             * Notify Exhibitor
+             * @default true
+             */
+            notify_exhibitor?: boolean;
+            /** @default fr */
+            locale?: components["schemas"]["Locale"];
+        };
+        /** ConfirmStandResponse */
+        ConfirmStandResponse: {
+            registration: components["schemas"]["RegistrationRead"];
+            /** Stand Number */
+            stand_number: string;
+            /** Email Sent */
+            email_sent: boolean;
+        };
         /**
          * DocumentScope
          * @enum {string}
@@ -4959,6 +5056,19 @@ export interface components {
             stand_id?: string | null;
             stand_status?: components["schemas"]["StandStatus"] | null;
         };
+        /** RequestMissingBody */
+        RequestMissingBody: {
+            /** Missing Items */
+            missing_items: string;
+            /** @default fr */
+            locale?: components["schemas"]["Locale"];
+        };
+        /** RequestMissingResponse */
+        RequestMissingResponse: {
+            registration: components["schemas"]["RegistrationRead"];
+            /** Email Sent */
+            email_sent: boolean;
+        };
         /** ShiftAssignmentCreate */
         ShiftAssignmentCreate: {
             /**
@@ -5473,6 +5583,46 @@ export interface components {
          * @enum {string}
          */
         StandStatus: "unassigned" | "suggested" | "assigned";
+        /** StandSuggestionRead */
+        StandSuggestionRead: {
+            /**
+             * Stand Id
+             * Format: uuid
+             */
+            stand_id: string;
+            /** Stand Number */
+            stand_number: string;
+            /** Length M */
+            length_m: string;
+            /** Has Electricity */
+            has_electricity: boolean;
+            /**
+             * Zone Id
+             * Format: uuid
+             */
+            zone_id: string;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            };
+            zone_type: components["schemas"]["ZoneType"];
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Site Name */
+            site_name: string;
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: components["schemas"]["StandSuggestionReason"][];
+        };
+        /**
+         * StandSuggestionReason
+         * @enum {string}
+         */
+        StandSuggestionReason: "previous_edition_stand" | "previous_edition_zone" | "same_activity_zone" | "exact_size_fit" | "close_size_fit" | "electricity_provided" | "preserves_electric_stand" | "stands_zone";
         /** StandUpdate */
         StandUpdate: {
             /** Number */
@@ -7108,6 +7258,140 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stand_suggestions_api_v1_registrations__registration_id__stand_suggestions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                registration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandSuggestionRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_stand_api_v1_registrations__registration_id__suggest_stand_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandSuggestionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_stand_api_v1_registrations__registration_id__confirm_stand_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmStandBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmStandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_missing_items_api_v1_registrations__registration_id__request_missing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestMissingBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestMissingResponse"];
+                };
             };
             /** @description Validation Error */
             422: {

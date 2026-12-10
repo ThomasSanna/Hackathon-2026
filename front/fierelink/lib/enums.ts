@@ -38,6 +38,33 @@ export const registrationStatuses = [
 
 export const countries = ["FR", "IT"] as const;
 
+export const fairStatuses = [
+  "draft",
+  "registrations_open",
+  "registrations_closed",
+  "live",
+  "archived",
+] as const satisfies readonly Schemas["FairStatus"][];
+
+export const zoneTypes = [
+  "stands",
+  "kitchen",
+  "bar",
+  "stage",
+  "kids",
+  "parking",
+  "first_aid",
+  "toilets",
+  "reception",
+  "security",
+] as const satisfies readonly Schemas["ZoneType"][];
+
+export const standStatuses = [
+  "unassigned",
+  "suggested",
+  "assigned",
+] as const satisfies readonly Schemas["StandStatus"][];
+
 export const surveyChannels = [
   "link",
   "qr_code",
