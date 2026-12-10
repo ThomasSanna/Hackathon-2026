@@ -89,7 +89,8 @@
     "assistant_error": "L'assistant ne répond pas. Réessayez dans un instant.",
     "reference_conflict": "Cet élément est encore utilisé ailleurs : il ne peut pas être supprimé.",
     "check_violation": "Ces valeurs ne sont pas cohérentes entre elles.",
-    "network_error": "Pas de connexion internet. Vérifiez le réseau puis réessayez."
+    "network_error": "Pas de connexion internet. Vérifiez le réseau puis réessayez.",
+    "contact_required": "Indiquez une adresse e-mail ou un numéro de téléphone."
   },
   "enums": {
     "activity": {
@@ -728,7 +729,8 @@
     "statFunders": "Financeurs",
     "statOpenApplications": "Demandes en cours",
     "statDocuments": "Documents administratifs",
-    "statExpiring": "Documents à renouveler"
+    "statExpiring": "Documents à renouveler",
+    "navMembers": "Membres"
   },
   "suppliers": {
     "title": "Fournisseurs",
@@ -1110,5 +1112,41 @@
     "fairName": "Foire",
     "dates": "Dates",
     "status": "État"
+  },
+  "members": {
+    "title": "Membres de l'association",
+    "intro": "Les organisateurs qui gèrent les foires de l'association.",
+    "empty": "Aucun membre pour le moment.",
+    "you": "Vous",
+    "joinedOn": "Membre depuis le {date}",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {name} de l'association",
+    "removeQuestion": "Retirer {name} de l'association ? Cette personne n'aura plus accès aux foires.",
+    "confirmRemove": "Oui, retirer",
+    "leave": "Quitter l'association",
+    "leaveQuestion": "Quitter l'association ? Vous n'aurez plus accès à ses foires.",
+    "confirmLeave": "Oui, quitter",
+    "inviteTitle": "Inviter un organisateur",
+    "inviteIntro": "La personne reçoit un lien personnel pour créer son compte. Donnez une adresse e-mail, un téléphone, ou les deux.",
+    "email": "Adresse e-mail",
+    "emailHint": "Le lien lui sera envoyé par e-mail.",
+    "phone": "Téléphone",
+    "phoneHint": "Pour lui envoyer le lien vous-même par SMS.",
+    "locale": "Langue de l'invitation",
+    "invite": "Envoyer l'invitation",
+    "sent": "L'invitation est créée.",
+    "link": "Lien personnel d'invitation",
+    "linkHint": "Il ne sera plus affiché : copiez-le maintenant si vous l'envoyez par SMS. Ne le publiez pas.",
+    "copy": "Copier le lien",
+    "copied": "Le lien est copié.",
+    "pendingTitle": "Invitations en attente",
+    "noPending": "Aucune invitation en attente.",
+    "invitedOn": "Invitation créée le {date}",
+    "expiresOn": "Valable jusqu'au {date}",
+    "expired": "Expirée",
+    "revoke": "Annuler l'invitation",
+    "revokeNamed": "Annuler l'invitation de {name}",
+    "revokeQuestion": "Annuler l'invitation de {name} ? Le lien ne fonctionnera plus.",
+    "confirmRevoke": "Oui, annuler l'invitation"
   }
 }

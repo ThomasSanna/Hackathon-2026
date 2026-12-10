@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { RecordManager, type RecordTexts } from "@/components/dashboard/record-manager";
 import type { ErrorMessages } from "@/components/forms/use-form-action";
 import { type Option, SelectField, TextArea, TextField } from "@/components/ui/fields";
@@ -19,6 +21,8 @@ export type OrganizationLabels = {
   address: string;
   iban: string;
   ibanHint: string;
+  /** "Open the {name} area". */
+  open: string;
   optional: string;
 };
 
@@ -34,7 +38,10 @@ export function OrganizationManager({
   labels,
   texts,
   errors,
+  areaHref,
 }: {
+  /** Path prefix of the association areas, e.g. "/fr/dashboard/organizations". */
+  areaHref: string;
   organizations: Schemas["OrganizationRead"][];
   countries: Option[];
   locales: Option[];
@@ -57,6 +64,11 @@ export function OrganizationManager({
           <li>{countryLabel.get(organization.country) ?? organization.country}</li>
           <li>{organization.slug}</li>
           {organization.federation && <li>{organization.federation}</li>}
+          <li>
+            <Link href={`${areaHref}/${organization.id}`} className="font-semibold text-primary underline">
+              {labels.open.replace("{name}", organization.name)}
+            </Link>
+          </li>
         </ul>
       )}
       onCreate={onCreate}

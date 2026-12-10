@@ -89,7 +89,8 @@
     "assistant_error": "L'assistente non risponde. Riprovi tra un momento.",
     "reference_conflict": "Questo elemento è ancora usato altrove: non può essere eliminato.",
     "check_violation": "Questi valori non sono coerenti tra loro.",
-    "network_error": "Nessuna connessione internet. Controlli la rete e riprovi."
+    "network_error": "Nessuna connessione internet. Controlli la rete e riprovi.",
+    "contact_required": "Indichi un indirizzo e-mail o un numero di telefono."
   },
   "enums": {
     "activity": {
@@ -728,7 +729,8 @@
     "statFunders": "Finanziatori",
     "statOpenApplications": "Domande in corso",
     "statDocuments": "Documenti amministrativi",
-    "statExpiring": "Documenti da rinnovare"
+    "statExpiring": "Documenti da rinnovare",
+    "navMembers": "Membri"
   },
   "suppliers": {
     "title": "Fornitori",
@@ -1110,5 +1112,41 @@
     "fairName": "Fiera",
     "dates": "Date",
     "status": "Stato"
+  },
+  "members": {
+    "title": "Membri dell'associazione",
+    "intro": "Gli organizzatori che gestiscono le fiere dell'associazione.",
+    "empty": "Nessun membro per ora.",
+    "you": "Lei",
+    "joinedOn": "Membro dal {date}",
+    "remove": "Togli",
+    "removeNamed": "Togli {name} dall'associazione",
+    "removeQuestion": "Togliere {name} dall'associazione? Questa persona non avrà più accesso alle fiere.",
+    "confirmRemove": "Sì, togli",
+    "leave": "Lascia l'associazione",
+    "leaveQuestion": "Lasciare l'associazione? Non avrà più accesso alle sue fiere.",
+    "confirmLeave": "Sì, lascia",
+    "inviteTitle": "Invita un organizzatore",
+    "inviteIntro": "La persona riceve un link personale per creare il suo account. Indichi un'e-mail, un telefono, o entrambi.",
+    "email": "Indirizzo e-mail",
+    "emailHint": "Il link le sarà inviato via e-mail.",
+    "phone": "Telefono",
+    "phoneHint": "Per inviarle lei stesso il link via SMS.",
+    "locale": "Lingua dell'invito",
+    "invite": "Invia l'invito",
+    "sent": "L'invito è stato creato.",
+    "link": "Link personale d'invito",
+    "linkHint": "Non sarà più mostrato: lo copi ora se lo invia via SMS. Non lo pubblichi.",
+    "copy": "Copia il link",
+    "copied": "Il link è stato copiato.",
+    "pendingTitle": "Inviti in attesa",
+    "noPending": "Nessun invito in attesa.",
+    "invitedOn": "Invito creato il {date}",
+    "expiresOn": "Valido fino al {date}",
+    "expired": "Scaduto",
+    "revoke": "Annulla l'invito",
+    "revokeNamed": "Annulla l'invito di {name}",
+    "revokeQuestion": "Annullare l'invito di {name}? Il link non funzionerà più.",
+    "confirmRevoke": "Sì, annulla l'invito"
   }
 }

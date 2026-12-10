@@ -28,6 +28,7 @@ async function OrganizationHeader({ params }: { params: Props["params"] }) {
         label={t.navLabel}
         items={[
           { href: base, label: t.navOverview, exact: true },
+          { href: `${base}/members`, label: t.navMembers },
           { href: `${base}/suppliers`, label: t.navSuppliers },
           { href: `${base}/grants`, label: t.navGrants },
           { href: `${base}/documents`, label: t.navDocuments },

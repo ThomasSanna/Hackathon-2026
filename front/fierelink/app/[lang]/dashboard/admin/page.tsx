@@ -43,6 +43,7 @@ async function Organizations() {
           address: t.address,
           iban: t.iban,
           ibanHint: t.ibanHint,
+          open: dict.organization.manage,
           optional: dict.common.optional,
         }}
         texts={recordTexts(dict, {
@@ -53,6 +54,7 @@ async function Organizations() {
           deleted: t.organizationDeleted,
         })}
         errors={dict.errors}
+        areaHref={`/${locale}/dashboard/organizations`}
       />
     </DashboardSection>
   );
