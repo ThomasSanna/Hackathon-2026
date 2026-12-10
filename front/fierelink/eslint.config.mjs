@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Service worker bundled by scripts/build-service-worker.mjs.
+    "public/sw.js",
   ]),
 ]);
 
