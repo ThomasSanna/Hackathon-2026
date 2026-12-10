@@ -236,6 +236,7 @@ FAIR_RESOURCES = (
             "zone_id": Zone,
             "program_event_id": ProgramEvent,
             "required_skill_id": Skill,
+            "contact_id": User,
         },
         order_by=("starts_at",),
     ),

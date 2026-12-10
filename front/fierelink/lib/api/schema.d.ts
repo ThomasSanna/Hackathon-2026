@@ -101,7 +101,7 @@ export interface paths {
         put?: never;
         /**
          * Accept Invitation
-         * @description Create the organizer account from an invitation and log the new organizer in.
+         * @description Create the account of an invited member, with the invited role, and log them in.
          */
         post: operations["accept_invitation_api_v1_auth_invitations_accept_post"];
         delete?: never;
@@ -236,7 +236,13 @@ export interface paths {
         delete: operations["remove_member_api_v1_memberships__membership_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change Member Role
+         * @description An organizer makes a volunteer an organizer, or the reverse.
+         *
+         *     Nobody changes their own role, so an organization always keeps the organizer who acts.
+         */
+        patch: operations["change_member_role_api_v1_memberships__membership_id__patch"];
         trace?: never;
     };
     "/api/v1/organizations/{organization_id}/invitations": {
@@ -462,6 +468,268 @@ export interface paths {
          * @description Create or replace the fair's prices; existing registration fees are not recomputed.
          */
         put: operations["write_pricing_api_v1_fairs__fair_id__pricing_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/members/{user_id}/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readmember Skills */
+        get: operations["readmember_skills_api_v1_organizations__organization_id__members__user_id__skills_get"];
+        /** Replacemember Skills */
+        put: operations["replacemember_skills_api_v1_organizations__organization_id__members__user_id__skills_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/members/{user_id}/availabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Member Availabilities */
+        get: operations["read_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_get"];
+        /** Replace Member Availabilities */
+        put: operations["replace_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/volunteers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fair Volunteers */
+        get: operations["list_fair_volunteers_api_v1_fairs__fair_id__volunteers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/volunteer-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Volunteer Hours */
+        get: operations["read_volunteer_hours_api_v1_fairs__fair_id__volunteer_hours_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Schedule
+         * @description Every shift with its people, the missing headcount or skill, and double bookings.
+         */
+        get: operations["read_schedule_api_v1_fairs__fair_id__schedule_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{shift_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shift Candidates
+         * @description Members ranked for the shift: skill, availability, no overlap, fewest hours first.
+         */
+        get: operations["list_shift_candidates_api_v1_shifts__shift_id__candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/shift-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shift Suggestions
+         * @description Shifts suggested from the zones, the programme and the expected attendance.
+         */
+        get: operations["list_shift_suggestions_api_v1_fairs__fair_id__shift_suggestions_get"];
+        put?: never;
+        /** Create Suggested Shifts */
+        post: operations["create_suggested_shifts_api_v1_fairs__fair_id__shift_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Shifts */
+        get: operations["list_my_shifts_api_v1_me_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/open-shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Open Shifts
+         * @description Shifts still missing people that the user can take, soonest first.
+         */
+        get: operations["list_open_shifts_api_v1_me_open_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/open-shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Open Shift
+         * @description The volunteer takes the shift: accepted at once, the organizers see it in the schedule.
+         */
+        post: operations["take_open_shift_api_v1_me_open_shifts__shift_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/shift-assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Answer My Shift
+         * @description The volunteer accepts or declines a shift they were given.
+         */
+        patch: operations["answer_my_shift_api_v1_me_shift_assignments__assignment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Tasks */
+        get: operations["list_my_tasks_api_v1_me_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update My Task */
+        patch: operations["update_my_task_api_v1_me_tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/volunteering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read My Volunteering
+         * @description Skills to choose from and upcoming fairs, per organization, for the user's profile.
+         */
+        get: operations["read_my_volunteering_api_v1_me_volunteering_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2436,6 +2704,24 @@ export interface components {
              */
             ends_at: string;
         };
+        /** AvailabilitySlotRead */
+        AvailabilitySlotRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
         /** AvailabilityUpdate */
         AvailabilityUpdate: {
             /** User Id */
@@ -3328,6 +3614,8 @@ export interface components {
             phone?: string | null;
             /** @default fr */
             locale?: components["schemas"]["Locale"];
+            /** @default volunteer */
+            role?: components["schemas"]["MemberRole"];
         };
         /** InvitationCreated */
         InvitationCreated: {
@@ -3355,6 +3643,7 @@ export interface components {
             email: string | null;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Expires At
              * Format: date-time
@@ -3403,6 +3692,7 @@ export interface components {
             email: string | null;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Expires At
              * Format: date-time
@@ -3560,6 +3850,14 @@ export interface components {
             organizations: components["schemas"]["OrganizationSummary"][];
         };
         /**
+         * MemberAvailabilitiesUpdate
+         * @description Every time slot a member can help during one fair: it replaces the previous ones.
+         */
+        MemberAvailabilitiesUpdate: {
+            /** Slots */
+            slots: components["schemas"]["TimeSlot"][];
+        };
+        /**
          * MemberRead
          * @description A co-member as seen by the other organizers of the organization.
          */
@@ -3580,11 +3878,49 @@ export interface components {
             email: string;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Joined At
              * Format: date-time
              */
             joined_at: string;
+        };
+        /**
+         * MemberRole
+         * @description Organizers run the association's fairs; volunteers only see and answer their own shifts.
+         * @enum {string}
+         */
+        MemberRole: "organizer" | "volunteer";
+        /** MemberSkillInput */
+        MemberSkillInput: {
+            /**
+             * Skill Id
+             * Format: uuid
+             */
+            skill_id: string;
+            /**
+             * Level
+             * @default 1
+             */
+            level?: number;
+        };
+        /** MemberSkillRead */
+        MemberSkillRead: {
+            /**
+             * Skill Id
+             * Format: uuid
+             */
+            skill_id: string;
+            /** Level */
+            level: number;
+        };
+        /**
+         * MemberSkillsUpdate
+         * @description The complete list of a member's skills in one organization: it replaces the previous one.
+         */
+        MemberSkillsUpdate: {
+            /** Skills */
+            skills: components["schemas"]["MemberSkillInput"][];
         };
         /** MembershipCreate */
         MembershipCreate: {
@@ -3593,6 +3929,195 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+            /** @default organizer */
+            role?: components["schemas"]["MemberRole"];
+        };
+        /** MembershipUpdate */
+        MembershipUpdate: {
+            role: components["schemas"]["MemberRole"];
+        };
+        /** MyAssignmentUpdate */
+        MyAssignmentUpdate: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "accepted" | "declined";
+        };
+        /** MyFairAvailability */
+        MyFairAvailability: {
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Slots */
+            slots: components["schemas"]["AvailabilitySlotRead"][];
+        };
+        /** MyShiftRead */
+        MyShiftRead: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            status: components["schemas"]["ShiftAssignmentStatus"];
+            /** Hours Done */
+            hours_done: string | null;
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Organization Name */
+            organization_name: string;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Site Address */
+            site_address: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+        };
+        /** MyTaskRead */
+        MyTaskRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Due Date */
+            due_date: string | null;
+            status: components["schemas"]["TaskStatus"];
+        };
+        /** MyTaskUpdate */
+        MyTaskUpdate: {
+            status: components["schemas"]["TaskStatus"];
+        };
+        /**
+         * MyVolunteering
+         * @description What a member fills in about themselves for one organization.
+         */
+        MyVolunteering: {
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["MemberRole"];
+            /** Skills */
+            skills: components["schemas"]["SkillRead"][];
+            /** My Skills */
+            my_skills: components["schemas"]["MemberSkillRead"][];
+            /** Fairs */
+            fairs: components["schemas"]["MyFairAvailability"][];
+        };
+        /**
+         * OpenShiftRead
+         * @description A shift that still needs people, which the volunteer can take on their own.
+         */
+        OpenShiftRead: {
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Organization Name */
+            organization_name: string;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Required Skill Label */
+            required_skill_label: {
+                [key: string]: string;
+            } | null;
+            /** Missing Count */
+            missing_count: number;
+            /** Has Required Skill */
+            has_required_skill: boolean | null;
         };
         /** OrderCreate */
         OrderCreate: {
@@ -3873,6 +4398,7 @@ export interface components {
             name: string;
             /** Slug */
             slug: string;
+            role: components["schemas"]["MemberRole"];
         };
         /** OrganizationUpdate */
         OrganizationUpdate: {
@@ -5069,6 +5595,33 @@ export interface components {
             /** Email Sent */
             email_sent: boolean;
         };
+        /** ScheduleConflict */
+        ScheduleConflict: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Shift Ids */
+            shift_ids: string[];
+        };
+        /** ScheduleRead */
+        ScheduleRead: {
+            /** Shifts */
+            shifts: components["schemas"]["ShiftPlan"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["ScheduleConflict"][];
+            /** Required Total */
+            required_total: number;
+            /** Assigned Total */
+            assigned_total: number;
+            /** Missing Total */
+            missing_total: number;
+            /** Shifts With Gaps */
+            shifts_with_gaps: number;
+        };
         /** ShiftAssignmentCreate */
         ShiftAssignmentCreate: {
             /**
@@ -5080,6 +5633,32 @@ export interface components {
             status?: components["schemas"]["ShiftAssignmentStatus"];
             /** Hours Done */
             hours_done?: number | string | null;
+        };
+        /** ShiftAssignmentPlan */
+        ShiftAssignmentPlan: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string | null;
+            status: components["schemas"]["ShiftAssignmentStatus"];
+            /** Hours Done */
+            hours_done: string | null;
+            /** Has Required Skill */
+            has_required_skill: boolean | null;
+            /** Is Available */
+            is_available: boolean | null;
+            /** Conflicting Shift Ids */
+            conflicting_shift_ids: string[];
         };
         /** ShiftAssignmentRead */
         ShiftAssignmentRead: {
@@ -5123,6 +5702,33 @@ export interface components {
             /** Hours Done */
             hours_done?: number | string | null;
         };
+        /**
+         * ShiftCandidate
+         * @description A member ranked for one shift: skill first, then availability, then fewest hours.
+         */
+        ShiftCandidate: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string | null;
+            /** Skill Level */
+            skill_level: number | null;
+            /** Is Available */
+            is_available: boolean | null;
+            /** Has Conflict */
+            has_conflict: boolean;
+            /** Already Assigned */
+            already_assigned: boolean;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Score */
+            score: number;
+        };
         /** ShiftCreate */
         ShiftCreate: {
             /** Zone Id */
@@ -5150,6 +5756,83 @@ export interface components {
             required_count?: number;
             /** Required Skill Id */
             required_skill_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+        };
+        /** ShiftPlan */
+        ShiftPlan: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Zone Id */
+            zone_id: string | null;
+            /** Program Event Id */
+            program_event_id: string | null;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Required Count */
+            required_count: number;
+            /** Required Skill Id */
+            required_skill_id: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Program Event Title */
+            program_event_title: {
+                [key: string]: string;
+            } | null;
+            /** Required Skill Label */
+            required_skill_label: {
+                [key: string]: string;
+            } | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Assignments */
+            assignments: components["schemas"]["ShiftAssignmentPlan"][];
+            /** Active Count */
+            active_count: number;
+            /** Missing Count */
+            missing_count: number;
+            /** Skill Gap */
+            skill_gap: boolean;
+            /** Has Conflict */
+            has_conflict: boolean;
         };
         /** ShiftRead */
         ShiftRead: {
@@ -5195,6 +5878,65 @@ export interface components {
             required_count: number;
             /** Required Skill Id */
             required_skill_id: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+        };
+        /** ShiftSuggestion */
+        ShiftSuggestion: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "zone" | "event" | "setup" | "teardown";
+            /** Zone Id */
+            zone_id: string | null;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Program Event Id */
+            program_event_id: string | null;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Required Count */
+            required_count: number;
+            /** Required Skill Id */
+            required_skill_id: string | null;
+        };
+        /** ShiftSuggestionsApplied */
+        ShiftSuggestionsApplied: {
+            /** Created */
+            created: components["schemas"]["ShiftRead"][];
+            /** Skipped */
+            skipped: string[];
+        };
+        /** ShiftSuggestionsApply */
+        ShiftSuggestionsApply: {
+            /** Keys */
+            keys: string[];
+        };
+        /** ShiftSuggestionsRead */
+        ShiftSuggestionsRead: {
+            /** Daily Visitors */
+            daily_visitors: number;
+            /** Attendance Assumed */
+            attendance_assumed: boolean;
+            /** Suggestions */
+            suggestions: components["schemas"]["ShiftSuggestion"][];
         };
         /** ShiftUpdate */
         ShiftUpdate: {
@@ -5214,6 +5956,8 @@ export interface components {
             required_count?: number | null;
             /** Required Skill Id */
             required_skill_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
         };
         /** SiteCreate */
         SiteCreate: {
@@ -6036,6 +6780,19 @@ export interface components {
             due_date?: string | null;
             status?: components["schemas"]["TaskStatus"] | null;
         };
+        /** TimeSlot */
+        TimeSlot: {
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
         /** TokenResponse */
         TokenResponse: {
             /** Access Token */
@@ -6131,6 +6888,65 @@ export interface components {
          * @enum {string}
          */
         VisualStatus: "same_as_last_year" | "new_received" | "missing";
+        /**
+         * VolunteerHoursRead
+         * @description Hours per volunteer for one fair; done hours feed the volunteer valuation of grants.
+         */
+        VolunteerHoursRead: {
+            /** Rows */
+            rows: components["schemas"]["VolunteerHoursRow"][];
+            /** Volunteer Count */
+            volunteer_count: number;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Done Hours */
+            done_hours: string;
+        };
+        /** VolunteerHoursRow */
+        VolunteerHoursRow: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Shift Count */
+            shift_count: number;
+            /** Done Shifts */
+            done_shifts: number;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Done Hours */
+            done_hours: string;
+        };
+        /**
+         * VolunteerOverview
+         * @description A member of the organization as seen on a fair's volunteer screen.
+         */
+        VolunteerOverview: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /** Phone */
+            phone: string | null;
+            /** Skills */
+            skills: components["schemas"]["MemberSkillRead"][];
+            /** Availabilities */
+            availabilities: components["schemas"]["AvailabilitySlotRead"][];
+            /** Shift Count */
+            shift_count: number;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Done Hours */
+            done_hours: string;
+        };
         /** VolunteerSkillCreate */
         VolunteerSkillCreate: {
             /**
@@ -6887,6 +7703,41 @@ export interface operations {
             };
         };
     };
+    change_member_role_api_v1_memberships__membership_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembershipUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_invitations_api_v1_organizations__organization_id__invitations_get: {
         parameters: {
             query?: never;
@@ -7466,6 +8317,535 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    readmember_skills_api_v1_organizations__organization_id__members__user_id__skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSkillRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replacemember_skills_api_v1_organizations__organization_id__members__user_id__skills_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberSkillsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSkillRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilitySlotRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberAvailabilitiesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilitySlotRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fair_volunteers_api_v1_fairs__fair_id__volunteers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolunteerOverview"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_volunteer_hours_api_v1_fairs__fair_id__volunteer_hours_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolunteerHoursRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_schedule_api_v1_fairs__fair_id__schedule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shift_candidates_api_v1_shifts__shift_id__candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftCandidate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shift_suggestions_api_v1_fairs__fair_id__shift_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSuggestionsRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_suggested_shifts_api_v1_fairs__fair_id__shift_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftSuggestionsApply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSuggestionsApplied"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_shifts_api_v1_me_shifts_get: {
+        parameters: {
+            query?: {
+                include_past?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_open_shifts_api_v1_me_open_shifts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenShiftRead"][];
+                };
+            };
+        };
+    };
+    take_open_shift_api_v1_me_open_shifts__shift_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_my_shift_api_v1_me_shift_assignments__assignment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyAssignmentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_tasks_api_v1_me_tasks_get: {
+        parameters: {
+            query?: {
+                include_done?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_my_task_api_v1_me_tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyTaskUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_my_volunteering_api_v1_me_volunteering_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVolunteering"][];
                 };
             };
         };

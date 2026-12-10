@@ -14,7 +14,7 @@ export function FairNav({ label, items }: { label: string; items: FairNavItem[] 
   const pathname = usePathname();
 
   return (
-    <nav aria-label={label} className="mb-8 border-b-2 border-secondary pb-4">
+    <nav aria-label={label} className="mb-8 border-b-2 border-secondary pb-4 print:hidden">
       <ul className="flex flex-wrap gap-3">
         {items.map((item) => {
           const active = item.exact

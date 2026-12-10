@@ -32,3 +32,20 @@ export function choice<T extends string>(form: FormData, name: string, allowed: 
 export function decimal(form: FormData, name: string): string | undefined {
   return text(form, name)?.replace(",", ".");
 }
+
+/** Text typed in each language ("title_fr", "title_it"...), or undefined when all are empty. */
+export function localizedText(form: FormData, prefix: string): Record<string, string> | undefined {
+  const map: Record<string, string> = {};
+  for (const lang of ["fr", "it", "co"] as const) {
+    const value = text(form, `${prefix}_${lang}`);
+    if (value) map[lang] = value;
+  }
+  return Object.keys(map).length > 0 ? map : undefined;
+}
+
+/** Whole number of a field: undefined when empty, NaN when it is not a number. */
+export function integer(form: FormData, name: string): number | undefined {
+  const raw = text(form, name);
+  if (!raw) return undefined;
+  return /^-?\d+$/.test(raw) ? Number.parseInt(raw, 10) : Number.NaN;
+}
