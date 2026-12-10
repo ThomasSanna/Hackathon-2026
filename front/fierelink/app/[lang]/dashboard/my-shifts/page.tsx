@@ -321,7 +321,6 @@ async function MyShifts({ searchParams }: Props) {
           take={takeOpenShift}
           labels={{
             take: t.takeShift,
-            takeNamed: t.takeShiftNamed,
             taken: t.shiftTaken,
             empty: t.noOpenShifts,
             sending: dict.common.sending,

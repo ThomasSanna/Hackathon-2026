@@ -106,10 +106,10 @@ async function Shifts({ params }: Props) {
                       actions={
                         <Link
                           href={`${base}/${shift.id}`}
-                          aria-label={fill(t.openShift, { name: title })}
                           className="inline-flex min-h-12 items-center rounded-lg border-2 border-primary px-4 py-2 text-lg font-semibold text-primary hover:bg-secondary-light"
                         >
                           {t.edit}
+                          <span className="sr-only">{` : ${title}`}</span>
                         </Link>
                       }
                     >

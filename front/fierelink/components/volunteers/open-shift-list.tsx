@@ -61,7 +61,6 @@ export function OpenShiftList({
   take: (shiftId: string) => Promise<ActionState>;
   labels: {
     take: string;
-    takeNamed: string;
     taken: string;
     empty: string;
     sending: string;
@@ -141,7 +140,7 @@ export function OpenShiftList({
               <article className="lift flex h-full flex-col overflow-hidden rounded-2xl border-2 border-line bg-bg-main shadow-card">
                 <span aria-hidden="true" className={`h-2 ${stripes[index % stripes.length]}`} />
                 <div className="flex flex-1 flex-col gap-2 p-5 text-lg">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <h3 className="font-display text-xl font-extrabold text-text-dark">{shift.title}</h3>
                     <span
                       className={`shrink-0 rounded-full px-3 py-1 text-base font-bold ${
@@ -177,11 +176,11 @@ export function OpenShiftList({
                       type="button"
                       className="w-full"
                       disabled={busy !== null}
-                      aria-label={labels.takeNamed.replace("{name}", `${shift.title}, ${shift.when}`)}
                       onClick={() => onTake(shift.id)}
                     >
                       <Icon name="heart" className="size-5" />
                       {busy === shift.id ? labels.sending : labels.take}
+                      <span className="sr-only">{` : ${shift.title}, ${shift.when}`}</span>
                     </Button>
                   </div>
                 </div>

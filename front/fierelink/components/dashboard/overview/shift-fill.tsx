@@ -104,13 +104,14 @@ export function ShiftFill({ days, labels, shiftsHref }: { days: FillDay[]; label
       </div>
 
       {day && (
-        <ul
+        <div
           role="tabpanel"
           id={`${baseId}-panel`}
           aria-labelledby={`${baseId}-tab-${selected}`}
           tabIndex={0}
-          className="mt-4 space-y-3 rounded-2xl focus-visible:outline-offset-4"
+          className="mt-4 rounded-2xl focus-visible:outline-offset-4"
         >
+          <ul className="space-y-3">
           {day.shifts.map((shift) => {
             const percent = shift.required ? Math.min(100, Math.round((shift.active / shift.required) * 100)) : 100;
             const full = shift.missing === 0;
@@ -154,7 +155,8 @@ export function ShiftFill({ days, labels, shiftsHref }: { days: FillDay[]; label
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </div>
       )}
     </div>
   );

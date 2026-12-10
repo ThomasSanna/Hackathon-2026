@@ -44,7 +44,7 @@ export function TextSizeControl({ label, names }: { label: string; names: Record
           type="button"
           onClick={() => choose(size)}
           aria-pressed={active === size}
-          aria-label={names[size]}
+          aria-label={`${"A" + "+".repeat(index)}, ${names[size]}`}
           className="min-h-11 min-w-11 rounded-lg px-2 font-bold transition-colors hover:bg-current/10 aria-pressed:bg-secondary aria-pressed:text-text-dark"
           style={{ fontSize: `${15 + index * 3}px` }}
         >
