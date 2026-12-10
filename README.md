@@ -123,6 +123,8 @@ npm ci
 npm run dev
 ```
 
+The service worker (offline cache) is off under `npm run dev`. `npm run build` bundles `app/sw.ts` into `public/sw.js` (git-ignored) once the Next.js build is done; to try the installed app and offline mode locally, run `npm run build && npm start`.
+
 The front end reaches the API at `API_URL` (default `http://127.0.0.1:8000`; `http://back:8000` in Docker). After changing the API, regenerate its TypeScript types with the API running:
 
 ```bash
