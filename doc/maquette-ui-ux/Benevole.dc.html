@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bénévole — mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#5A3378}a:hover{color:#3E2154}
+.ph-fete{background:url(images/vezzani-fete-du-bois-2016.jpg) center 30%/cover}
+.disp{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',sans-serif;letter-spacing:-.01em}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.flag{transform-origin:50% 0;animation:sway 2.8s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.rise{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.draw{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .4s ease .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.confetti{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) both}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(900px) rotate(720deg);opacity:.2}}
+.toast{animation:toast .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes toast{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.btn{transition:background .15s ease,transform .1s ease}.btn:hover{background:#4A2863}.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #D5B57B;outline-offset:3px;box-shadow:0 0 0 6px #5A3378}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.confetti{display:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FBF7F1; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: #333333; font-size: 16px; line-height: 1.45; display: flex; flex-direction: column">
+<main style="flex: 1; overflow-y: auto; display: flex; flex-direction: column">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column">
+<div class="ph-fete" style="position: relative; height: 260px; flex: none">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,18,58,.55) 0%, rgba(40,18,58,.15) 35%, rgba(40,18,58,.88) 100%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 50px; height: 36px">
+<svg viewBox="0 0 390 20" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: 20px"><path d="M-5 2 Q195 22 395 2" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity=".8"></path></svg>
+<sc-for list="{{flags}}" as="f" hint-placeholder-count="12"><span class="flag" style="{{f.style}}"></span></sc-for>
+</div>
+<div style="position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: #FFFFFF">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px; color: #D5B57B"><path d="M4 21V4M4 4h13l-3 4 3 4H4"></path></svg>
+<span style="flex: 1; font-weight: 700">FiereLink</span>
+<button type="button" aria-label="Notifications, 1 nouvelle" style="position: relative; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #FFFFFF; display: grid; place-items: center; cursor: pointer">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg>
+<span style="position: absolute; top: 8px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #D5B57B; border: 2px solid #3A1D50"></span>
+</button>
+</div>
+<div class="rise" style="position: absolute; left: 20px; right: 20px; bottom: 50px; color: #FFFFFF">
+<p style="margin: 0; font-size: 15px; font-weight: 700; color: #F3E3C3">Foire de printemps · Vezzani</p>
+<h1 class="disp" style="margin: 2px 0 0; font-size: 32px; line-height: 1.05">Bonghjornu Marie !</h1>
+</div>
+</div>
+
+<div style="position: relative; margin-top: -40px; padding: 0 16px 28px; display: flex; flex-direction: column; gap: 16px">
+<section class="rise" aria-label="Compte à rebours" style="animation-delay: .08s; background: #D5B57B; border-radius: 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; color: #000000; box-shadow: 0 8px 22px rgba(60,30,10,.18)">
+<div style="display: flex; gap: 6px">
+<span class="disp" style="width: 38px; height: 48px; border-radius: 9px; background: #FFFFFF; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #5A3378">3</span>
+<span class="disp" style="width: 38px; height: 48px; border-radius: 9px; background: #FFFFFF; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #5A3378">4</span>
+</div>
+<div style="line-height: 1.3"><strong style="font-size: 18px">jours avant la foire</strong><br><span style="font-size: 15px">Samedi 12 et dimanche 13 avril</span></div>
+</section>
+
+<section class="rise" aria-labelledby="next" style="animation-delay: .14s; background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(90,51,120,.12); border-top: 6px solid #5A3378">
+<h2 id="next" style="margin: 0; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: #5A3378">Votre prochain créneau</h2>
+<div class="disp" style="font-size: 22px; font-weight: 800; line-height: 1.15; color: #000000">Samedi 12 avril<br>14h – 16h · Buvette</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="display: flex">
+<span style="width: 34px; height: 34px; border-radius: 50%; background: #B4532A; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; border: 3px solid #FFFFFF">P</span>
+<span style="width: 34px; height: 34px; border-radius: 50%; background: #2F6B4F; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; border: 3px solid #FFFFFF; margin-left: -10px">L</span>
+<span style="width: 34px; height: 34px; border-radius: 50%; background: #5A3378; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; border: 3px solid #FFFFFF; margin-left: -10px">M</span>
+</div>
+<span>Avec <strong>Paul</strong> et <strong>Lucia</strong></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" class="btn" style="min-height: 48px; border: 0; border-radius: 12px; background: #5A3378; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Mon agenda</button>
+<a href="Carte.dc.html" style="min-height: 48px; box-sizing: border-box; border: 2px solid #5A3378; border-radius: 12px; background: #FFFFFF; color: #5A3378; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"></path></svg>Le plan</a>
+</div>
+</section>
+
+<section class="rise" aria-labelledby="badges" style="animation-delay: .2s; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h2 id="badges" class="disp" style="margin: 0; font-size: 20px; color: #000000">Mes badges</h2>
+<span style="font-size: 14px">12 h données cette année</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<li style="background: #FFFFFF; border-radius: 16px; padding: 12px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<span style="width: 46px; height: 46px; border-radius: 50%; background: #5A3378; box-shadow: 0 0 0 4px #D5B57B; display: grid; place-items: center; color: #FFFFFF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M7 3h10v5a5 5 0 0 1-10 0zM5 4H3v2a4 4 0 0 0 4 4M19 4h2v2a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"></path></svg></span>
+<span style="font-size: 13px; font-weight: 700; color: #000000; line-height: 1.2">Pilier de la buvette</span></li>
+<li style="background: #FFFFFF; border-radius: 16px; padding: 12px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<span style="width: 46px; height: 46px; border-radius: 50%; background: #B4532A; box-shadow: 0 0 0 4px #D5B57B; display: grid; place-items: center; color: #FFFFFF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"></path></svg></span>
+<span style="font-size: 13px; font-weight: 700; color: #000000; line-height: 1.2">3 foires d’affilée</span></li>
+<li style="background: #FFFFFF; border-radius: 16px; padding: 12px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 2px dashed #C9BBD5">
+<span style="width: 46px; height: 46px; border-radius: 50%; background: #F1EAF6; display: grid; place-items: center; color: #6C5A7C"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<span style="font-size: 13px; font-weight: 700; color: #333333; line-height: 1.2">Lève-tôt<br><span style="font-weight: 400">encore 1 montage</span></span></li>
+</ul>
+</section>
+
+<section aria-labelledby="others" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="others" class="disp" style="margin: 0; font-size: 20px; color: #000000">Mes autres créneaux</h2>
+<sc-for list="{{mine}}" as="m" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
+<div style="{{m.dateStyle}}"><div style="font-size: 13px; font-weight: 700; text-transform: uppercase">{{m.dow}}</div><div class="disp" style="font-size: 20px; font-weight: 800">{{m.day}}</div></div>
+<div style="flex: 1"><div style="font-weight: 700; color: #000000">{{m.post}}</div><div style="font-size: 16px">{{m.time}}</div></div>
+<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; background: #E6F3EA; color: #1F5E37; padding: 3px 10px; border-radius: 999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m5 12 5 5 9-10"></path></svg>Confirmé</span>
+</div>
+</sc-for>
+</section>
+
+<button type="button" class="btn" onClick="{{goOpen}}" style="min-height: 52px; border: 0; border-radius: 14px; background: #5A3378; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Donner un coup de main en plus</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{false}}">
+<div class="rise" style="padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h1 class="disp" style="margin: 0; font-size: 26px; line-height: 1.1; color: #000000">On a besoin de vous !</h1>
+<p style="margin: 6px 0 0">Choisissez un créneau : vous êtes inscrit tout de suite.</p>
+</div>
+<div role="group" aria-label="Filtrer par jour" style="display: flex; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="{{f.style}}">{{f.label}}</button>
+</sc-for>
+</div>
+<sc-for list="{{open}}" as="o" hint-placeholder-count="3">
+<article style="{{o.cardStyle}}">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<div><h2 class="disp" style="margin: 0; font-size: 20px; color: #000000">{{o.post}}</h2><div>{{o.when}}</div></div>
+<span style="{{o.placesStyle}}">{{o.places}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{o.skills}}" as="s" hint-placeholder-count="2"><span style="font-size: 14px; background: #F8F1E3; color: #000000; padding: 2px 10px; border-radius: 999px">{{s}}</span></sc-for>
+</div>
+<sc-if value="{{o.taken}}" hint-placeholder-val="{{false}}">
+<div style="min-height: 52px; border-radius: 12px; background: #E6F3EA; color: #1F5E37; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px" role="status">
+<span class="pop" style="width: 30px; height: 30px; border-radius: 50%; background: #2F7A4B; display: grid; place-items: center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px; color: #FFFFFF; stroke-width: 3"><path class="draw" d="m5 12 5 5 9-10"></path></svg></span>
+Grazie ! C’est noté.
+</div>
+</sc-if>
+<sc-if value="{{o.free}}" hint-placeholder-val="{{true}}">
+<button type="button" class="btn" onClick="{{o.take}}" style="min-height: 52px; border: 0; border-radius: 12px; background: #5A3378; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer">Je prends ce créneau</button>
+</sc-if>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isProfile}}" hint-placeholder-val="{{false}}">
+<div class="rise" style="padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span class="disp" style="width: 64px; height: 64px; border-radius: 50%; background: #5A3378; color: #FFFFFF; display: grid; place-items: center; font-size: 28px; font-weight: 800; box-shadow: 0 0 0 4px #D5B57B">M</span>
+<div><h1 class="disp" style="margin: 0; font-size: 26px; line-height: 1.1; color: #000000">Marie</h1><div style="font-size: 16px">Bénévole depuis 2024</div></div>
+</div>
+<fieldset style="border: 0; border-radius: 18px; background: #FFFFFF; padding: 16px; margin: 0; display: flex; flex-direction: column; gap: 4px">
+<legend style="float: left; width: 100%; font-weight: 700; color: #000000; padding: 0 0 6px">Ce que j’aime faire</legend>
+<sc-for list="{{skills}}" as="k" hint-placeholder-count="4">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer"><input type="checkbox" checked="{{k.on}}" onChange="{{k.toggle}}" style="width: 24px; height: 24px; accent-color: #5A3378"><span>{{k.label}}</span></label>
+</sc-for>
+</fieldset>
+<p style="margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; color: #1F5E37"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="m5 12 5 5 9-10"></path></svg>Enregistré automatiquement</p>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{confetti}}" hint-placeholder-val="{{false}}">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; overflow: hidden">
+<sc-for list="{{pieces}}" as="c" hint-placeholder-count="0"><span class="confetti" style="{{c}}"></span></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+<div class="toast" role="status" style="position: absolute; left: 14px; right: 14px; bottom: 96px; background: #2A143C; color: #FFFFFF; border-radius: 14px; padding: 12px 12px 12px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25)">
+<span style="flex: 1; font-size: 16px">Inscrit : {{toast}}</span>
+<button type="button" onClick="{{undo}}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid #D5B57B; background: transparent; color: #D5B57B; font: inherit; font-weight: 700; cursor: pointer">Annuler</button>
+</div>
+</sc-if>
+
+<nav aria-label="Navigation principale" style="background: #FFFFFF; border-top: 1px solid #EADFD0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 6px 14px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{t.pick}}" aria-current="{{t.current}}" style="{{t.style}}">
+<span style="{{t.pill}}">
+<sc-if value="{{t.isHome}}" hint-placeholder-val="{{true}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></sc-if>
+<sc-if value="{{t.isOpen}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if>
+<sc-if value="{{t.isProfile}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"></path></svg></sc-if>
+</span>
+{{t.label}}
+</button>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'home', taken: {}, toast: '', last: null, filter: 'all', confetti: 0, skills: { Accueil: true, Buvette: true, Montage: false, 'Animations enfants': true } };
+  }
+  renderVals() {
+    const { tab, taken, filter } = this.state;
+    const COLORS = ['#5A3378', '#D5B57B', '#B4532A', '#2F6B4F', '#FFFFFF'];
+    const flags = Array.from({ length: 13 }, (_, i) => {
+      const x = i * 31 + 2;
+      const sag = Math.round(10 * Math.sin(Math.PI * (x + 12) / 390));
+      return { style: 'position: absolute; left: ' + x + 'px; top: ' + (sag + 1) + 'px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 22px solid ' + COLORS[i % 4] + '; animation-delay: ' + (i % 5) * -0.5 + 's; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25))' };
+    });
+    const pieces = this.state.confetti ? Array.from({ length: 36 }, (_, i) => 'left: ' + ((i * 37) % 100) + '%; background: ' + COLORS[i % 4] + '; animation-delay: ' + ((i % 9) * 0.06) + 's; animation-duration: ' + (1.2 + (i % 5) * 0.15) + 's; width: ' + (7 + (i % 3) * 3) + 'px') : [];
+    const shifts = [
+      { id: 1, d: 'sam', post: 'Accueil', when: 'Samedi 12 · 16h – 19h', left: 2, color: '#5A3378', skills: ['Le sourire suffit', 'Renseigner'] },
+      { id: 2, d: 'sam', post: 'Parking', when: 'Samedi 12 · 11h – 14h', left: 2, color: '#2F6B4F', skills: ['Gilet fourni'] },
+      { id: 3, d: 'dim', post: 'Buvette', when: 'Dimanche 13 · 14h – 16h', left: 1, color: '#B4532A', skills: ['Service', 'Caisse'] },
+      { id: 4, d: 'dim', post: 'Démontage', when: 'Dimanche 13 · 16h – 19h', left: 4, color: '#D5B57B', skills: ['Porter des charges'] }
+    ];
+    const open = shifts.filter((s) => filter === 'all' || s.d === filter).map((s) => {
+      const isTaken = !!taken[s.id];
+      const left = s.left - (isTaken ? 1 : 0);
+      return {
+        ...s, taken: isTaken, free: !isTaken,
+        cardStyle: 'background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border-left: 0; box-shadow: inset 0 6px 0 ' + s.color + ', 0 4px 14px rgba(60,30,10,.06)',
+        places: left === 0 ? 'Complet' : left === 1 ? '1 place' : left + ' places',
+        placesStyle: 'flex: none; font-size: 15px; font-weight: 700; padding: 3px 12px; border-radius: 999px; ' + (left <= 1 ? 'background: #FBEAD0; color: #6B3F00' : 'background: #F1EAF6; color: #5A3378'),
+        take: () => {
+          this.setState({ taken: { ...this.state.taken, [s.id]: true }, toast: s.post + ', ' + s.when.toLowerCase(), last: s.id, confetti: Date.now() });
+          clearTimeout(this.c); this.c = setTimeout(() => this.setState({ confetti: 0 }), 1900);
+          clearTimeout(this.t); this.t = setTimeout(() => this.setState({ toast: '' }), 8000);
+        }
+      };
+    });
+    const filters = [['all', 'Tous'], ['sam', 'Samedi'], ['dim', 'Dimanche']].map(([id, label]) => ({
+      label, pressed: String(filter === id), pick: () => this.setState({ filter: id }),
+      style: 'min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; ' + (filter === id ? 'background: #5A3378; color: #FFFFFF; border: 2px solid #5A3378' : 'background: #FFFFFF; color: #333333; border: 2px solid #D9CDBE')
+    }));
+    const tabs = [['home', 'Mes créneaux'], ['open', 'Disponibles'], ['profile', 'Mon profil']].map(([id, label]) => ({
+      label, isHome: id === 'home', isOpen: id === 'open', isProfile: id === 'profile',
+      current: tab === id ? 'page' : 'false',
+      pick: () => this.setState({ tab: id }),
+      style: 'min-height: 54px; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: ' + (tab === id ? '#5A3378' : '#555555'),
+      pill: 'display: grid; place-items: center; width: 56px; height: 32px; border-radius: 16px; transition: background .2s ease; background: ' + (tab === id ? '#F3E3C3' : 'transparent')
+    }));
+    const skills = Object.keys(this.state.skills).map((label) => ({
+      label, on: this.state.skills[label],
+      toggle: () => this.setState({ skills: { ...this.state.skills, [label]: !this.state.skills[label] } })
+    }));
+    const dateStyle = (bg, fg) => 'width: 50px; flex: none; text-align: center; border-radius: 12px; padding: 6px 0; line-height: 1.1; background: ' + bg + '; color: ' + fg;
+    return {
+      tabs, open, filters, skills, flags, pieces,
+      confetti: !!this.state.confetti,
+      isHome: tab === 'home', isOpen: tab === 'open', isProfile: tab === 'profile',
+      goOpen: () => this.setState({ tab: 'open' }),
+      toast: this.state.toast,
+      undo: () => {
+        const id = this.state.last; const next = { ...this.state.taken }; delete next[id];
+        this.setState({ taken: next, toast: '' });
+      },
+      mine: [
+        { dow: 'Sam', day: '12', post: 'Montage', time: '9h – 11h', dateStyle: dateStyle('#F3E3C3', '#000000') },
+        { dow: 'Dim', day: '13', post: 'Accueil', time: '11h – 14h', dateStyle: dateStyle('#F1EAF6', '#5A3378') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

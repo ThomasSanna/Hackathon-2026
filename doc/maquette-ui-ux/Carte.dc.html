@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte de la foire</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#5A3378}a:hover{color:#3E2154}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.drop{animation:drop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-140%)}to{opacity:1;transform:translate(-50%,-100%)}}
+.pin{transition:transform .15s ease}.pin:hover{transform:translate(-50%,-100%) scale(1.12)!important}
+.sel{animation:bounce .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bounce{0%{transform:translate(-50%,-100%) scale(1)}40%{transform:translate(-50%,-115%) scale(1.25)}100%{transform:translate(-50%,-100%) scale(1.2)}}
+.slide{animation:slide .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.row{transition:background .15s ease}.row:hover{background:#F6F1FA}
+:focus-visible{outline:3px solid #5A3378;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8FC; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: #333333; font-size: 18px; line-height: 1.5; display: flex; flex-direction: column">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E7DFEE; padding: 14px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #5A3378; font-weight: 700; text-decoration: none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>Retour</a>
+<div>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; color: #000000">Plan de la foire de printemps</h1>
+<p style="margin: 0; font-size: 16px">Place du village · Samedi 12 et dimanche 13 avril, 9h – 19h</p>
+</div>
+<div style="flex: 1"></div>
+<div role="group" aria-label="Affichage" style="display: flex; gap: 4px; background: #F1EAF6; padding: 4px; border-radius: 12px">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+<button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="{{v.style}}">{{v.label}}</button>
+</sc-for>
+</div>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+<aside aria-label="Lieux de la foire" style="flex: 1 1 340px; max-width: 400px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E7DFEE; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; color: #000000">Rechercher un stand ou un service
+<span style="position: relative; display: block">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 14px; top: 13px; color: #5A3378"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+<input type="search" value="{{query}}" onInput="{{onQuery}}" placeholder="Ex. : miel, toilettes…" style="width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px 10px 46px; border: 2px solid #CFC2DB; border-radius: 12px; font: inherit; font-weight: 400; color: #000000; background: #FFFFFF">
+</span>
+</label>
+<fieldset style="border: 0; padding: 0; margin: 0">
+<legend style="font-weight: 700; color: #000000; margin-bottom: 8px">Afficher</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+<button type="button" onClick="{{c.toggle}}" aria-pressed="{{c.pressed}}" style="{{c.style}}">
+<span style="{{c.dot}}"></span>{{c.label}}<span style="font-size: 14px; opacity: .85">{{c.count}}</span>
+</button>
+</sc-for>
+</div>
+</fieldset>
+<div aria-live="polite" style="font-size: 15px">{{resultText}}</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: 520px">
+<sc-for list="{{places}}" as="p" hint-placeholder-count="8">
+<li><button type="button" class="row" onClick="{{p.pick}}" aria-current="{{p.current}}" style="{{p.rowStyle}}">
+<span style="{{p.dot}}"></span>
+<span style="flex: 1; text-align: left"><span style="display: block; font-weight: 700; color: #000000">{{p.name}}</span><span style="display: block; font-size: 15px">{{p.catLabel}} · {{p.where}}</span></span>
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; color: #5A3378"><path d="m9 6 6 6-6 6"></path></svg>
+</button></li>
+</sc-for>
+</ul>
+</aside>
+
+<section aria-label="Carte" style="flex: 999 1 560px; min-width: 0; position: relative; min-height: 640px; overflow: hidden; background: #EEF3E6">
+<sc-if value="{{isMap}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; inset: 0">
+<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<rect width="1000" height="700" fill="#EEF3E6"></rect>
+<path d="M-20 420 C 200 380, 380 470, 560 430 S 880 360, 1020 400" stroke="#FFFFFF" stroke-width="54" fill="none" stroke-linecap="round"></path>
+<path d="M480 -20 C 470 160, 520 300, 500 720" stroke="#FFFFFF" stroke-width="44" fill="none"></path>
+<rect x="140" y="120" width="290" height="200" rx="26" fill="#E3D8EC"></rect>
+<rect x="580" y="110" width="300" height="210" rx="26" fill="#E3D8EC"></rect>
+<rect x="590" y="480" width="280" height="160" rx="26" fill="#F3E7CF"></rect>
+<rect x="120" y="490" width="260" height="150" rx="26" fill="#DCE5EE"></rect>
+<circle cx="500" cy="420" r="70" fill="#F6EFE0" stroke="#D5B57B" stroke-width="4" stroke-dasharray="10 8"></circle>
+<g fill="#C9DDB8"><circle cx="70" cy="80" r="34"></circle><circle cx="930" cy="640" r="40"></circle><circle cx="940" cy="80" r="28"></circle><circle cx="60" cy="300" r="26"></circle></g>
+<g font-family="Atkinson Hyperlegible, sans-serif" font-size="22" font-weight="700" fill="#4A3A58"><text x="285" y="112" text-anchor="middle">Allée des artisans</text><text x="730" y="102" text-anchor="middle">Allée des producteurs</text><text x="730" y="666" text-anchor="middle">Coin restauration</text><text x="250" y="666" text-anchor="middle">Parking</text><text x="500" y="520" text-anchor="middle">Place centrale</text></g>
+</svg>
+<sc-for list="{{markers}}" as="m" hint-placeholder-count="10">
+<button type="button" class="{{m.cls}}" onClick="{{m.pick}}" aria-label="{{m.aria}}" style="{{m.style}}">
+<sc-if value="{{m.isStand}}" hint-placeholder-val="{{true}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M3 9 5 4h14l2 5M3 9v11h18V9M3 9h18M9 20v-6h6v6"></path></svg></sc-if>
+<sc-if value="{{m.isFood}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"></path></svg></sc-if>
+<sc-if value="{{m.isWc}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><circle cx="7" cy="5" r="2"></circle><circle cx="17" cy="5" r="2"></circle><path d="M5 21v-6H4l1-6h4l1 6H9v6M17 9v12M15 9h4v6h-4"></path></svg></sc-if>
+<sc-if value="{{m.isAid}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px; stroke-width: 3"><path d="M12 5v14M5 12h14"></path></svg></sc-if>
+<sc-if value="{{m.isRest}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><circle cx="12" cy="4.5" r="2"></circle><path d="M12 7v6h5l2 6M12 10H8M9 13a5 5 0 1 0 6 6"></path></svg></sc-if>
+<sc-if value="{{m.isPark}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="font-weight: 700; font-size: 18px">P</span></sc-if>
+</button>
+</sc-for>
+<div style="position: absolute; right: 20px; top: 20px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" aria-label="Zoomer" style="width: 52px; height: 52px; border-radius: 14px; border: 1px solid #CFC2DB; background: #FFFFFF; color: #000000; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button type="button" aria-label="Dézoomer" style="width: 52px; height: 52px; border-radius: 14px; border: 1px solid #CFC2DB; background: #FFFFFF; color: #000000; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<button type="button" aria-label="Me localiser" style="width: 52px; height: 52px; border-radius: 14px; border: 1px solid #CFC2DB; background: #FFFFFF; color: #5A3378; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isList}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; overflow: auto; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box">
+<table style="width: 100%; border-collapse: collapse">
+<caption style="text-align: left; font-weight: 700; font-size: 22px; color: #000000; padding-bottom: 12px">Tous les lieux, en texte</caption>
+<thead><tr style="border-bottom: 2px solid #000000"><th scope="col" style="text-align: left; padding: 10px">Nom</th><th scope="col" style="text-align: left; padding: 10px">Type</th><th scope="col" style="text-align: left; padding: 10px">Emplacement</th><th scope="col" style="text-align: left; padding: 10px">Accès fauteuil</th></tr></thead>
+<tbody>
+<sc-for list="{{places}}" as="p" hint-placeholder-count="8">
+<tr style="border-bottom: 1px solid #E7DFEE"><td style="padding: 12px 10px; font-weight: 700; color: #000000">{{p.name}}</td><td style="padding: 12px 10px">{{p.catLabel}}</td><td style="padding: 12px 10px">{{p.where}}</td><td style="padding: 12px 10px">{{p.access}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{false}}">
+<div class="slide" role="dialog" aria-labelledby="sel-name" style="position: absolute; left: 20px; bottom: 20px; width: 380px; max-width: calc(100% - 40px); box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 20px 22px; box-shadow: 0 16px 40px rgba(30,20,40,.22); display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: flex-start; gap: 10px">
+<div style="flex: 1">
+<span style="{{sel.badge}}">{{sel.catLabel}}</span>
+<h2 id="sel-name" style="margin: 6px 0 0; font-size: 24px; line-height: 1.2; color: #000000">{{sel.name}}</h2>
+</div>
+<button type="button" onClick="{{close}}" aria-label="Fermer la fiche" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F1EAF6; color: #000000; display: grid; place-items: center; cursor: pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<p style="margin: 0">{{sel.desc}}</p>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 16px">
+<div style="display: flex; align-items: center; gap: 8px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; color: #5A3378"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path></svg>{{sel.where}}</div>
+<div style="display: flex; align-items: center; gap: 8px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; color: #5A3378"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Ouvert de 9h à 19h</div>
+<div style="display: flex; align-items: center; gap: 8px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; color: #5A3378"><circle cx="12" cy="4.5" r="2"></circle><path d="M12 7v6h5l2 6M12 10H8M9 13a5 5 0 1 0 6 6"></path></svg>Accès fauteuil : {{sel.access}}</div>
+</div>
+<button type="button" style="min-height: 52px; border: 0; border-radius: 12px; background: #5A3378; color: #FFFFFF; font: inherit; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; margin-top: 4px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z"></path></svg>M’y rendre</button>
+</div>
+</sc-if>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sel: null, query: '', view: 'map', off: {} };
+  }
+  renderVals() {
+    const CATS = {
+      stand: { label: 'Exposants', color: '#5A3378' },
+      food: { label: 'Restauration', color: '#9A4A0B' },
+      wc: { label: 'Toilettes', color: '#1E5A8A' },
+      aid: { label: 'Secours', color: '#B3261E' },
+      rest: { label: 'Repos et accessibilité', color: '#1F6E62' },
+      park: { label: 'Parking', color: '#454545' }
+    };
+    const ALL = [
+      { id: 1, cat: 'stand', name: 'Miel des collines', where: 'Allée des producteurs, stand 12', x: 64, y: 22, access: 'oui', desc: 'Miels de châtaignier et de maquis, pain d’épices. Dégustation gratuite.' },
+      { id: 2, cat: 'stand', name: 'Fromagerie du col', where: 'Allée des producteurs, stand 15', x: 80, y: 30, access: 'oui', desc: 'Fromages de brebis fermiers, affinés sur place.' },
+      { id: 3, cat: 'stand', name: 'Couteaux et bois tourné', where: 'Allée des artisans, stand 4', x: 20, y: 24, access: 'oui', desc: 'Couteaux forgés à la main et objets en bois d’olivier.' },
+      { id: 4, cat: 'stand', name: 'Poterie de la vallée', where: 'Allée des artisans, stand 7', x: 36, y: 34, access: 'marche de 5 cm', desc: 'Vaisselle et pots en terre cuite. Démonstration de tournage à 15h.' },
+      { id: 5, cat: 'food', name: 'Buvette de l’association', where: 'Coin restauration', x: 66, y: 79, access: 'oui', desc: 'Boissons fraîches et chaudes, tenue par les bénévoles.' },
+      { id: 6, cat: 'food', name: 'Beignets et crêpes', where: 'Coin restauration', x: 80, y: 74, access: 'oui', desc: 'Beignets à la farine de châtaigne, crêpes sucrées.' },
+      { id: 7, cat: 'wc', name: 'Toilettes adaptées', where: 'Près de la place centrale', x: 56, y: 66, access: 'oui, adaptées', desc: 'Toilettes accessibles en fauteuil, avec barre d’appui et table à langer.' },
+      { id: 8, cat: 'wc', name: 'Toilettes', where: 'Entrée du parking', x: 30, y: 70, access: 'non', desc: 'Toilettes mobiles, 4 cabines.' },
+      { id: 9, cat: 'aid', name: 'Poste de secours', where: 'Place centrale', x: 44, y: 55, access: 'oui', desc: 'Secouristes présents toute la journée. En cas d’urgence, composez le 15 ou le 112.' },
+      { id: 10, cat: 'rest', name: 'Coin repos à l’ombre', where: 'Sous les arbres, côté artisans', x: 8, y: 44, access: 'oui', desc: 'Bancs à l’ombre, point d’eau potable gratuit.' },
+      { id: 11, cat: 'park', name: 'Parking visiteurs', where: 'Entrée sud', x: 18, y: 82, access: '4 places réservées', desc: 'Gratuit. Places pour personnes handicapées au plus près de l’entrée.' }
+    ];
+    const { sel, query, view, off } = this.state;
+    const q = query.trim().toLowerCase();
+    const visible = ALL.filter((p) => !off[p.cat] && (!q || (p.name + ' ' + CATS[p.cat].label).toLowerCase().includes(q)));
+    const dot = (c) => 'width: 14px; height: 14px; border-radius: 50%; flex: none; background: ' + c;
+    const pick = (id) => () => this.setState({ sel: id, view: 'map' });
+    const places = visible.map((p) => ({
+      ...p, catLabel: CATS[p.cat].label, pick: pick(p.id), current: String(sel === p.id),
+      dot: dot(CATS[p.cat].color),
+      rowStyle: 'width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border-radius: 12px; cursor: pointer; font: inherit; color: #333333; border: 2px solid ' + (sel === p.id ? '#5A3378' : 'transparent') + '; background: ' + (sel === p.id ? '#F1EAF6' : 'transparent')
+    }));
+    const markers = visible.map((p, i) => {
+      const s = sel === p.id;
+      return {
+        pick: pick(p.id), aria: p.name + ', ' + CATS[p.cat].label,
+        isStand: p.cat === 'stand', isFood: p.cat === 'food', isWc: p.cat === 'wc', isAid: p.cat === 'aid', isRest: p.cat === 'rest', isPark: p.cat === 'park',
+        cls: s ? 'pin sel' : 'pin drop',
+        style: 'position: absolute; left: ' + p.x + '%; top: ' + p.y + '%; transform: translate(-50%,-100%)' + (s ? ' scale(1.2)' : '') + '; animation-delay: ' + (i * 0.05) + 's; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #FFFFFF; background: ' + CATS[p.cat].color + '; border: 3px solid ' + (s ? '#D5B57B' : '#FFFFFF') + '; box-shadow: 0 4px 10px rgba(0,0,0,.25); z-index: ' + (s ? 5 : 1)
+      };
+    });
+    const cats = Object.keys(CATS).map((k) => {
+      const on = !off[k];
+      return {
+        label: CATS[k].label, count: String(ALL.filter((p) => p.cat === k).length), pressed: String(on),
+        toggle: () => this.setState({ off: { ...this.state.off, [k]: on } }),
+        dot: 'width: 12px; height: 12px; border-radius: 50%; flex: none; background: ' + (on ? CATS[k].color : 'transparent') + '; border: 2px solid ' + CATS[k].color,
+        style: 'display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 16px; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #000000; border: 2px solid #5A3378; font-weight: 700' : 'background: #F4F4F4; color: #555555; border: 2px solid #D6D6D6; text-decoration: line-through')
+      };
+    });
+    const current = ALL.find((p) => p.id === sel && visible.includes(p));
+    const views = [['map', 'Carte'], ['list', 'Liste']].map(([id, label]) => ({
+      label, pressed: String(view === id), pick: () => this.setState({ view: id }),
+      style: 'min-height: 44px; padding: 0 18px; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 700; ' + (view === id ? 'background: #FFFFFF; color: #5A3378; box-shadow: 0 1px 4px rgba(0,0,0,.12)' : 'background: transparent; color: #333333')
+    }));
+    return {
+      places, markers, cats, views, query,
+      isMap: view === 'map', isList: view === 'list',
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      resultText: visible.length + (visible.length > 1 ? ' lieux affichés' : ' lieu affiché'),
+      hasSel: !!current && view === 'map',
+      sel: current ? { ...current, catLabel: CATS[current.cat].label, badge: 'display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: #FFFFFF; background: ' + CATS[current.cat].color } : {},
+      close: () => this.setState({ sel: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

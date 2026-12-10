@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil public — mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#5A3378}a:hover{color:#3E2154}
+.ph-fete{background:url(images/vezzani-fete-du-bois-2016.jpg) center 30%/cover}.ph-boc{background:url(images/bocognano-foire-castagna.jpg) center/cover}
+.ph-aregno{background:url(images/aregno-foire-amandula-2013.jpg) center/cover}.ph-francardo{background:url(images/omessa-foire-de-francardo-2015.jpg) center/cover}
+.disp{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',sans-serif;letter-spacing:-.015em}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.drop{animation:drop .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-160%)}to{opacity:1;transform:translate(-50%,-100%)}}
+.sel{animation:bounce .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bounce{0%{transform:translate(-50%,-100%) scale(1)}40%{transform:translate(-50%,-118%) scale(1.2)}100%{transform:translate(-50%,-100%) scale(1.12)}}
+.sheet{animation:sheet .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sheet{from{transform:translateY(60%);opacity:.4}to{transform:none;opacity:1}}
+.flag{transform-origin:50% 0;animation:sway 2.8s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.rise{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.btn{transition:background .15s ease,transform .1s ease}.btn:hover{background:#4A2863}.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #D5B57B;outline-offset:3px;box-shadow:0 0 0 6px #5A3378}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #CFE2EC; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: #333333; font-size: 16px; line-height: 1.45">
+
+<sc-if value="{{isMap}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; inset: 0">
+<svg viewBox="0 0 390 844" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<rect width="390" height="844" fill="#CFE2EC"></rect>
+<path d="{{island}}" fill="#F3F0E4" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"></path>
+<path d="{{island}}" fill="none" stroke="#B9CBA3" stroke-width="1.5" stroke-linejoin="round"></path>
+<path d="{{ridge}}" fill="none" stroke="#DCE6CC" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity=".9"></path>
+</svg>
+<sc-for list="{{cities}}" as="c" hint-placeholder-count="3"><span aria-hidden="true" style="{{c.style}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: #6B6B6B"></span>{{c.name}}</span></sc-for>
+<sc-for list="{{pins}}" as="p" hint-placeholder-count="4">
+<button type="button" class="{{p.cls}}" onClick="{{p.pick}}" aria-label="{{p.aria}}" aria-pressed="{{p.pressed}}" style="{{p.style}}">
+<span style="{{p.dot}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M5 21V4M5 4h12l-3 4 3 4H5"></path></svg></span>
+<span style="{{p.label}}">{{p.village}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{false}}">
+<div class="rise" style="position: absolute; inset: 0; background: #FBF7F1; padding: 128px 16px 24px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px">
+<h1 class="disp" style="margin: 0; font-size: 24px; color: #000000">Foires à venir en Corse</h1>
+<sc-for list="{{fairs}}" as="f" hint-placeholder-count="4">
+<button type="button" onClick="{{f.open}}" style="display: flex; gap: 12px; align-items: stretch; text-align: left; background: #FFFFFF; border: 0; border-radius: 16px; padding: 10px; font: inherit; color: #333333; cursor: pointer; box-shadow: 0 2px 10px rgba(60,30,10,.06)">
+<div class="{{f.ph}}" style="width: 88px; min-height: 88px; border-radius: 12px; flex: none"></div>
+<span style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<span class="disp" style="font-size: 18px; font-weight: 800; color: #000000; line-height: 1.15">{{f.name}}</span>
+<span>{{f.village}}</span>
+<span style="font-weight: 700; color: #5A3378">{{f.when}}</span>
+</span>
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="align-self: center; color: #5A3378"><path d="m9 6 6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{showTop}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 0; right: 0; top: 0; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 10px; background: linear-gradient(180deg, rgba(251,247,241,.97) 70%, rgba(251,247,241,0))">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px; color: #5A3378"><path d="M4 21V4M4 4h13l-3 4 3 4H4"></path></svg>
+<span class="disp" style="flex: 1; font-size: 20px; font-weight: 800; color: #5A3378">FiereLink</span>
+<div role="group" aria-label="Affichage" style="display: flex; gap: 3px; background: #EDE3D3; padding: 3px; border-radius: 11px">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="{{v.style}}">{{v.label}}</button></sc-for>
+</div>
+</div>
+<label style="position: relative; display: block">
+<span style="position: absolute; left: -9999px">Rechercher une foire ou un village</span>
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 14px; top: 12px; color: #5A3378"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+<input type="search" placeholder="Une foire, un village…" style="width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px 10px 46px; border: 2px solid #D9CDBE; border-radius: 14px; font: inherit; color: #000000; background: #FFFFFF; box-shadow: 0 4px 14px rgba(60,30,10,.08)">
+</label>
+</div>
+</sc-if>
+
+<sc-if value="{{peek}}" hint-placeholder-val="{{true}}">
+<section class="sheet" aria-label="Foires à venir" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 10px 0 18px; box-shadow: 0 -8px 30px rgba(30,20,40,.16)">
+<div aria-hidden="true" style="width: 44px; height: 5px; border-radius: 3px; background: #D9CDBE; margin: 0 auto 10px"></div>
+<h2 class="disp" style="margin: 0 18px 10px; font-size: 20px; color: #000000">4 foires à venir</h2>
+<div style="display: flex; gap: 10px; overflow-x: auto; padding: 0 18px 4px">
+<sc-for list="{{fairs}}" as="f" hint-placeholder-count="4">
+<button type="button" onClick="{{f.pick}}" style="flex: none; width: 150px; text-align: left; background: #FBF7F1; border: 0; border-radius: 14px; padding: 0 0 10px; font: inherit; color: #333333; cursor: pointer; overflow: hidden">
+<div class="{{f.ph}}" style="height: 72px"></div>
+<span style="display: block; padding: 8px 10px 0; font-weight: 700; color: #000000; line-height: 1.2">{{f.village}}</span>
+<span style="display: block; padding: 0 10px; font-size: 14px; color: #5A3378; font-weight: 700">{{f.when}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{false}}">
+<section class="sheet" role="dialog" aria-labelledby="sel-name" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 -8px 30px rgba(30,20,40,.2)">
+<div class="{{sel.ph}}" role="img" aria-label="{{sel.alt}}" style="position: relative; height: 110px">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,18,58,0) 30%, rgba(40,18,58,.85) 100%)"></div>
+<button type="button" onClick="{{close}}" aria-label="Fermer" style="position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: #000000; display: grid; place-items: center; cursor: pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+<span style="position: absolute; left: 16px; bottom: 12px; background: #D5B57B; color: #000000; font-size: 14px; font-weight: 700; padding: 3px 12px; border-radius: 999px">{{sel.when}}</span>
+</div>
+<div style="padding: 14px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div>
+<h2 id="sel-name" class="disp" style="margin: 0; font-size: 24px; line-height: 1.1; color: #000000">{{sel.name}}</h2>
+<div style="display: flex; align-items: center; gap: 6px; margin-top: 2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; color: #5A3378"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>{{sel.village}}</div>
+</div>
+<p style="margin: 0">{{sel.pitch}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="font-size: 14px; font-weight: 700; background: #E3EFE8; color: #1F4F39; padding: 3px 10px; border-radius: 999px">Entrée libre</span>
+<span style="font-size: 14px; font-weight: 700; background: #F1EAF6; color: #5A3378; padding: 3px 10px; border-radius: 999px">Accessible en fauteuil</span>
+</div>
+<button type="button" class="btn" onClick="{{openSel}}" style="min-height: 52px; border: 0; border-radius: 14px; background: #5A3378; color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">Voir la foire<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isFair}}" hint-placeholder-val="{{false}}">
+<div class="rise" style="position: absolute; inset: 0; background: #FBF7F1; overflow-y: auto">
+<div class="{{sel.ph}}" role="img" aria-label="{{sel.alt}}" style="position: relative; height: 330px">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,18,58,.55) 0%, rgba(40,18,58,.1) 35%, rgba(40,18,58,.9) 100%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 62px; height: 30px; display: flex; justify-content: space-around">
+<sc-for list="{{flags}}" as="g" hint-placeholder-count="13"><span class="flag" style="{{g}}"></span></sc-for>
+</div>
+<button type="button" onClick="{{back}}" style="position: absolute; left: 12px; top: 12px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 0; background: rgba(255,255,255,.92); color: #000000; font: inherit; font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>Carte</button>
+<div style="position: absolute; left: 18px; right: 18px; bottom: 22px; color: #FFFFFF">
+<span style="display: inline-block; background: #D5B57B; color: #000000; font-size: 14px; font-weight: 700; padding: 3px 12px; border-radius: 999px">{{sel.when}}</span>
+<h1 class="disp" style="margin: 8px 0 0; font-size: 34px; line-height: 1.02">{{sel.name}}</h1>
+<div style="margin-top: 4px; color: #F3E3C3; font-weight: 700">{{sel.village}}</div>
+</div>
+</div>
+<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0">{{sel.pitch}}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<a href="Carte.dc.html" class="btn" style="min-height: 50px; border-radius: 12px; background: #5A3378; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"></path></svg>Le plan</a>
+<a href="Benevole.dc.html" style="min-height: 50px; box-sizing: border-box; border: 2px solid #5A3378; border-radius: 12px; color: #5A3378; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; background: #FFFFFF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.8C20 15.4 12 20 12 20z"></path></svg>Bénévole</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #FFFFFF; border-radius: 14px; padding: 12px"><div style="font-size: 14px">Horaires</div><strong style="color: #000000">9h – 19h</strong></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 12px"><div style="font-size: 14px">Entrée</div><strong style="color: #000000">Libre</strong></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 12px"><div style="font-size: 14px">Parking</div><strong style="color: #000000">Gratuit</strong></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 12px"><div style="font-size: 14px">Accès</div><strong style="color: #000000">Fauteuil, toilettes adaptées</strong></div>
+</div>
+<section aria-labelledby="prog" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="prog" class="disp" style="margin: 0; font-size: 24px; color: #000000">Au programme</h2>
+<sc-for list="{{program}}" as="e" hint-placeholder-count="3">
+<article style="{{e.style}}">
+<span class="disp" style="font-size: 22px; font-weight: 800; min-width: 54px">{{e.time}}</span>
+<span><strong style="display: block; font-size: 17px">{{e.title}}</strong><span style="font-size: 15px">{{e.text}}</span></span>
+</article>
+</sc-for>
+</section>
+<p style="margin: 0; font-size: 13px">Photo : Pierre Bona, CC BY-SA, via Wikimedia Commons.</p>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'map', sel: null }; }
+  renderVals() {
+    const P = (lon, lat) => [Math.round(62 + (lon - 8.53) * 0.743 * 340), Math.round(120 + (43.03 - lat) * 340)];
+    const COAST = [[9.40,43.01],[9.47,42.98],[9.46,42.85],[9.49,42.75],[9.45,42.70],[9.53,42.55],[9.56,42.30],[9.55,42.10],[9.42,41.95],[9.40,41.75],[9.33,41.62],[9.27,41.45],[9.22,41.37],[9.10,41.39],[8.95,41.48],[8.80,41.58],[8.78,41.68],[8.66,41.74],[8.74,41.85],[8.62,41.90],[8.60,41.98],[8.70,42.05],[8.58,42.10],[8.56,42.23],[8.67,42.28],[8.60,42.38],[8.67,42.47],[8.75,42.57],[8.90,42.63],[9.05,42.66],[9.20,42.66],[9.30,42.68],[9.33,42.78],[9.35,42.92]].map(([a, b]) => P(a, b));
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let island = '';
+    COAST.forEach((pt, i) => {
+      const nx = COAST[(i + 1) % COAST.length];
+      const m = mid(pt, nx);
+      if (i === 0) island = 'M' + mid(COAST[COAST.length - 1], pt).join(' ');
+      island += ' Q' + pt.join(' ') + ' ' + m.join(' ');
+    });
+    island += 'Z';
+    const ridge = 'M' + [[9.35,42.80],[9.10,42.50],[8.95,42.35],[9.10,42.05],[9.15,41.75],[9.20,41.55]].map(([a, b]) => P(a, b).join(' ')).join(' L');
+    const cities = [['Bastia', 9.45, 42.70, 8, 4], ['Ajaccio', 8.74, 41.92, 8, 4], ['Porto-Vecchio', 9.28, 41.59, -96, 4]].map(([name, lon, lat, dx, dy]) => { const [x, y] = P(lon, lat); return { name, style: 'position: absolute; left: ' + (dx < 0 ? x - 108 : x - 3) + 'px; top: ' + (y - 9) + 'px; width: 112px; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #4A4A4A; flex-direction: ' + (dx < 0 ? 'row-reverse' : 'row') }; });
+    const FAIRS = [
+      { id: 1, name: 'Foire de printemps', village: 'Vezzani', when: '12 et 13 avril', lon: 9.23, lat: 42.18, ph: 'ph-fete', alt: 'Place de l’église de Vezzani un jour de fête, stands et cavaliers', pitch: 'Producteurs, artisans du bois, musique et buvette sur la place de l’église.' },
+      { id: 2, name: 'Foire de la châtaigne', village: 'Bocognano', when: 'Décembre', lon: 9.08, lat: 42.09, ph: 'ph-boc', alt: 'Stand de farine de châtaigne sous un chapiteau', pitch: 'Farine, confitures et beignets de châtaigne, au cœur de la forêt.' },
+      { id: 3, name: 'Foire de l’amandier', village: 'Aregno', when: 'Juillet', lon: 8.90, lat: 42.58, ph: 'ph-aregno', alt: 'Stands sous les arbres devant le clocher d’Aregno', pitch: 'Amandes, gâteaux et artisanat dans un village de Balagne.' },
+      { id: 4, name: 'Foire de Francardo', village: 'Omessa', when: 'Septembre', lon: 9.18, lat: 42.40, ph: 'ph-francardo', alt: 'Allées de stands au pied des montagnes', pitch: 'Grande foire agricole et artisanale au centre de l’île.' }
+    ];
+    const { view, sel } = this.state;
+    const pick = (id) => () => this.setState({ sel: id, view: 'map' });
+    const open = (id) => () => this.setState({ sel: id, view: 'fair' });
+    const fairs = FAIRS.map((f) => ({ ...f, pick: pick(f.id), open: open(f.id) }));
+    const pins = FAIRS.map((f, i) => {
+      const [x, y] = P(f.lon, f.lat);
+      const s = sel === f.id;
+      return {
+        village: f.village, pick: pick(f.id), aria: f.name + ', ' + f.village + ', ' + f.when, pressed: String(s),
+        cls: s ? 'sel' : 'drop',
+        style: 'position: absolute; left: ' + x + 'px; top: ' + y + 'px; transform: translate(-50%,-100%)' + (s ? ' scale(1.12)' : '') + '; animation-delay: ' + (0.15 + i * 0.08) + 's; display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; border: 0; padding: 0; cursor: pointer; z-index: ' + (s ? 3 : 1),
+        dot: 'width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF; background: #5A3378; box-shadow: 0 4px 10px rgba(0,0,0,.28); border: 3px solid ' + (s ? '#D5B57B' : '#FFFFFF'),
+        label: 'font: 700 13px Atkinson Hyperlegible, sans-serif; padding: 1px 8px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.15); ' + (s ? 'background: #5A3378; color: #FFFFFF' : 'background: #FFFFFF; color: #000000')
+      };
+    });
+    const current = FAIRS.find((f) => f.id === sel);
+    const views = [['map', 'Carte'], ['list', 'Liste']].map(([id, label]) => ({
+      label, pressed: String(view === id), pick: () => this.setState({ view: id, sel: null }),
+      style: 'min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; ' + (view === id ? 'background: #FFFFFF; color: #5A3378; box-shadow: 0 1px 4px rgba(0,0,0,.12)' : 'background: transparent; color: #333333')
+    }));
+    const C = ['#5A3378', '#D5B57B', '#B4532A', '#2F6B4F'];
+    const flags = Array.from({ length: 13 }, (_, i) => 'display: block; margin-top: ' + Math.round(8 * Math.sin(Math.PI * i / 12)) + 'px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 22px solid ' + C[i % 4] + '; animation-delay: ' + ((i % 5) * -0.5) + 's; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3))');
+    const TH = [['#5A3378', '#FFFFFF'], ['#B4532A', '#FFFFFF'], ['#2F6B4F', '#FFFFFF']];
+    const program = [['9h', 'Ouverture du marché', 'Producteurs et artisans du village.'], ['11h', 'Démonstration', 'Un savoir-faire local, en direct.'], ['18h', 'Musique', 'Concert sur la place.']].map(([time, title, text], i) => ({
+      time, title, text,
+      style: 'display: flex; gap: 12px; align-items: center; border-radius: 16px; padding: 14px 16px; background: ' + TH[i][0] + '; color: ' + TH[i][1]
+    }));
+    return {
+      island, ridge, cities, pins, fairs, views, flags, program,
+      isMap: view === 'map', isList: view === 'list', isFair: view === 'fair',
+      showTop: view !== 'fair',
+      peek: view === 'map' && !current, hasSel: view === 'map' && !!current,
+      sel: current || {},
+      close: () => this.setState({ sel: null }),
+      openSel: () => this.setState({ view: 'fair' }),
+      back: () => this.setState({ view: 'map' })
+    };
+  }
+}
+</script>
+</body>
+</html>

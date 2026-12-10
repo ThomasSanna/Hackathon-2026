@@ -2,6 +2,10 @@
 
 Documents de travail liés à l'organisation de la Festa di u Legnu e di a Furesta.
 
+## maquette-ui-ux/
+
+Maquette UI/UX de référence (organisateur, bénévole, accueil mobile, page publique, plan, composants), règles de design et crédits des photos. Voir `maquette-ui-ux/README.md`.
+
 ## LISTING FOIRE/
 
 Pièces d'inscription 2027 et listes d'exposants et de sponsors des années précédentes.

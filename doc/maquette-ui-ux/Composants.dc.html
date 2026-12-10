@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Composants de référence</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#5A3378}a:hover{color:#3E2154}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{transition:background .15s ease,transform .1s ease}.btn:hover{background:#4A2863}.btn:active{transform:scale(.97)}
+.btn2{transition:background .15s ease}.btn2:hover{background:#F1EAF6}
+.lift{transition:transform .15s ease,box-shadow .15s ease}.lift:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(90,51,120,.14)}
+.toast{animation:toast .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes toast{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #5A3378;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: #333333; font-size: 18px; line-height: 1.5">
+<div style="max-width: 1280px; margin: 0 auto; padding: 48px 40px 64px; display: flex; flex-direction: column; gap: 44px">
+<div>
+<h1 style="margin: 0; font-size: 40px; color: #000000">Composants de référence</h1>
+<p style="margin: 6px 0 0; max-width: 70ch">Deux ambiances : festive pour le public et les bénévoles (photos, fanions, couleurs chaudes), calme pour l’organisation. Photos : toujours un voile violet sous le texte et un crédit en bas de page. Les briques à réutiliser sur tout le site. Chaque élément fonctionne au clavier, garde un contraste suffisant et ne compte jamais sur la couleur seule.</p>
+</div>
+
+<section aria-labelledby="col" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="col" style="margin: 0; font-size: 26px; color: #000000">Couleurs</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
+<div style="border: 1px solid #E7DFEE; border-radius: 16px; overflow: hidden"><div style="height: 80px; background: #5A3378"></div><div style="padding: 12px 14px; font-size: 16px"><strong style="color: #000000">Violet #5A3378</strong><br>Actions, titres de menu, liens</div></div>
+<div style="border: 1px solid #E7DFEE; border-radius: 16px; overflow: hidden"><div style="height: 80px; background: #D5B57B"></div><div style="padding: 12px 14px; font-size: 16px"><strong style="color: #000000">Or #D5B57B</strong><br>Décor et fonds, jamais pour du texte sur blanc</div></div>
+<div style="border: 1px solid #E7DFEE; border-radius: 16px; overflow: hidden"><div style="height: 80px; background: #B4532A"></div><div style="padding: 12px 14px; font-size: 16px"><strong style="color: #000000">Terracotta #B4532A</strong><br>Côté festif : programme, badges</div></div>
+<div style="border: 1px solid #E7DFEE; border-radius: 16px; overflow: hidden"><div style="height: 80px; background: #2F6B4F"></div><div style="padding: 12px 14px; font-size: 16px"><strong style="color: #000000">Vert maquis #2F6B4F</strong><br>Côté festif : nature, accessibilité</div></div>
+<div style="border: 1px solid #E7DFEE; border-radius: 16px; overflow: hidden"><div style="height: 80px; background: #F1EAF6"></div><div style="padding: 12px 14px; font-size: 16px"><strong style="color: #000000">Violet clair #F1EAF6</strong><br>Survol, élément actif</div></div>
+<div style="border: 1px solid #E7DFEE; border-radius: 16px; overflow: hidden"><div style="height: 80px; background: #F8F1E3"></div><div style="padding: 12px 14px; font-size: 16px"><strong style="color: #000000">Sable clair #F8F1E3</strong><br>Encadrés, mises en avant</div></div>
+<div style="border: 1px solid #E7DFEE; border-radius: 16px; overflow: hidden"><div style="height: 80px; background: #333333"></div><div style="padding: 12px 14px; font-size: 16px"><strong style="color: #000000">Texte #333333</strong><br>Titres en #000000</div></div>
+</div>
+</section>
+
+<section aria-labelledby="typo" style="display: flex; flex-direction: column; gap: 12px">
+<h2 id="typo" style="margin: 0; font-size: 26px; color: #000000">Textes</h2>
+<div style="display: flex; flex-direction: column; gap: 8px; border: 1px solid #E7DFEE; border-radius: 16px; padding: 20px 24px">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 56px; font-weight: 800; color: #000000; line-height: 1; letter-spacing: -.015em">Grand titre festif · Bricolage Grotesque</div>
+<div style="font-size: 16px; margin-bottom: 8px">Pour les titres des pages publiques et bénévoles, et les grands titres organisateur. Jamais pour le texte courant.</div>
+<div style="font-size: 40px; font-weight: 700; color: #000000; line-height: 1.15">Titre de page · 40</div>
+<div style="font-size: 26px; font-weight: 700; color: #000000">Titre de section · 26</div>
+<div style="font-size: 20px; font-weight: 700; color: #000000">Titre de carte · 20</div>
+<div>Texte courant · 18, interligne 1,5. Police Atkinson Hyperlegible, conçue pour les personnes malvoyantes.</div>
+<div style="font-size: 15px">Petit texte · 15, le minimum (étiquettes, légendes)</div>
+</div>
+</section>
+
+<section aria-labelledby="btns" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="btns" style="margin: 0; font-size: 26px; color: #000000">Boutons</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<button type="button" class="btn" style="min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #5A3378; color: #FFFFFF; font: inherit; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; cursor: pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Action principale</button>
+<button type="button" class="btn2" style="min-height: 52px; padding: 0 22px; border: 2px solid #5A3378; border-radius: 12px; background: #FFFFFF; color: #5A3378; font: inherit; font-weight: 700; cursor: pointer">Action secondaire</button>
+<button type="button" style="min-height: 52px; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; color: #5A3378; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Lien discret</button>
+<button type="button" style="min-height: 52px; padding: 0 22px; border: 2px solid #A1262D; border-radius: 12px; background: #FFFFFF; color: #A1262D; font: inherit; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; cursor: pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>Supprimer</button>
+<button type="button" disabled style="min-height: 52px; padding: 0 22px; border: 0; border-radius: 12px; background: #E4E0E8; color: #5E5966; font: inherit; font-weight: 700">Indisponible</button>
+<span style="display: inline-flex; min-height: 52px; padding: 0 24px; border-radius: 12px; background: #5A3378; color: #FFFFFF; font-weight: 700; align-items: center; outline: 3px solid #5A3378; outline-offset: 3px">Focus clavier</span>
+</div>
+<p style="margin: 0; font-size: 16px">Une seule action principale par écran. Toujours un mot sur le bouton, l’icône ne fait qu’accompagner. Zone cliquable de 44 px minimum.</p>
+</section>
+
+<section aria-labelledby="stat" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="stat" style="margin: 0; font-size: 26px; color: #000000">Statuts</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 4px 14px 4px 10px; border-radius: 999px; background: #E6F3EA; color: #1F5E37"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="m5 12 5 5 9-10"></path></svg>Confirmé</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 4px 14px 4px 10px; border-radius: 999px; background: #FBEAD0; color: #6B3F00"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>En attente</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 4px 14px 4px 10px; border-radius: 999px; background: #FCE8E8; color: #8E1F25"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M6 6l12 12M18 6 6 18"></path></svg>Refusé</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 4px 14px 4px 10px; border-radius: 999px; background: #F1EAF6; color: #5A3378"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M14 3H6v18h12V7zM14 3v4h4"></path></svg>Brouillon</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 4px 14px 4px 10px; border-radius: 999px; background: #F0F0F0; color: #444444"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M3 7h18v13H3zM3 7l2-3h14l2 3M10 12h4"></path></svg>Archivé</span>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 28px">
+<section aria-labelledby="form" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="form" style="margin: 0; font-size: 26px; color: #000000">Champs de formulaire</h2>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; color: #000000">Nom du créneau</span>
+<span style="font-size: 16px">Ce que les bénévoles verront, par exemple « Buvette ».</span>
+<input type="text" value="Accueil" style="min-height: 48px; padding: 10px 14px; border: 2px solid #CFC2DB; border-radius: 12px; font: inherit; color: #000000"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; color: #000000">Nombre de bénévoles</span>
+<input type="text" value="zéro" aria-invalid="true" aria-describedby="err1" style="min-height: 48px; padding: 10px 14px; border: 2px solid #A1262D; border-radius: 12px; font: inherit; color: #000000; background: #FFF8F8">
+<span id="err1" style="display: flex; align-items: center; gap: 8px; color: #8E1F25; font-size: 16px; font-weight: 700"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg>Indiquez un nombre, par exemple 3.</span></label>
+</section>
+
+<section aria-labelledby="fb" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="fb" style="margin: 0; font-size: 26px; color: #000000">Retours après une action</h2>
+<button type="button" class="btn2" onClick="{{showToast}}" style="align-self: flex-start; min-height: 48px; padding: 0 20px; border: 2px solid #5A3378; border-radius: 12px; background: #FFFFFF; color: #5A3378; font: inherit; font-weight: 700; cursor: pointer">Supprimer un créneau (essai)</button>
+<div style="min-height: 68px">
+<sc-if value="{{toast}}" hint-placeholder-val="{{true}}">
+<div class="toast" role="status" style="background: #1E1428; color: #FFFFFF; border-radius: 14px; padding: 10px 10px 10px 18px; display: flex; align-items: center; gap: 12px; max-width: 460px">
+<span style="flex: 1">Créneau « Parking 11h » supprimé.</span>
+<button type="button" onClick="{{hideToast}}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid #D5B57B; background: transparent; color: #D5B57B; font: inherit; font-weight: 700; cursor: pointer">Annuler</button>
+</div>
+</sc-if>
+</div>
+<div style="border: 2px solid #A1262D; background: #FFF8F8; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; color: #000000">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color: #A1262D; margin-top: 2px"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg>
+<div><strong>Ce créneau est déjà complet.</strong><br><span style="font-size: 16px">Il reste de la place à l’accueil samedi à 16h. <a href="#fb">Voir ce créneau</a></span></div>
+</div>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 28px">
+<section aria-labelledby="empty" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="empty" style="margin: 0; font-size: 26px; color: #000000">Page vide</h2>
+<div style="border: 2px dashed #CFC2DB; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px">
+<div style="width: 72px; height: 72px; border-radius: 50%; background: #F8F1E3; display: grid; place-items: center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 34px; height: 34px; color: #5A3378"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+<h3 style="margin: 0; font-size: 22px; color: #000000">Aucun créneau pour l’instant</h3>
+<p style="margin: 0; max-width: 40ch">Les créneaux permettent aux bénévoles de s’inscrire aux horaires où vous avez besoin d’aide.</p>
+<button type="button" class="btn" style="margin-top: 6px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #5A3378; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer">Créer le premier créneau</button>
+</div>
+</section>
+
+<section aria-labelledby="anim" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="anim" style="margin: 0; font-size: 26px; color: #000000">Animations</h2>
+<article class="lift" style="border: 1px solid #E7DFEE; border-radius: 18px; padding: 18px 20px; cursor: default">
+<strong style="color: #000000">Survolez cette carte</strong>
+<p style="margin: 4px 0 0; font-size: 16px">Elle se soulève légèrement (0,15 s).</p>
+</article>
+<ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; font-size: 16px">
+<li>Apparition en fondu avec léger glissement : 0,3 à 0,5 s.</li>
+<li>Barres de progression qui se remplissent à l’affichage.</li>
+<li>Coche animée quand une action réussit.</li>
+<li>Repères de la carte qui tombent en place, léger rebond sur le repère choisi.</li>
+<li>Guirlande de fanions qui se balance doucement en haut des pages.</li>
+<li>Confettis violet et or, une seule fois, quand un bénévole prend un créneau.</li>
+<li>Tout est coupé si l’appareil demande de réduire les animations.</li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { toast: false }; }
+  renderVals() {
+    return {
+      toast: this.state.toast,
+      showToast: () => { this.setState({ toast: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ toast: false }), 8000); },
+      hideToast: () => this.setState({ toast: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
