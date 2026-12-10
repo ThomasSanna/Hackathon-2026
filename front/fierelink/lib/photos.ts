@@ -25,25 +25,11 @@ export const photos = {
     sourceUrl:
       "https://commons.wikimedia.org/wiki/File:Vezzani_garde_r%C3%A9publicaine_%C3%A0_la_f%C3%AAte_du_bois_2016.jpg",
   },
-  vezzaniPanorama: {
-    src: "/photos/vezzani-panorama.jpg",
-    title: "Vezzani",
-    author: "Pierre Bona",
-    ...BY_SA_3,
-    sourceUrl: "https://commons.wikimedia.org/wiki/File:Vezzani_panorama_village.jpg",
-  },
   aregnoFoire: {
     src: "/photos/aregno-foire-amandula-2013.jpg",
     title: "Aregno, foire Amandula 2013",
     author: "Pierre Bona",
     ...BY_SA_3,
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Aregno_foire_Amandula_2013.jpg",
-  },
-  venacoStand: {
-    src: "/photos/venaco-foire-2016-stand.jpg",
-    title: "Venaco, foire 2016",
-    author: "Pierre Bona",
-    ...BY_SA_3,
-    sourceUrl: "https://commons.wikimedia.org/wiki/File:Venaco_foire_2016_stand_Rossi_Gal%C3%A9ria.jpg",
   },
 } satisfies Record<string, Photo>;

@@ -46,3 +46,12 @@ Toutes les photos sont de Pierre Bona, publiées sur Wikimedia Commons sous lice
 | `images/omessa-foire-de-francardo-2015.jpg` | [Omessa foire de Francardo 2015](https://commons.wikimedia.org/wiki/File:Omessa_foire_de_Francardo_2015.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `images/venaco-foire-2016-stand.jpg` | [Venaco foire 2016 stand Rossi Galéria](https://commons.wikimedia.org/wiki/File:Venaco_foire_2016_stand_Rossi_Gal%C3%A9ria.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `images/bocognano-foire-castagna.jpg` | [Bocognano stand foire Castagna](https://commons.wikimedia.org/wiki/File:Bocognano_stand_foire_Castagna.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+### Utilisation dans le site
+
+Deux de ces photos servent de fond festif dans l'application, toujours avec leur crédit affiché dessus (`components/ui/photo-credit.tsx`, liste dans `lib/photos.ts`) :
+
+- `front/fierelink/public/photos/aregno-foire-amandula-2013.jpg` : bandeau de la page d'accueil (grand écran) ;
+- `front/fierelink/public/photos/vezzani-fete-du-bois-2016.jpg` : haut de l'espace bénévole.
+
+La même photo de Vezzani est la couverture de la foire de démonstration (`back/app/demo_assets/`, posée par `seed-demo` avec son crédit). Une foire sans couverture n'emprunte jamais une photo qui ne la montre pas : elle garde un fond violet. Les organisateurs saisissent le crédit de leur propre photo dans les réglages de la foire (« Crédit de la photo ») ; il s'affiche sur la photo, sur la page publique comme dans l'espace organisateur.

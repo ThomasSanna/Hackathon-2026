@@ -3057,6 +3057,8 @@ export interface components {
             program_published_at: string | null;
             /** Has Cover Image */
             has_cover_image: boolean;
+            /** Cover Image Credit */
+            cover_image_credit: string | null;
             /** Organization Name */
             organization_name: string;
         };
@@ -3733,6 +3735,8 @@ export interface components {
             registration_deadline?: string | null;
             /** Program Published At */
             program_published_at?: string | null;
+            /** Cover Image Credit */
+            cover_image_credit?: string | null;
         };
         /** FairPricingRead */
         FairPricingRead: {
@@ -3845,6 +3849,8 @@ export interface components {
             program_published_at: string | null;
             /** Has Cover Image */
             has_cover_image: boolean;
+            /** Cover Image Credit */
+            cover_image_credit: string | null;
         };
         /**
          * FairStatus
@@ -3878,6 +3884,8 @@ export interface components {
             registration_deadline?: string | null;
             /** Program Published At */
             program_published_at?: string | null;
+            /** Cover Image Credit */
+            cover_image_credit?: string | null;
         };
         /** FunderCreate */
         FunderCreate: {
@@ -5517,6 +5525,8 @@ export interface components {
             status: components["schemas"]["FairStatus"];
             /** Has Cover Image */
             has_cover_image: boolean;
+            /** Cover Image Credit */
+            cover_image_credit: string | null;
             /** Organization Name */
             organization_name: string;
             /** Sites */
@@ -5584,6 +5594,8 @@ export interface components {
             status: components["schemas"]["FairStatus"];
             /** Has Cover Image */
             has_cover_image: boolean;
+            /** Cover Image Credit */
+            cover_image_credit: string | null;
             /** Organization Name */
             organization_name: string;
             /** Sites */

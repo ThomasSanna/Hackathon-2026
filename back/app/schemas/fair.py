@@ -25,6 +25,9 @@ from app.schemas.common import (
     partial_model,
 )
 
+# "Pierre Bona, CC BY-SA 4.0": blank means no credit.
+CoverCredit = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
 
 class FairCreate(InputModel):
     name: LocalizedName
@@ -38,6 +41,7 @@ class FairCreate(InputModel):
     status: FairStatus = FairStatus.DRAFT
     registration_deadline: date | None = None
     program_published_at: AwareDatetime | None = None
+    cover_image_credit: CoverCredit | None = None
 
     @model_validator(mode="after")
     def _dates_ordered(self) -> Self:
@@ -64,6 +68,7 @@ class FairRead(EntityRead):
     registration_deadline: date | None
     program_published_at: datetime | None
     has_cover_image: Present = file_flag("cover_image_path")
+    cover_image_credit: str | None
 
 
 class AdminFairRead(FairRead):

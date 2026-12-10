@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 
+import { CoverCreditForm } from "@/components/dashboard/cover-credit-form";
 import { FairForm } from "@/components/dashboard/fair-form";
 import { PricingForm } from "@/components/dashboard/pricing-form";
 import { DashboardSection, DetailCard } from "@/components/dashboard/shell";
@@ -18,6 +19,7 @@ import {
   createSite,
   deleteFairCover,
   deleteSite,
+  saveFairCoverCredit,
   saveFairPricing,
   updateFair,
   updateSite,
@@ -103,6 +105,13 @@ async function FairSettings({ params }: Props) {
               doneMessage={t.coverUploaded}
               errors={dict.errors}
               errorTitle={dict.common.errorSummary}
+            />
+            <CoverCreditForm
+              credit={fair.cover_image_credit}
+              action={saveFairCoverCredit.bind(null, fair.id)}
+              t={t}
+              common={dict.common}
+              errors={dict.errors}
             />
           </div>
         </DetailCard>

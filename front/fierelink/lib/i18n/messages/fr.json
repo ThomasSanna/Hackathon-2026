@@ -343,7 +343,12 @@
     "edition": "{edition}e édition",
     "seeFair": "Voir la foire {name}",
     "mapTitle": "Carte des foires de Corse",
-    "mapIntro": "Zoomez ou cliquez sur une foire sur la carte pour la sélectionner et découvrir son plan."
+    "mapIntro": "Touchez une foire sur la carte pour voir sa fiche, puis touchez-la encore pour ouvrir sa page.",
+    "searchLabel": "Rechercher une foire ou un village",
+    "searchPlaceholder": "Par exemple : Vezzani",
+    "fairsCount": "{count} foire(s) à venir",
+    "noMatch": "Aucune foire ne correspond à « {query} ».",
+    "closeCard": "Fermer la fiche de la foire"
   },
   "fair": {
     "places": "Lieux",
@@ -389,7 +394,12 @@
     "practicalTitle": "Infos pratiques",
     "practicalParkingTotal": "{count} places de parking au total",
     "practicalSeeMap": "Voir ces lieux sur le plan",
-    "practicalDirections": "Itinéraire jusqu'à {name}"
+    "practicalDirections": "Itinéraire jusqu'à {name}",
+    "seeMap": "Voir le plan",
+    "keyFacts": "L'essentiel de la foire",
+    "factDates": "Dates",
+    "factEntry": "Entrée",
+    "factOrganizer": "Organisée par"
   },
   "registrationForm": {
     "title": "Inscription exposant",
@@ -809,7 +819,11 @@
     "fillFull": "Complet",
     "fillMissing": "Il en manque {missing}",
     "fillDayGaps": "{count} à compléter",
-    "fillDayFull": "Tout est complet"
+    "fillDayFull": "Tout est complet",
+    "coverCredit": "Crédit de la photo",
+    "coverCreditHint": "Auteur et licence, par exemple « Pierre Bona, CC BY-SA 4.0 ». Obligatoire pour une photo libre trouvée sur Internet : il s'affiche sur la photo.",
+    "coverCreditSave": "Enregistrer le crédit",
+    "coverCreditSaved": "Le crédit de la photo a été enregistré."
   },
   "privacy": {
     "title": "Données personnelles",

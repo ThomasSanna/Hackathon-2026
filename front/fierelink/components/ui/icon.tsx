@@ -49,13 +49,15 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, className = "size-6" }: { name: IconName; className?: string }) {
+export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
+  // A class list that sets no size keeps the default one: an unsized SVG fills its container.
+  const sized = /(^|\s)(size|w|h)-/.test(className) ? className : `size-6 ${className}`;
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 ${sized}`}
       fill="none"
       stroke="currentColor"
       strokeWidth={2}

@@ -75,6 +75,7 @@ class PublicFairSummary(ReadModel):
     end_date: date
     status: FairStatus
     has_cover_image: Present = file_flag("cover_image_path")
+    cover_image_credit: str | None
     organization_name: str
     sites: list[PublicSite]
 

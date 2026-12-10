@@ -125,6 +125,24 @@ export async function uploadFairCover(
   return success;
 }
 
+/** Credit of the cover photo; an empty field removes it. */
+export async function saveFairCoverCredit(
+  fairId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const headers = await authHeaders();
+  if (!headers) return errorState("not_authenticated");
+  const { error, response } = await api.PATCH("/api/v1/fairs/{item_id}", {
+    headers,
+    params: { path: { item_id: fairId } },
+    body: { cover_image_credit: text(form, "cover_image_credit") ?? null },
+  });
+  if (!response.ok) return toErrorState(response.status, error);
+  refresh();
+  return success;
+}
+
 export async function deleteFairCover(fairId: string): Promise<ActionState> {
   const headers = await authHeaders();
   if (!headers) return errorState("not_authenticated");

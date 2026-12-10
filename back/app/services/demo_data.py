@@ -32,6 +32,7 @@ from app.models.enums import (
     StatKey,
     SurveyStatus,
 )
+from app.services.demo_cover import seed_demo_cover
 from app.services.demo_map_data import seed_demo_map_and_program
 from app.services.surveys import copy_template_questions
 
@@ -409,6 +410,7 @@ def _add_fair(db: Session, organization: Organization, template: SurveyTemplate)
     db.flush()
     copy_template_questions(db, survey.id, template.id)
     seed_demo_map_and_program(db, fair)
+    seed_demo_cover(fair)
 
 
 def seed_demo(db: Session) -> bool:
@@ -416,10 +418,14 @@ def seed_demo(db: Session) -> bool:
     exists = db.scalar(select(Organization.id).where(Organization.slug == ORGANIZATION_SLUG))
     if exists is not None:
         fair = db.scalars(select(Fair).where(Fair.slug == FAIR_SLUG)).one_or_none()
-        if fair is not None and seed_demo_map_and_program(db, fair):
+        if fair is None:
+            return False
+        # Both run: each fills in what an older demo database is missing.
+        changed = seed_demo_map_and_program(db, fair)
+        changed = seed_demo_cover(fair) or changed
+        if changed:
             db.commit()
-            return True
-        return False
+        return changed
     organization = Organization(
         name="A Leva",
         slug=ORGANIZATION_SLUG,

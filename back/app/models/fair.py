@@ -22,6 +22,8 @@ class Fair(Entity):
     slug: Mapped[str] = mapped_column(String(120), unique=True)
     description: Mapped[dict[str, str] | None] = mapped_column(JSONB)
     cover_image_path: Mapped[str | None] = mapped_column(String(255))
+    # Author and licence of the cover photo, shown under it: Creative Commons photos require it.
+    cover_image_credit: Mapped[str | None] = mapped_column(String(200))
     edition: Mapped[int | None]
     start_date: Mapped[date]
     end_date: Mapped[date]

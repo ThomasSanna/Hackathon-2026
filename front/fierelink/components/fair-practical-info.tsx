@@ -39,14 +39,14 @@ export function FairPracticalInfo({
   return (
     <div className="space-y-6">
       {parkingSpots > 0 && (
-        <p className="rounded-xl border-l-8 border-secondary bg-bg-main p-5 text-xl font-semibold text-text-dark">
+        <p className="rounded-2xl border-l-8 border-secondary bg-cream p-5 text-xl font-semibold text-text-dark">
           {fill(t.practicalParkingTotal, { count: formatNumber(parkingSpots, locale) })}
         </p>
       )}
       {services.length > 0 && (
         <dl className="grid gap-4 sm:grid-cols-2">
           {services.map((group) => (
-            <div key={group.type} className="rounded-xl border-2 border-secondary p-4">
+            <div key={group.type} className="rounded-2xl border-2 border-line bg-bg-main p-4 shadow-card">
               <dt className="text-lg font-bold text-text-dark">{dict.enums.zoneType[group.type]}</dt>
               {group.zones.map((zone) => (
                 <dd key={zone.id} className="mt-1 text-lg">

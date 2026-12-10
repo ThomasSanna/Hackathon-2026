@@ -3,6 +3,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.models import (
     DocumentType,
     Fair,
@@ -14,6 +15,7 @@ from app.models import (
     SurveyQuestion,
     Zone,
 )
+from app.services.demo_cover import COVER_CREDIT
 from app.services.demo_data import FAIR_SLUG, seed_demo
 
 
@@ -40,3 +42,7 @@ def test_seed_loads_the_reference_data_once(db: Session) -> None:
     assert (db.scalar(select(func.count()).select_from(Zone)) or 0) >= 10
     assert (db.scalar(select(func.count()).select_from(Stand)) or 0) >= 10
     assert (db.scalar(select(func.count()).select_from(ProgramEvent)) or 0) >= 5
+    # The demo fair shows a free photo, always with its credit.
+    assert fair.cover_image_path is not None
+    assert (get_settings().upload_dir / fair.cover_image_path).is_file()
+    assert fair.cover_image_credit == COVER_CREDIT

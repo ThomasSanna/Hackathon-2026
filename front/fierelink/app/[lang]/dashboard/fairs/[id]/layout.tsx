@@ -10,23 +10,13 @@ import { Bunting } from "@/components/ui/bunting";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
 import { api } from "@/lib/api/client";
-import { daysBetween, fairDay, requestTime } from "@/lib/fair-time";
+import { countdown } from "@/lib/countdown";
+import { fairDay, requestTime } from "@/lib/fair-time";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
-import { fill, localized } from "@/lib/i18n/format";
+import { localized } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
 
 type Props = LayoutProps<"/[lang]/dashboard/fairs/[id]">;
-type Dictionary = Awaited<ReturnType<typeof getDictionary>>;
-
-/** "In 12 days", "Tomorrow", "Today", "Under way", or nothing once the fair is over. */
-function countdown(start: string, end: string, t: Dictionary["dashboard"]): string | undefined {
-  const today = fairDay(requestTime().toISOString());
-  if (today > end) return undefined;
-  if (today >= start) return today === start ? t.countdownToday : t.countdownLive;
-  const days = daysBetween(today, start).length - 1;
-  return days === 1 ? t.countdownTomorrow : fill(t.countdownDays, { days });
-}
-
 async function FairBanner({ params }: { params: Props["params"] }) {
   const [{ id }, locale, dict] = await Promise.all([params, getLocale(), getDictionary()]);
   const t = dict.dashboard;
@@ -36,7 +26,7 @@ async function FairBanner({ params }: { params: Props["params"] }) {
     locale,
   );
   const name = localized(fair.name, locale);
-  const soon = countdown(fair.start_date, fair.end_date, t);
+  const soon = countdown(fair.start_date, fair.end_date, fairDay(requestTime().toISOString()), t);
 
   return (
     // Printed pages (booklet list, QR code) carry their own title.
@@ -85,6 +75,11 @@ async function FairBanner({ params }: { params: Props["params"] }) {
             </ButtonLink>
           )}
         </div>
+        {fair.has_cover_image && fair.cover_image_credit && (
+          <p className="px-5 pb-3 text-sm text-text-light/90 sm:px-8">
+            {dict.common.photoCredit} {fair.cover_image_credit}
+          </p>
+        )}
       </header>
     </div>
   );

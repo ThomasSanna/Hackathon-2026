@@ -90,6 +90,7 @@ def _summary(fair: Fair, organization_name: str, sites: list[PublicSite]) -> dic
         "end_date": fair.end_date,
         "status": fair.status,
         "cover_image_path": fair.cover_image_path,
+        "cover_image_credit": fair.cover_image_credit,
         "organization_name": organization_name,
         "sites": sites,
     }
