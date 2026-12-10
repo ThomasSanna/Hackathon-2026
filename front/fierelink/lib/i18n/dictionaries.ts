@@ -32,6 +32,11 @@ export async function getLocale(): Promise<Locale> {
   return value;
 }
 
+/** Texts of a given language, where the page's own language does not apply (e.g. share images). */
+export function dictionaryFor(locale: Locale): Dictionary {
+  return withFallback(fr, translations[locale]);
+}
+
 export async function getDictionary(): Promise<Dictionary> {
-  return withFallback(fr, translations[await getLocale()]);
+  return dictionaryFor(await getLocale());
 }

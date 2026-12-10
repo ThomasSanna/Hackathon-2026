@@ -84,6 +84,18 @@ def sponsorship_before_write(context: WriteContext) -> None:
         and sponsorship.quote_sent_at is None
     ):
         sponsorship.quote_sent_at = datetime.now(UTC)
+    # Validating the logo and visual puts the partner on display; hiding it steps back.
+    if "is_displayed" in context.changes:
+        if sponsorship.is_displayed:
+            if sponsorship.status == SponsorshipStatus.DECLINED:
+                raise field_error("is_displayed", "sponsorship_declined")
+            sponsorship.status = SponsorshipStatus.DISPLAYED
+        elif sponsorship.status == SponsorshipStatus.DISPLAYED:
+            sponsorship.status = (
+                SponsorshipStatus.PAID
+                if sponsorship.amount is not None
+                else SponsorshipStatus.ACCEPTED
+            )
 
 
 def grant_call_before_write(context: WriteContext) -> None:

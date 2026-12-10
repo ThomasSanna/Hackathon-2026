@@ -3,6 +3,7 @@
 The Italian and Corsican wording should be proofread by native speakers before production.
 """
 
+from decimal import Decimal
 from enum import StrEnum
 
 from app.core.config import get_settings
@@ -195,6 +196,62 @@ def stand_confirmed_email(
             zone_name=zone_name,
             site_name=site_name,
             link=personal_link(LinkKind.REGISTRATION, locale, token.value),
+            expires=token.expires_at.strftime("%d/%m/%Y"),
+        ),
+    )
+
+
+_QUOTE_SUBJECTS = {
+    Locale.FR: "FiereLink : votre devis de partenariat ({event})",
+    Locale.IT: "FiereLink: il suo preventivo di partenariato ({event})",
+    Locale.CO: "FiereLink : u vostru preventivu di partenariatu ({event})",
+}
+
+_QUOTE_BODIES = {
+    Locale.FR: (
+        "Bonjour,\n\n"
+        "Merci pour votre demande de partenariat pour {event}.\n"
+        "Notre devis s'élève à {amount}.\n\n"
+        "Acceptez-le, puis envoyez votre logo et votre visuel grâce à votre lien personnel :\n"
+        "{link}\n\n"
+        "Ce lien est valable jusqu'au {expires}. Ne le transmettez à personne.\n"
+    ),
+    Locale.IT: (
+        "Buongiorno,\n\n"
+        "grazie per la sua richiesta di partenariato per {event}.\n"
+        "Il nostro preventivo è di {amount}.\n\n"
+        "Lo accetti, poi invii il suo logo e la sua grafica tramite il link personale:\n"
+        "{link}\n\n"
+        "Il link è valido fino al {expires}. Non lo condivida con nessuno.\n"
+    ),
+    Locale.CO: (
+        "Bonghjornu,\n\n"
+        "Vi ringraziemu per a vostra dumanda di partenariatu per {event}.\n"
+        "U nostru preventivu hè di {amount}.\n\n"
+        "Accettatelu, po mandate u vostru logò è a vostra grafica cù u vostru ligame persunale :\n"
+        "{link}\n\n"
+        "Stu ligame hè validu sin'à u {expires}. Ùn u date à nimu.\n"
+    ),
+}
+
+
+def euros(amount: Decimal, locale: Locale) -> str:
+    """Amount as written in the e-mail's language: 1 200,00 € in French, 1.200,00 € in Italian."""
+    grouped = f"{amount:,.2f}"
+    thousands = "." if locale == Locale.IT else "\u202f"
+    return grouped.replace(",", "#").replace(".", ",").replace("#", thousands) + " €"
+
+
+def quote_email(
+    *, to: str, locale: Locale, event: str, amount: Decimal, token: OpaqueToken
+) -> Email:
+    return Email(
+        to=to,
+        subject=_QUOTE_SUBJECTS[locale].format(event=event),
+        body=_QUOTE_BODIES[locale].format(
+            event=event,
+            amount=euros(amount, locale),
+            link=personal_link(LinkKind.SPONSORSHIP, locale, token.value),
             expires=token.expires_at.strftime("%d/%m/%Y"),
         ),
     )

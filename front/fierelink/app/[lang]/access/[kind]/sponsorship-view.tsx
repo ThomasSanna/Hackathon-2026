@@ -3,12 +3,13 @@ import { UploadForm } from "@/components/forms/upload-form";
 import { SectionTitle } from "@/components/page-title";
 import { Notice } from "@/components/ui/notice";
 import { Facts } from "@/components/facts";
+import { PaymentPanel } from "@/components/payment/payment-panel";
 import { api } from "@/lib/api/client";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { formatMoney, localized } from "@/lib/i18n/format";
 
-import { acceptQuote, uploadArtwork } from "./actions";
+import { acceptQuote, startPayment, uploadArtwork } from "./actions";
 import { AccessTitle } from "./access-title";
 import { NoLink } from "./no-link";
 
@@ -65,6 +66,12 @@ export async function SponsorshipView({
       <AccessTitle title={t.sponsorshipTitle} fair={sponsorship.fair} locale={locale} dict={dict} />
       <p className="mb-6 text-lg font-semibold">{sponsorship.company_name}</p>
       <Facts items={facts} />
+      <PaymentPanel
+        payment={sponsorship.payment}
+        pay={startPayment.bind(null, "sponsorship", locale)}
+        locale={locale}
+        dict={dict}
+      />
 
       {sponsorship.status === "declined" ? (
         <div className="mt-12">

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LanguageLinks, LanguageSwitcher } from "@/components/language-switcher";
+import { ANNOUNCER_ID } from "@/lib/announce";
 import { locales } from "@/lib/i18n/config";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
+import { PUBLIC_APP_URL } from "@/lib/public-url";
 
 import "../globals.css";
 import { PwaProvider } from "../pwa-provider";
@@ -22,6 +24,7 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary();
   return {
+    metadataBase: new URL(PUBLIC_APP_URL),
     title: { default: dict.meta.title, template: `%s · ${dict.meta.title}` },
     description: dict.meta.description,
   };
@@ -39,7 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {dict.layout.skipToContent}
         </a>
-        <header className="bg-primary text-text-light">
+        <header className="bg-primary text-text-light print:hidden">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
             <Link href={`/${locale}`} className="text-2xl font-bold">
               {dict.meta.title}
@@ -66,7 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
           <PwaProvider>{children}</PwaProvider>
         </main>
-        <footer className="border-t-4 border-secondary">
+        <footer className="border-t-4 border-secondary print:hidden">
           <div className="mx-auto flex max-w-4xl flex-wrap justify-between gap-4 px-4 py-6 text-base">
             <p>{dict.layout.footer}</p>
             <Link href={`/${locale}/privacy`} className="underline">
@@ -74,6 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             </Link>
           </div>
         </footer>
+        <div id={ANNOUNCER_ID} role="status" className="sr-only" />
       </body>
     </html>
   );

@@ -10,9 +10,11 @@ import type { ActionState } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill } from "@/lib/i18n/format";
+import { enqueue } from "@/lib/survey-queue";
 import { useBrowserValue } from "@/lib/use-browser-value";
 
 import { type Answers, type SurveyStep, answerError, isAnswered, toPayload } from "./answers";
+import { OfflineQueue } from "./offline-queue";
 import { QuestionInput } from "./question-input";
 
 /**
@@ -43,6 +45,8 @@ export function SurveyWizard({
   );
   const [again, setAgain] = useState(false);
   const [sent, setSent] = useState(false);
+  // The answer is kept on this tablet and will be sent when the network is back.
+  const [savedOffline, setSavedOffline] = useState(false);
   const [index, setIndex] = useState(-1);
   const [answers, setAnswers] = useState<Answers>({});
   const [error, setError] = useState<string>();
@@ -58,17 +62,23 @@ export function SurveyWizard({
     setError(undefined);
     setIndex(-1);
     setSent(false);
+    setSavedOffline(false);
     setAgain(true);
   }
+
+  const queue = sharedDevice ? <OfflineQueue slug={slug} send={send} t={t} /> : null;
 
   if (answeredHere === null) return <p className="text-lg">{common.loading}</p>;
   if (sent) {
     return (
-      <SuccessPanel title={t.thanksTitle} text={t.thanksText}>
-        <Button type="button" variant="secondary" onClick={restart}>
-          {t.again}
-        </Button>
-      </SuccessPanel>
+      <>
+        {queue}
+        <SuccessPanel title={t.thanksTitle} text={savedOffline ? t.savedOfflineText : t.thanksText}>
+          <Button type="button" variant="secondary" onClick={restart}>
+            {t.again}
+          </Button>
+        </SuccessPanel>
+      </>
     );
   }
   if (answeredHere && !again) {
@@ -83,6 +93,7 @@ export function SurveyWizard({
   if (index < 0) {
     return (
       <div className="space-y-6">
+        {queue}
         <p className="text-xl">{t.intro}</p>
         <Button type="button" onClick={() => setIndex(0)}>
           {t.start}
@@ -107,8 +118,25 @@ export function SurveyWizard({
       return;
     }
     const faxNumber = String(new FormData(event.currentTarget).get("fax_number") ?? "");
+    const payload = toPayload(steps, answers);
+    // On the tablet, a lost connection never loses an answer: it waits in the browser.
+    const keepOffline = () => {
+      if (!enqueue(slug, payload)) return false;
+      setSavedOffline(true);
+      setSent(true);
+      return true;
+    };
+    if (sharedDevice && !faxNumber && !navigator.onLine && keepOffline()) return;
     startTransition(async () => {
-      const result = await send(toPayload(steps, answers), faxNumber);
+      let result: ActionState;
+      try {
+        result = await send(payload, faxNumber);
+      } catch {
+        result = { status: "error", code: "network_error", fields: {} };
+      }
+      if (sharedDevice && !faxNumber && result.status === "error" && result.code === "network_error" && keepOffline()) {
+        return;
+      }
       if (result.status === "success") {
         if (!sharedDevice) localStorage.setItem(doneKey, new Date().toISOString().slice(0, 10));
         setSent(true);

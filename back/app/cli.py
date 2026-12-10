@@ -15,6 +15,7 @@ from app.schemas.organization import UserCreate
 from app.services.demo_data import seed_demo
 from app.services.exhibitor_import import import_exhibitors_from_xlsx
 from app.services.privacy import purge_expired_personal_data
+from app.services.shift_reminders import send_shift_reminders
 
 
 def _read_password(from_stdin: bool) -> str:
@@ -68,6 +69,12 @@ def purge(_: argparse.Namespace) -> None:
     )
 
 
+def remind_shifts(_: argparse.Namespace) -> None:
+    with get_session_factory()() as db:
+        report = send_shift_reminders(db)
+    print(f"Shift reminders sent: {report.sent}.")
+
+
 def import_exhibitors(args: argparse.Namespace) -> None:
     paths = [Path(raw) for raw in args.files]
     missing = [str(path) for path in paths if not path.is_file()]
@@ -104,6 +111,10 @@ def main(argv: list[str] | None = None) -> None:
     commands.add_parser(
         "purge-personal-data", help="Apply the retention periods (run daily)."
     ).set_defaults(handler=purge)
+    commands.add_parser(
+        "send-shift-reminders",
+        help="E-mail volunteers whose shift starts tomorrow (run daily, once each assignment).",
+    ).set_defaults(handler=remind_shifts)
 
     importer = commands.add_parser(
         "import-exhibitors",

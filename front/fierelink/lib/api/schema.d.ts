@@ -101,7 +101,7 @@ export interface paths {
         put?: never;
         /**
          * Accept Invitation
-         * @description Create the organizer account from an invitation and log the new organizer in.
+         * @description Create the account of an invited member, with the invited role, and log them in.
          */
         post: operations["accept_invitation_api_v1_auth_invitations_accept_post"];
         delete?: never;
@@ -134,7 +134,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Users */
+        /**
+         * List Users
+         * @description Every live account, deactivated ones included; `q` searches the name and e-mail.
+         */
         get: operations["list_users_api_v1_users_get"];
         put?: never;
         /** Create User */
@@ -162,6 +165,114 @@ export interface paths {
         head?: never;
         /** Update User */
         patch: operations["update_user_api_v1_users__user_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deactivate User
+         * @description Block the account without erasing it; its memberships and history are kept.
+         */
+        post: operations["deactivate_user_api_v1_users__user_id__deactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate User */
+        post: operations["reactivate_user_api_v1_users__user_id__reactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/memberships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List User Memberships */
+        get: operations["list_user_memberships_api_v1_users__user_id__memberships_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Every Fair
+         * @description Every fair of every organization, latest first.
+         */
+        get: operations["list_every_fair_api_v1_admin_fairs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assistant Status */
+        get: operations["assistant_status_api_v1_assistant_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft Text */
+        post: operations["draft_text_api_v1_fairs__fair_id__assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/organizations": {
@@ -236,7 +347,13 @@ export interface paths {
         delete: operations["remove_member_api_v1_memberships__membership_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change Member Role
+         * @description An organizer makes a volunteer an organizer, or the reverse.
+         *
+         *     Nobody changes their own role, so an organization always keeps the organizer who acts.
+         */
+        patch: operations["change_member_role_api_v1_memberships__membership_id__patch"];
         trace?: never;
     };
     "/api/v1/organizations/{organization_id}/invitations": {
@@ -448,6 +565,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sponsorships/{sponsorship_id}/send-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Quote
+         * @description Set the quoted amount and e-mail it to the partner with a fresh personal link.
+         */
+        post: operations["send_quote_api_v1_sponsorships__sponsorship_id__send_quote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sponsorships/{sponsorship_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Sponsorship Payment
+         * @description Record a cheque, transfer or cash payment; the amount defaults to the quote or offer.
+         */
+        post: operations["record_sponsorship_payment_api_v1_sponsorships__sponsorship_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Booking Payment */
+        post: operations["record_booking_payment_api_v1_bookings__booking_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/bookings/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Bookings
+         * @description Every booking of the fair as CSV in the organizer's language; erased names and
+         *     e-mails stay empty.
+         */
+        get: operations["export_bookings_api_v1_fairs__fair_id__bookings_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/surveys/{survey_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Survey Results */
+        get: operations["read_survey_results_api_v1_surveys__survey_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/survey-statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Survey Statistics
+         * @description Standard questions compared across the organization's fairs and editions.
+         */
+        get: operations["read_survey_statistics_api_v1_organizations__organization_id__survey_statistics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/surveys/{survey_id}/public-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Survey Public Link
+         * @description Address of the public survey; the channel is counted with each answer.
+         */
+        get: operations["read_survey_public_link_api_v1_surveys__survey_id__public_link_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fairs/{fair_id}/pricing": {
         parameters: {
             query?: never;
@@ -462,6 +714,288 @@ export interface paths {
          * @description Create or replace the fair's prices; existing registration fees are not recomputed.
          */
         put: operations["write_pricing_api_v1_fairs__fair_id__pricing_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/grant-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Grant Report
+         * @description Budget, volunteer valuation and activity report of a fair, for grant applications.
+         */
+        get: operations["read_grant_report_api_v1_fairs__fair_id__grant_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/members/{user_id}/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readmember Skills */
+        get: operations["readmember_skills_api_v1_organizations__organization_id__members__user_id__skills_get"];
+        /** Replacemember Skills */
+        put: operations["replacemember_skills_api_v1_organizations__organization_id__members__user_id__skills_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/members/{user_id}/availabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Member Availabilities */
+        get: operations["read_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_get"];
+        /** Replace Member Availabilities */
+        put: operations["replace_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/volunteers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fair Volunteers */
+        get: operations["list_fair_volunteers_api_v1_fairs__fair_id__volunteers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/volunteer-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Volunteer Hours */
+        get: operations["read_volunteer_hours_api_v1_fairs__fair_id__volunteer_hours_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Schedule
+         * @description Every shift with its people, the missing headcount or skill, and double bookings.
+         */
+        get: operations["read_schedule_api_v1_fairs__fair_id__schedule_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{shift_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shift Candidates
+         * @description Members ranked for the shift: skill, availability, no overlap, fewest hours first.
+         */
+        get: operations["list_shift_candidates_api_v1_shifts__shift_id__candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/shift-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shift Suggestions
+         * @description Shifts suggested from the zones, the programme and the expected attendance.
+         */
+        get: operations["list_shift_suggestions_api_v1_fairs__fair_id__shift_suggestions_get"];
+        put?: never;
+        /** Create Suggested Shifts */
+        post: operations["create_suggested_shifts_api_v1_fairs__fair_id__shift_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Shifts */
+        get: operations["list_my_shifts_api_v1_me_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/open-shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Open Shifts
+         * @description Shifts still missing people that the user can take, soonest first.
+         */
+        get: operations["list_open_shifts_api_v1_me_open_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/open-shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Open Shift
+         * @description The volunteer takes the shift: accepted at once, the organizers see it in the schedule.
+         */
+        post: operations["take_open_shift_api_v1_me_open_shifts__shift_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/shift-assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Answer My Shift
+         * @description The volunteer accepts or declines a shift they were given.
+         */
+        patch: operations["answer_my_shift_api_v1_me_shift_assignments__assignment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Tasks */
+        get: operations["list_my_tasks_api_v1_me_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update My Task */
+        patch: operations["update_my_task_api_v1_me_tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/volunteering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read My Volunteering
+         * @description Skills to choose from and upcoming fairs, per organization, for the user's profile.
+         */
+        get: operations["read_my_volunteering_api_v1_me_volunteering_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -992,6 +1526,137 @@ export interface paths {
         put?: never;
         /** Submit Response */
         post: operations["submit_response_api_v1_public_surveys__slug__responses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/registrations/me/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Registrations */
+        post: operations["pay_registrations_api_v1_public_registrations_me_payment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/registrations/me/payment/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Registrations Payment
+         * @description Called when the payer comes back from the hosted page, before any notification.
+         */
+        post: operations["refresh_registrations_payment_api_v1_public_registrations_me_payment_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/sponsorships/me/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Sponsorships */
+        post: operations["pay_sponsorships_api_v1_public_sponsorships_me_payment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/sponsorships/me/payment/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Sponsorships Payment
+         * @description Called when the payer comes back from the hosted page, before any notification.
+         */
+        post: operations["refresh_sponsorships_payment_api_v1_public_sponsorships_me_payment_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/me/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Bookings */
+        post: operations["pay_bookings_api_v1_public_bookings_me_payment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/bookings/me/payment/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Bookings Payment
+         * @description Called when the payer comes back from the hosted page, before any notification.
+         */
+        post: operations["refresh_bookings_payment_api_v1_public_bookings_me_payment_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/payments/klarna/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Klarna Notification
+         * @description Unsigned callback: the outcome is read again from Klarna with our own credentials.
+         */
+        post: operations["klarna_notification_api_v1_public_payments_klarna_notifications_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2307,11 +2972,94 @@ export interface components {
              */
             fax_number?: string;
         };
+        /** Activity */
+        Activity: {
+            /** Exhibitors Confirmed */
+            exhibitors_confirmed: number;
+            /** Exhibitors By Activity */
+            exhibitors_by_activity: components["schemas"]["CategoryCount_ActivityCategory_"][];
+            /** Stands */
+            stands: number;
+            /** Program Events */
+            program_events: number;
+            /** Program By Category */
+            program_by_category: components["schemas"]["CategoryCount_ProgramCategory_"][];
+            /** Partners */
+            partners: number;
+            /** Bookings */
+            bookings: number;
+            /** Visitors Booked */
+            visitors_booked: number;
+            /** Survey Responses */
+            survey_responses: number;
+            /** Announcements Published */
+            announcements_published: number;
+            /** Local Offers */
+            local_offers: number;
+        };
         /**
          * ActivityCategory
          * @enum {string}
          */
         ActivityCategory: "food" | "wood_craft" | "misc_craft" | "cosmetics" | "institution" | "forestry" | "other";
+        /** AdminFairRead */
+        AdminFairRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Slug */
+            slug: string;
+            /** Description */
+            description: {
+                [key: string]: string;
+            } | null;
+            /** Edition */
+            edition: number | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Expected Attendance */
+            expected_attendance: number | null;
+            /** Actual Attendance */
+            actual_attendance: number | null;
+            status: components["schemas"]["FairStatus"];
+            /** Registration Deadline */
+            registration_deadline: string | null;
+            /** Program Published At */
+            program_published_at: string | null;
+            /** Has Cover Image */
+            has_cover_image: boolean;
+            /** Organization Name */
+            organization_name: string;
+        };
         /**
          * AnnouncementAudience
          * @enum {string}
@@ -2380,6 +3128,32 @@ export interface components {
             /** Published At */
             published_at?: string | null;
         };
+        /** AssistantDraft */
+        AssistantDraft: {
+            /** Text */
+            text: string;
+        };
+        /** AssistantPrompt */
+        AssistantPrompt: {
+            task: components["schemas"]["AssistantTask"];
+            /**
+             * Instructions
+             * @default
+             */
+            instructions?: string;
+            /** @default fr */
+            locale?: components["schemas"]["Locale"];
+        };
+        /** AssistantStatus */
+        AssistantStatus: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /**
+         * AssistantTask
+         * @enum {string}
+         */
+        AssistantTask: "announcement" | "volunteer_call" | "grant_summary" | "social_post" | "free";
         /** AvailabilityCreate */
         AvailabilityCreate: {
             /**
@@ -2425,6 +3199,24 @@ export interface components {
              * Format: uuid
              */
             fair_id: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
+        /** AvailabilitySlotRead */
+        AvailabilitySlotRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /**
              * Starts At
              * Format: date-time
@@ -2641,6 +3433,33 @@ export interface components {
          * @enum {string}
          */
         BookletFormat: "quarter" | "half" | "full" | "inside_back_cover" | "back_cover";
+        /** Budget */
+        Budget: {
+            /** Income */
+            income: components["schemas"]["IncomeLine"][];
+            /** Expenses */
+            expenses: components["schemas"]["ExpenseLine"][];
+            /** Total Expected Income */
+            total_expected_income: string;
+            /** Total Received Income */
+            total_received_income: string;
+            /** Total Expenses */
+            total_expenses: string;
+            /** Balance */
+            balance: string;
+        };
+        /** CategoryCount[ActivityCategory] */
+        CategoryCount_ActivityCategory_: {
+            key: components["schemas"]["ActivityCategory"];
+            /** Count */
+            count: number;
+        };
+        /** CategoryCount[ProgramCategory] */
+        CategoryCount_ProgramCategory_: {
+            key: components["schemas"]["ProgramCategory"];
+            /** Count */
+            count: number;
+        };
         /** ConfirmStandBody */
         ConfirmStandBody: {
             /** Stand Id */
@@ -2733,6 +3552,33 @@ export interface components {
             required?: boolean | null;
             /** Has Expiry */
             has_expiry?: boolean | null;
+        };
+        /** EditionStatistic */
+        EditionStatistic: {
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Edition */
+            edition: number | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Answer Count */
+            answer_count: number;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Options */
+            options: components["schemas"]["OptionCount"][];
+            /** Average */
+            average: string | null;
         };
         /** ExhibitorCreate */
         ExhibitorCreate: {
@@ -2845,6 +3691,14 @@ export interface components {
             /** Website */
             website?: string | null;
         };
+        /** ExpenseLine */
+        ExpenseLine: {
+            category: components["schemas"]["SupplyCategory"];
+            /** Orders */
+            orders: number;
+            /** Amount */
+            amount: string;
+        };
         /** FairCreate */
         FairCreate: {
             /** Name */
@@ -2877,6 +3731,8 @@ export interface components {
             status?: components["schemas"]["FairStatus"];
             /** Registration Deadline */
             registration_deadline?: string | null;
+            /** Program Published At */
+            program_published_at?: string | null;
         };
         /** FairPricingRead */
         FairPricingRead: {
@@ -2985,6 +3841,8 @@ export interface components {
             status: components["schemas"]["FairStatus"];
             /** Registration Deadline */
             registration_deadline: string | null;
+            /** Program Published At */
+            program_published_at: string | null;
             /** Has Cover Image */
             has_cover_image: boolean;
         };
@@ -3018,6 +3876,8 @@ export interface components {
             status?: components["schemas"]["FairStatus"] | null;
             /** Registration Deadline */
             registration_deadline?: string | null;
+            /** Program Published At */
+            program_published_at?: string | null;
         };
         /** FunderCreate */
         FunderCreate: {
@@ -3291,6 +4151,13 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** GrantReport */
+        GrantReport: {
+            fair: components["schemas"]["ReportFair"];
+            budget: components["schemas"]["Budget"];
+            volunteers: components["schemas"]["VolunteerValuation"];
+            activity: components["schemas"]["Activity"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -3303,6 +4170,18 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** IncomeLine */
+        IncomeLine: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "exhibitor_fees" | "sponsorships" | "entries" | "grants";
+            /** Expected */
+            expected: string;
+            /** Received */
+            received: string;
         };
         /** InvitationAccept */
         InvitationAccept: {
@@ -3328,6 +4207,8 @@ export interface components {
             phone?: string | null;
             /** @default fr */
             locale?: components["schemas"]["Locale"];
+            /** @default volunteer */
+            role?: components["schemas"]["MemberRole"];
         };
         /** InvitationCreated */
         InvitationCreated: {
@@ -3355,6 +4236,7 @@ export interface components {
             email: string | null;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Expires At
              * Format: date-time
@@ -3403,6 +4285,7 @@ export interface components {
             email: string | null;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Expires At
              * Format: date-time
@@ -3414,6 +4297,13 @@ export interface components {
             accepted_at: string | null;
             /** Invited By */
             invited_by: string | null;
+        };
+        /**
+         * KlarnaNotification
+         * @description Status callback of the hosted payment page; only the session id is used.
+         */
+        KlarnaNotification: {
+            session: components["schemas"]["_NotifiedSession"];
         };
         /**
          * LegalIdType
@@ -3556,8 +4446,18 @@ export interface components {
             consent_at: string | null;
             /** Last Login At */
             last_login_at: string | null;
+            /** Deactivated At */
+            deactivated_at: string | null;
             /** Organizations */
             organizations: components["schemas"]["OrganizationSummary"][];
+        };
+        /**
+         * MemberAvailabilitiesUpdate
+         * @description Every time slot a member can help during one fair: it replaces the previous ones.
+         */
+        MemberAvailabilitiesUpdate: {
+            /** Slots */
+            slots: components["schemas"]["TimeSlot"][];
         };
         /**
          * MemberRead
@@ -3580,11 +4480,49 @@ export interface components {
             email: string;
             /** Phone */
             phone: string | null;
+            role: components["schemas"]["MemberRole"];
             /**
              * Joined At
              * Format: date-time
              */
             joined_at: string;
+        };
+        /**
+         * MemberRole
+         * @description Organizers run the association's fairs; volunteers only see and answer their own shifts.
+         * @enum {string}
+         */
+        MemberRole: "organizer" | "volunteer";
+        /** MemberSkillInput */
+        MemberSkillInput: {
+            /**
+             * Skill Id
+             * Format: uuid
+             */
+            skill_id: string;
+            /**
+             * Level
+             * @default 1
+             */
+            level?: number;
+        };
+        /** MemberSkillRead */
+        MemberSkillRead: {
+            /**
+             * Skill Id
+             * Format: uuid
+             */
+            skill_id: string;
+            /** Level */
+            level: number;
+        };
+        /**
+         * MemberSkillsUpdate
+         * @description The complete list of a member's skills in one organization: it replaces the previous one.
+         */
+        MemberSkillsUpdate: {
+            /** Skills */
+            skills: components["schemas"]["MemberSkillInput"][];
         };
         /** MembershipCreate */
         MembershipCreate: {
@@ -3593,6 +4531,206 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+            /** @default organizer */
+            role?: components["schemas"]["MemberRole"];
+        };
+        /** MembershipUpdate */
+        MembershipUpdate: {
+            role: components["schemas"]["MemberRole"];
+        };
+        /** MyAssignmentUpdate */
+        MyAssignmentUpdate: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "accepted" | "declined";
+        };
+        /** MyFairAvailability */
+        MyFairAvailability: {
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Slots */
+            slots: components["schemas"]["AvailabilitySlotRead"][];
+        };
+        /** MyShiftRead */
+        MyShiftRead: {
+            /**
+             * Assignment Id
+             * Format: uuid
+             */
+            assignment_id: string;
+            status: components["schemas"]["ShiftAssignmentStatus"];
+            /** Hours Done */
+            hours_done: string | null;
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Organization Name */
+            organization_name: string;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Site Address */
+            site_address: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+        };
+        /** MyTaskRead */
+        MyTaskRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Due Date */
+            due_date: string | null;
+            status: components["schemas"]["TaskStatus"];
+        };
+        /** MyTaskUpdate */
+        MyTaskUpdate: {
+            status: components["schemas"]["TaskStatus"];
+        };
+        /**
+         * MyVolunteering
+         * @description What a member fills in about themselves for one organization.
+         */
+        MyVolunteering: {
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["MemberRole"];
+            /** Skills */
+            skills: components["schemas"]["SkillRead"][];
+            /** My Skills */
+            my_skills: components["schemas"]["MemberSkillRead"][];
+            /** Fairs */
+            fairs: components["schemas"]["MyFairAvailability"][];
+        };
+        /**
+         * OpenShiftRead
+         * @description A shift that still needs people, which the volunteer can take on their own.
+         */
+        OpenShiftRead: {
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Organization Name */
+            organization_name: string;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Required Skill Label */
+            required_skill_label: {
+                [key: string]: string;
+            } | null;
+            /** Missing Count */
+            missing_count: number;
+            /** Has Required Skill */
+            has_required_skill: boolean | null;
+        };
+        /** OptionCount */
+        OptionCount: {
+            /** Code */
+            code: string;
+            /** Label */
+            label: {
+                [key: string]: string;
+            } | null;
+            /** Count */
+            count: number;
         };
         /** OrderCreate */
         OrderCreate: {
@@ -3873,6 +5011,7 @@ export interface components {
             name: string;
             /** Slug */
             slug: string;
+            role: components["schemas"]["MemberRole"];
         };
         /** OrganizationUpdate */
         OrganizationUpdate: {
@@ -4070,6 +5209,23 @@ export interface components {
             /** Cashed At */
             cashed_at: string | null;
         };
+        /** PaymentRedirect */
+        PaymentRedirect: {
+            /** Redirect Url */
+            redirect_url: string;
+        };
+        /** PaymentStart */
+        PaymentStart: {
+            /** @default fr */
+            locale?: components["schemas"]["Locale"];
+        };
+        /** PaymentState */
+        PaymentState: {
+            /** Paid */
+            paid: boolean;
+            /** Amount Due */
+            amount_due: string | null;
+        };
         /**
          * PaymentStatus
          * @enum {string}
@@ -4263,6 +5419,7 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            payment: components["schemas"]["PublicPayment"];
         };
         /** PublicDocument */
         PublicDocument: {
@@ -4496,6 +5653,18 @@ export interface components {
             /** Shown On Map */
             shown_on_map: boolean;
         };
+        /**
+         * PublicPayment
+         * @description Online payment from the personal link: whether it is possible, due, or done.
+         */
+        PublicPayment: {
+            /** Enabled */
+            enabled: boolean;
+            /** Amount Due */
+            amount_due: string | null;
+            /** Paid */
+            paid: boolean;
+        };
         /** PublicProgramEvent */
         PublicProgramEvent: {
             /**
@@ -4625,6 +5794,7 @@ export interface components {
             documents: components["schemas"]["PublicDocument"][];
             /** Document Types */
             document_types: components["schemas"]["PublicDocumentType"][];
+            payment: components["schemas"]["PublicPayment"];
         };
         /**
          * PublicRegistrationUpdate
@@ -4744,6 +5914,7 @@ export interface components {
             has_visual: boolean;
             /** Is Displayed */
             is_displayed: boolean;
+            payment: components["schemas"]["PublicPayment"];
         };
         /** PublicStand */
         PublicStand: {
@@ -4875,11 +6046,52 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** QuestionResult */
+        QuestionResult: {
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Position */
+            position: number;
+            type: components["schemas"]["QuestionType"];
+            /** Label */
+            label: {
+                [key: string]: string;
+            };
+            stat_key: components["schemas"]["StatKey"] | null;
+            /** Answer Count */
+            answer_count: number;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Options */
+            options: components["schemas"]["OptionCount"][];
+            /** Average */
+            average: string | null;
+            /** Texts */
+            texts: string[];
+        };
         /**
          * QuestionType
          * @enum {string}
          */
         QuestionType: "single_choice" | "multiple_choice" | "scale_1_5" | "number" | "short_text";
+        /**
+         * ReceivedPaymentCreate
+         * @description Cheque, transfer or cash handed to an organizer; Klarna payments arrive by webhook.
+         */
+        ReceivedPaymentCreate: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cheque" | "transfer" | "cash";
+            /** Reference */
+            reference?: string | null;
+            /** Amount */
+            amount?: number | string | null;
+        };
         /** RegistrationCreate */
         RegistrationCreate: {
             /** @default draft */
@@ -5056,6 +6268,36 @@ export interface components {
             stand_id?: string | null;
             stand_status?: components["schemas"]["StandStatus"] | null;
         };
+        /** ReportFair */
+        ReportFair: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Edition */
+            edition: number | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Expected Attendance */
+            expected_attendance: number | null;
+            /** Actual Attendance */
+            actual_attendance: number | null;
+            /** Sites */
+            sites: string[];
+        };
         /** RequestMissingBody */
         RequestMissingBody: {
             /** Missing Items */
@@ -5066,6 +6308,46 @@ export interface components {
         /** RequestMissingResponse */
         RequestMissingResponse: {
             registration: components["schemas"]["RegistrationRead"];
+            /** Email Sent */
+            email_sent: boolean;
+        };
+        /** ScheduleConflict */
+        ScheduleConflict: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Shift Ids */
+            shift_ids: string[];
+        };
+        /** ScheduleRead */
+        ScheduleRead: {
+            /** Shifts */
+            shifts: components["schemas"]["ShiftPlan"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["ScheduleConflict"][];
+            /** Required Total */
+            required_total: number;
+            /** Assigned Total */
+            assigned_total: number;
+            /** Missing Total */
+            missing_total: number;
+            /** Shifts With Gaps */
+            shifts_with_gaps: number;
+        };
+        /** SendQuoteBody */
+        SendQuoteBody: {
+            /** Quote Amount */
+            quote_amount: number | string;
+            /** @default fr */
+            locale?: components["schemas"]["Locale"];
+        };
+        /** SendQuoteResponse */
+        SendQuoteResponse: {
+            sponsorship: components["schemas"]["SponsorshipRead"];
             /** Email Sent */
             email_sent: boolean;
         };
@@ -5080,6 +6362,32 @@ export interface components {
             status?: components["schemas"]["ShiftAssignmentStatus"];
             /** Hours Done */
             hours_done?: number | string | null;
+        };
+        /** ShiftAssignmentPlan */
+        ShiftAssignmentPlan: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string | null;
+            status: components["schemas"]["ShiftAssignmentStatus"];
+            /** Hours Done */
+            hours_done: string | null;
+            /** Has Required Skill */
+            has_required_skill: boolean | null;
+            /** Is Available */
+            is_available: boolean | null;
+            /** Conflicting Shift Ids */
+            conflicting_shift_ids: string[];
         };
         /** ShiftAssignmentRead */
         ShiftAssignmentRead: {
@@ -5123,6 +6431,33 @@ export interface components {
             /** Hours Done */
             hours_done?: number | string | null;
         };
+        /**
+         * ShiftCandidate
+         * @description A member ranked for one shift: skill first, then availability, then fewest hours.
+         */
+        ShiftCandidate: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string | null;
+            /** Skill Level */
+            skill_level: number | null;
+            /** Is Available */
+            is_available: boolean | null;
+            /** Has Conflict */
+            has_conflict: boolean;
+            /** Already Assigned */
+            already_assigned: boolean;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Score */
+            score: number;
+        };
         /** ShiftCreate */
         ShiftCreate: {
             /** Zone Id */
@@ -5150,6 +6485,83 @@ export interface components {
             required_count?: number;
             /** Required Skill Id */
             required_skill_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+        };
+        /** ShiftPlan */
+        ShiftPlan: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Zone Id */
+            zone_id: string | null;
+            /** Program Event Id */
+            program_event_id: string | null;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Required Count */
+            required_count: number;
+            /** Required Skill Id */
+            required_skill_id: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Program Event Title */
+            program_event_title: {
+                [key: string]: string;
+            } | null;
+            /** Required Skill Label */
+            required_skill_label: {
+                [key: string]: string;
+            } | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Assignments */
+            assignments: components["schemas"]["ShiftAssignmentPlan"][];
+            /** Active Count */
+            active_count: number;
+            /** Missing Count */
+            missing_count: number;
+            /** Skill Gap */
+            skill_gap: boolean;
+            /** Has Conflict */
+            has_conflict: boolean;
         };
         /** ShiftRead */
         ShiftRead: {
@@ -5195,6 +6607,65 @@ export interface components {
             required_count: number;
             /** Required Skill Id */
             required_skill_id: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+        };
+        /** ShiftSuggestion */
+        ShiftSuggestion: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "zone" | "event" | "setup" | "teardown";
+            /** Zone Id */
+            zone_id: string | null;
+            /** Zone Name */
+            zone_name: {
+                [key: string]: string;
+            } | null;
+            /** Program Event Id */
+            program_event_id: string | null;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Required Count */
+            required_count: number;
+            /** Required Skill Id */
+            required_skill_id: string | null;
+        };
+        /** ShiftSuggestionsApplied */
+        ShiftSuggestionsApplied: {
+            /** Created */
+            created: components["schemas"]["ShiftRead"][];
+            /** Skipped */
+            skipped: string[];
+        };
+        /** ShiftSuggestionsApply */
+        ShiftSuggestionsApply: {
+            /** Keys */
+            keys: string[];
+        };
+        /** ShiftSuggestionsRead */
+        ShiftSuggestionsRead: {
+            /** Daily Visitors */
+            daily_visitors: number;
+            /** Attendance Assumed */
+            attendance_assumed: boolean;
+            /** Suggestions */
+            suggestions: components["schemas"]["ShiftSuggestion"][];
         };
         /** ShiftUpdate */
         ShiftUpdate: {
@@ -5214,6 +6685,8 @@ export interface components {
             required_count?: number | null;
             /** Required Skill Id */
             required_skill_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
         };
         /** SiteCreate */
         SiteCreate: {
@@ -5641,6 +7114,20 @@ export interface components {
          * @enum {string}
          */
         StatKey: "age_bracket" | "discovery_channel" | "origin" | "group_type" | "visit_count" | "stay" | "satisfaction" | "next_year";
+        /**
+         * StatisticSeries
+         * @description One standard question compared from one fair or edition to the next.
+         */
+        StatisticSeries: {
+            stat_key: components["schemas"]["StatKey"];
+            type: components["schemas"]["QuestionType"];
+            /** Label */
+            label: {
+                [key: string]: string;
+            };
+            /** Editions */
+            editions: components["schemas"]["EditionStatistic"][];
+        };
         /** SupplierCreate */
         SupplierCreate: {
             /** Name */
@@ -5737,6 +7224,13 @@ export interface components {
             opens_at?: string | null;
             /** Closes At */
             closes_at?: string | null;
+        };
+        /** SurveyPublicLink */
+        SurveyPublicLink: {
+            /** Url */
+            url: string;
+            /** Qr Code Svg */
+            qr_code_svg: string;
         };
         /** SurveyQuestionCreate */
         SurveyQuestionCreate: {
@@ -5914,6 +7408,27 @@ export interface components {
              */
             fax_number?: string;
         };
+        /** SurveyResults */
+        SurveyResults: {
+            /**
+             * Survey Id
+             * Format: uuid
+             */
+            survey_id: string;
+            /** Response Count */
+            response_count: number;
+            /** Min Answers */
+            min_answers: number;
+            /** Questions */
+            questions: components["schemas"]["QuestionResult"][];
+        };
+        /** SurveyStatistics */
+        SurveyStatistics: {
+            /** Min Answers */
+            min_answers: number;
+            /** Series */
+            series: components["schemas"]["StatisticSeries"][];
+        };
         /**
          * SurveyStatus
          * @enum {string}
@@ -6036,6 +7551,19 @@ export interface components {
             due_date?: string | null;
             status?: components["schemas"]["TaskStatus"] | null;
         };
+        /** TimeSlot */
+        TimeSlot: {
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
         /** TokenResponse */
         TokenResponse: {
             /** Access Token */
@@ -6082,6 +7610,29 @@ export interface components {
              */
             is_platform_admin?: boolean;
         };
+        /**
+         * UserMembershipRead
+         * @description An organization a user belongs to, as listed for platform admins.
+         */
+        UserMembershipRead: {
+            /**
+             * Membership Id
+             * Format: uuid
+             */
+            membership_id: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            /**
+             * Joined At
+             * Format: date-time
+             */
+            joined_at: string;
+        };
         /** UserRead */
         UserRead: {
             /**
@@ -6112,6 +7663,8 @@ export interface components {
             consent_at: string | null;
             /** Last Login At */
             last_login_at: string | null;
+            /** Deactivated At */
+            deactivated_at: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -6131,6 +7684,65 @@ export interface components {
          * @enum {string}
          */
         VisualStatus: "same_as_last_year" | "new_received" | "missing";
+        /**
+         * VolunteerHoursRead
+         * @description Hours per volunteer for one fair; done hours feed the volunteer valuation of grants.
+         */
+        VolunteerHoursRead: {
+            /** Rows */
+            rows: components["schemas"]["VolunteerHoursRow"][];
+            /** Volunteer Count */
+            volunteer_count: number;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Done Hours */
+            done_hours: string;
+        };
+        /** VolunteerHoursRow */
+        VolunteerHoursRow: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Shift Count */
+            shift_count: number;
+            /** Done Shifts */
+            done_shifts: number;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Done Hours */
+            done_hours: string;
+        };
+        /**
+         * VolunteerOverview
+         * @description A member of the organization as seen on a fair's volunteer screen.
+         */
+        VolunteerOverview: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /** Phone */
+            phone: string | null;
+            /** Skills */
+            skills: components["schemas"]["MemberSkillRead"][];
+            /** Availabilities */
+            availabilities: components["schemas"]["AvailabilitySlotRead"][];
+            /** Shift Count */
+            shift_count: number;
+            /** Planned Hours */
+            planned_hours: string;
+            /** Done Hours */
+            done_hours: string;
+        };
         /** VolunteerSkillCreate */
         VolunteerSkillCreate: {
             /**
@@ -6178,6 +7790,19 @@ export interface components {
         VolunteerSkillUpdate: {
             /** Level */
             level?: number | null;
+        };
+        /** VolunteerValuation */
+        VolunteerValuation: {
+            /** Volunteers */
+            volunteers: number;
+            /** Hours Planned */
+            hours_planned: string;
+            /** Hours Done */
+            hours_done: string;
+            /** Hourly Rate */
+            hourly_rate: string;
+            /** Valuation */
+            valuation: string;
         };
         /** ZoneCreate */
         ZoneCreate: {
@@ -6251,6 +7876,11 @@ export interface components {
             map_geometry?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** _NotifiedSession */
+        _NotifiedSession: {
+            /** Session Id */
+            session_id: string;
         };
     };
     responses: never;
@@ -6487,6 +8117,7 @@ export interface operations {
     list_users_api_v1_users_get: {
         parameters: {
             query?: {
+                q?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -6631,6 +8262,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deactivate_user_api_v1_users__user_id__deactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reactivate_user_api_v1_users__user_id__reactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_user_memberships_api_v1_users__user_id__memberships_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserMembershipRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_every_fair_api_v1_admin_fairs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFairRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assistant_status_api_v1_assistant_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantStatus"];
+                };
+            };
+        };
+    };
+    draft_text_api_v1_fairs__fair_id__assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantPrompt"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantDraft"];
                 };
             };
             /** @description Validation Error */
@@ -6875,6 +8686,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_member_role_api_v1_memberships__membership_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembershipUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberRead"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -7404,6 +9250,240 @@ export interface operations {
             };
         };
     };
+    send_quote_api_v1_sponsorships__sponsorship_id__send_quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sponsorship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendQuoteBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendQuoteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_sponsorship_payment_api_v1_sponsorships__sponsorship_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sponsorship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivedPaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorshipRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_booking_payment_api_v1_bookings__booking_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivedPaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_bookings_api_v1_fairs__fair_id__bookings_export_get: {
+        parameters: {
+            query?: {
+                locale?: components["schemas"]["Locale"];
+            };
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_survey_results_api_v1_surveys__survey_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                survey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyResults"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_survey_statistics_api_v1_organizations__organization_id__survey_statistics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyStatistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_survey_public_link_api_v1_surveys__survey_id__public_link_get: {
+        parameters: {
+            query?: {
+                locale?: components["schemas"]["Locale"];
+                channel?: components["schemas"]["SurveyChannel"];
+            };
+            header?: never;
+            path: {
+                survey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyPublicLink"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_pricing_api_v1_fairs__fair_id__pricing_get: {
         parameters: {
             query?: never;
@@ -7466,6 +9546,568 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_grant_report_api_v1_fairs__fair_id__grant_report_get: {
+        parameters: {
+            query?: {
+                hourly_rate?: number | string | null;
+            };
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrantReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    readmember_skills_api_v1_organizations__organization_id__members__user_id__skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSkillRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replacemember_skills_api_v1_organizations__organization_id__members__user_id__skills_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberSkillsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSkillRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilitySlotRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_member_availabilities_api_v1_fairs__fair_id__members__user_id__availabilities_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberAvailabilitiesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilitySlotRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fair_volunteers_api_v1_fairs__fair_id__volunteers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolunteerOverview"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_volunteer_hours_api_v1_fairs__fair_id__volunteer_hours_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolunteerHoursRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_schedule_api_v1_fairs__fair_id__schedule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shift_candidates_api_v1_shifts__shift_id__candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftCandidate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shift_suggestions_api_v1_fairs__fair_id__shift_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSuggestionsRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_suggested_shifts_api_v1_fairs__fair_id__shift_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftSuggestionsApply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSuggestionsApplied"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_shifts_api_v1_me_shifts_get: {
+        parameters: {
+            query?: {
+                include_past?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_open_shifts_api_v1_me_open_shifts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenShiftRead"][];
+                };
+            };
+        };
+    };
+    take_open_shift_api_v1_me_open_shifts__shift_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_my_shift_api_v1_me_shift_assignments__assignment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyAssignmentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_tasks_api_v1_me_tasks_get: {
+        parameters: {
+            query?: {
+                include_done?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_my_task_api_v1_me_tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyTaskUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_my_volunteering_api_v1_me_volunteering_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVolunteering"][];
                 };
             };
         };
@@ -8649,6 +11291,235 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SurveyResponseCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_registrations_api_v1_public_registrations_me_payment_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Access-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRedirect"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_registrations_payment_api_v1_public_registrations_me_payment_refresh_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Access-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_sponsorships_api_v1_public_sponsorships_me_payment_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Access-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRedirect"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_sponsorships_payment_api_v1_public_sponsorships_me_payment_refresh_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Access-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_bookings_api_v1_public_bookings_me_payment_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Access-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRedirect"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_bookings_payment_api_v1_public_bookings_me_payment_refresh_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Access-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    klarna_notification_api_v1_public_payments_klarna_notifications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KlarnaNotification"];
             };
         };
         responses: {

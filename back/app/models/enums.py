@@ -87,6 +87,13 @@ class ShiftAssignmentStatus(StrEnum):
     NO_SHOW = "no_show"
 
 
+class MemberRole(StrEnum):
+    """Organizers run the association's fairs; volunteers only see and answer their own shifts."""
+
+    ORGANIZER = "organizer"
+    VOLUNTEER = "volunteer"
+
+
 class TaskStatus(StrEnum):
     TODO = "todo"
     DOING = "doing"

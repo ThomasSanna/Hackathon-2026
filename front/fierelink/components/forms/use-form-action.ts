@@ -3,6 +3,7 @@
 import { type FormEvent, startTransition, useActionState } from "react";
 
 import type { FieldError } from "@/components/ui/error-summary";
+import { announce } from "@/lib/announce";
 import { type ActionState, idle } from "@/lib/api/errors";
 
 export type ErrorMessages = Record<string, string>;
@@ -10,9 +11,19 @@ export type ErrorMessages = Record<string, string>;
 /**
  * Runs a server action from a form without React's automatic form reset, so a refused
  * submission keeps everything the person typed.
+ *
+ * `announceOnSuccess` is read out through the page's live region: for forms that disappear
+ * once their action succeeds, such as the delete button of a list item.
  */
-export function useFormAction(action: (state: ActionState, form: FormData) => Promise<ActionState>) {
-  const [state, dispatch, pending] = useActionState(action, idle);
+export function useFormAction(
+  action: (state: ActionState, form: FormData) => Promise<ActionState>,
+  announceOnSuccess?: string,
+) {
+  const [state, dispatch, pending] = useActionState(async (previous: ActionState, form: FormData) => {
+    const next = await action(previous, form);
+    if (next.status === "success" && announceOnSuccess) announce(announceOnSuccess);
+    return next;
+  }, idle);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

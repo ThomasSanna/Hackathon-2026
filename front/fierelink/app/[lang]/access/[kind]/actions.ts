@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 
 import {
   type AccessKind,
@@ -124,4 +125,42 @@ export async function resendLink(locale: string, _: ActionState, form: FormData)
     },
   });
   return response.ok ? success : toErrorState(response.status, error);
+}
+
+/** Open Klarna's hosted payment page: the bank details are typed there, never on our site. */
+export async function startPayment(kind: string, locale: string): Promise<ActionState> {
+  if (!isAccessKind(kind)) return errorState("invalid");
+  const header = await tokenHeader(kind);
+  if (!header) return EXPIRED;
+  const options = {
+    params: { header },
+    body: { locale: isLocale(locale) ? locale : defaultLocale },
+  };
+  const { data, error, response } =
+    kind === "registration"
+      ? await api.POST("/api/v1/public/registrations/me/payment", options)
+      : kind === "sponsorship"
+        ? await api.POST("/api/v1/public/sponsorships/me/payment", options)
+        : await api.POST("/api/v1/public/bookings/me/payment", options);
+  if (!response.ok || !data) return toErrorState(response.status, error);
+  // Only ever leave the site for the provider's secure page.
+  if (!data.redirect_url.startsWith("https://")) return errorState("payment_provider_error");
+  redirect(data.redirect_url);
+}
+
+/** Back from the payment page: ask the API to check the outcome with Klarna right away. */
+export async function refreshPayment(kind: string): Promise<ActionState> {
+  if (!isAccessKind(kind)) return errorState("invalid");
+  const header = await tokenHeader(kind);
+  if (!header) return EXPIRED;
+  const options = { params: { header } };
+  const { data, error, response } =
+    kind === "registration"
+      ? await api.POST("/api/v1/public/registrations/me/payment/refresh", options)
+      : kind === "sponsorship"
+        ? await api.POST("/api/v1/public/sponsorships/me/payment/refresh", options)
+        : await api.POST("/api/v1/public/bookings/me/payment/refresh", options);
+  if (!response.ok || !data) return toErrorState(response.status, error);
+  refresh();
+  return { status: "success", message: data.paid ? "paid" : "pending" };
 }

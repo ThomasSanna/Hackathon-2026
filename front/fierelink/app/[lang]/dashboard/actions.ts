@@ -7,16 +7,12 @@ import { api } from "@/lib/api/client";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
 import { registrationStatuses } from "@/lib/enums";
 import { choice, text } from "@/lib/form-data";
-import { type Locale, defaultLocale, isLocale } from "@/lib/i18n/config";
+import { toLocale } from "@/lib/i18n/config";
 import { authHeaders, endSession } from "@/lib/session";
-
-function safeLocale(locale: string): Locale {
-  return isLocale(locale) ? locale : defaultLocale;
-}
 
 export async function logout(locale: string): Promise<void> {
   await endSession();
-  redirect(`/${safeLocale(locale)}/login`);
+  redirect(`/${toLocale(locale)}/login`);
 }
 
 /** Status and internal notes of an exhibitor's registration. */
@@ -91,7 +87,7 @@ export async function requestMissingItems(
     {
       headers,
       params: { path: { registration_id: registrationId } },
-      body: { missing_items: missingItems, locale: safeLocale(locale) },
+      body: { missing_items: missingItems, locale: toLocale(locale) },
     },
   );
   if (!response.ok || !data) return toErrorState(response.status, error);
@@ -128,7 +124,7 @@ export async function confirmStandForRegistration(
     {
       headers,
       params: { path: { registration_id: registrationId } },
-      body: { stand_id: standId, notify_exhibitor: true, locale: safeLocale(locale) },
+      body: { stand_id: standId, notify_exhibitor: true, locale: toLocale(locale) },
     },
   );
   if (!response.ok || !data) return toErrorState(response.status, error);

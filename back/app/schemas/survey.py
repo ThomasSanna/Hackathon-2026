@@ -1,5 +1,6 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Annotated, Self
 
 from pydantic import AwareDatetime, Field, model_validator
@@ -13,6 +14,7 @@ from app.schemas.common import (
     LocalizedText,
     LongText,
     Name,
+    ReadModel,
     Slug,
     partial_model,
 )
@@ -106,3 +108,66 @@ class SurveyQuestionOptionRead(EntityRead):
     position: int
     code: str
     label: dict[Locale, str]
+
+
+# --- Results -------------------------------------------------------------------------------
+
+
+class OptionCount(ReadModel):
+    code: str
+    # Null for the values of a 1-5 scale, whose code is the value itself.
+    label: dict[Locale, str] | None
+    count: int
+
+
+class QuestionResult(ReadModel):
+    question_id: uuid.UUID
+    position: int
+    type: QuestionType
+    label: dict[Locale, str]
+    stat_key: StatKey | None
+    # Responses that answered the question.
+    answer_count: int
+    # Fewer answers than min_answers: no detail is given, so nobody can be singled out.
+    suppressed: bool
+    options: list[OptionCount]
+    average: Decimal | None
+    texts: list[str]
+
+
+class SurveyResults(ReadModel):
+    survey_id: uuid.UUID
+    response_count: int
+    min_answers: int
+    questions: list[QuestionResult]
+
+
+class EditionStatistic(ReadModel):
+    fair_id: uuid.UUID
+    fair_name: dict[Locale, str]
+    edition: int | None
+    start_date: date
+    answer_count: int
+    suppressed: bool
+    options: list[OptionCount]
+    average: Decimal | None
+
+
+class StatisticSeries(ReadModel):
+    """One standard question compared from one fair or edition to the next."""
+
+    stat_key: StatKey
+    type: QuestionType
+    label: dict[Locale, str]
+    editions: list[EditionStatistic]
+
+
+class SurveyStatistics(ReadModel):
+    min_answers: int
+    series: list[StatisticSeries]
+
+
+class SurveyPublicLink(ReadModel):
+    url: str
+    # QR code as an SVG data URI, ready for an <img> source.
+    qr_code_svg: str

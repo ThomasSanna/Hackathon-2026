@@ -37,6 +37,7 @@ class FairCreate(InputModel):
     actual_attendance: Count | None = None
     status: FairStatus = FairStatus.DRAFT
     registration_deadline: date | None = None
+    program_published_at: AwareDatetime | None = None
 
     @model_validator(mode="after")
     def _dates_ordered(self) -> Self:
@@ -61,7 +62,12 @@ class FairRead(EntityRead):
     actual_attendance: int | None
     status: FairStatus
     registration_deadline: date | None
+    program_published_at: datetime | None
     has_cover_image: Present = file_flag("cover_image_path")
+
+
+class AdminFairRead(FairRead):
+    organization_name: str
 
 
 class FairPricingWrite(InputModel):

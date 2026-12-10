@@ -1,4 +1,8 @@
-"""Tenant isolation: every organizer-managed row resolves to the organization that owns it."""
+"""Tenant isolation: every organizer-managed row resolves to the organization that owns it.
+
+Only organizers manage an organization's rows. Volunteers are members too, but they reach
+nothing through these checks except what `member_scope` explicitly opens to them.
+"""
 
 import uuid
 from dataclasses import dataclass
@@ -49,6 +53,7 @@ from app.models import (
     VolunteerSkill,
     Zone,
 )
+from app.models.enums import MemberRole
 
 
 @dataclass(frozen=True)
@@ -135,21 +140,39 @@ def resolve_scope(db: Session, model: type[Entity], row_id: uuid.UUID) -> Scope 
     return resolve_scope(db, parent, parent_id) if isinstance(parent_id, uuid.UUID) else None
 
 
-def is_member(db: Session, user: User, organization_id: uuid.UUID) -> bool:
+def member_role(db: Session, user: User, organization_id: uuid.UUID) -> MemberRole | None:
+    """Role of the user in the organization; platform administrators act as organizers."""
     if user.is_platform_admin:
-        return True
-    return (
-        db.execute(
-            select(Membership.id).where(
-                Membership.user_id == user.id, Membership.organization_id == organization_id
-            )
-        ).first()
-        is not None
+        return MemberRole.ORGANIZER
+    role: MemberRole | None = db.scalar(
+        select(Membership.role).where(
+            Membership.user_id == user.id, Membership.organization_id == organization_id
+        )
     )
+    return role
+
+
+def is_member(db: Session, user: User, organization_id: uuid.UUID) -> bool:
+    return member_role(db, user, organization_id) is not None
+
+
+def is_organizer(db: Session, user: User, organization_id: uuid.UUID) -> bool:
+    return member_role(db, user, organization_id) == MemberRole.ORGANIZER
 
 
 def authorized_scope(db: Session, user: User, model: type[Entity], row_id: uuid.UUID) -> Scope:
-    """Scope of the row if the user may manage it; 404 otherwise, to hide other tenants' data."""
+    """Scope of the row if the user organizes its organization; 404 otherwise.
+
+    The 404 hides other tenants' data, and hides management screens from volunteers.
+    """
+    scope = resolve_scope(db, model, row_id)
+    if scope is None or not is_organizer(db, user, scope.organization_id):
+        raise not_found()
+    return scope
+
+
+def member_scope(db: Session, user: User, model: type[Entity], row_id: uuid.UUID) -> Scope:
+    """Scope of the row for any member, volunteers included: only for their own data."""
     scope = resolve_scope(db, model, row_id)
     if scope is None or not is_member(db, user, scope.organization_id):
         raise not_found()

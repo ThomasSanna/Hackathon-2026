@@ -29,19 +29,24 @@ export function DashboardSection({
   title,
   intro,
   action,
+  level,
   children,
 }: {
   id: string;
   title: string;
   intro?: string;
   action?: ReactNode;
+  /** Heading level, 3 on pages whose own title is an h2. */
+  level?: 2 | 3;
   children: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="mt-10 first:mt-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-secondary pb-2">
         <div>
-          <SectionTitle id={id}>{title}</SectionTitle>
+          <SectionTitle id={id} level={level}>
+            {title}
+          </SectionTitle>
           {intro && <p className="mt-1 text-lg text-text-body">{intro}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
@@ -70,13 +75,20 @@ export function StatCard({
   return (
     <div className={`rounded-xl border-2 p-4 ${border}`}>
       <p className="text-base font-medium text-text-body">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-text-dark">{value}</p>
+      <p className="mt-1 text-xl font-bold break-words text-text-dark sm:text-2xl">{value}</p>
     </div>
   );
 }
 
-export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{children}</div>;
+/**
+ * `wideValues` for amounts such as "12 345,67 €": one per row on narrow phones, so a number is
+ * never cut in two (its spaces do not break).
+ */
+export function StatGrid({ children, wideValues = false }: { children: ReactNode; wideValues?: boolean }) {
+  const columns = wideValues
+    ? "grid-cols-1 min-[30rem]:grid-cols-2 lg:grid-cols-4"
+    : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+  return <div className={`grid gap-4 ${columns} [&>*]:min-w-0`}>{children}</div>;
 }
 
 /** Consistent empty-state block with an optional primary CTA. */
@@ -94,19 +106,23 @@ export function DetailCard({
   title,
   badge,
   actions,
+  level = 3,
   children,
 }: {
   title?: string;
   badge?: ReactNode;
   actions?: ReactNode;
+  /** Heading level, 4 inside a section that is itself an h3. */
+  level?: 3 | 4;
   children: ReactNode;
 }) {
+  const Heading = level === 3 ? "h3" : "h4";
   return (
     <div className="rounded-xl border-2 border-secondary bg-bg-main p-5">
       {(title || badge || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            {title && <h3 className="text-xl font-bold text-text-dark">{title}</h3>}
+            {title && <Heading className="text-xl font-bold text-text-dark">{title}</Heading>}
             {badge}
           </div>
           {actions && <div className="flex flex-wrap gap-3">{actions}</div>}

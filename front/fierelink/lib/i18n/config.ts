@@ -21,3 +21,8 @@ export const intlLocales: Record<Locale, string> = {
   it: "it-IT",
   co: "fr-FR",
 };
+
+/** The given language if supported, else French: for values received from forms or URLs. */
+export function toLocale(value: string): Locale {
+  return isLocale(value) ? value : defaultLocale;
+}

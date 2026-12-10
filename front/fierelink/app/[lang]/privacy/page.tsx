@@ -12,6 +12,7 @@ export default async function PrivacyPage() {
   const sections = [
     ["collected", privacy.collectedTitle, privacy.collected],
     ["survey", privacy.surveyTitle, privacy.survey],
+    ["payment", privacy.paymentTitle, privacy.payment],
     ["retention", privacy.retentionTitle, privacy.retention],
     ["cookies", privacy.cookiesTitle, privacy.cookies],
     ["rights", privacy.rightsTitle, privacy.rights],

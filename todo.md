@@ -33,72 +33,72 @@ Already done (merged in `dev`): data model and migration, JWT auth and invitatio
 
 ## Person 2: volunteers and schedule
 
-- [ ] **P0** Members screen: list an organization's members, invite by e-mail or by a link to send as SMS, revoke an invitation.
-- [ ] **P0** Skills and availability:
+- [x] **P0** Members screen: list an organization's members, invite by e-mail or by a link to send as SMS, revoke an invitation.
+- [x] **P0** Skills and availability:
   - each volunteer declares their own on a simple phone screen;
   - organizers can see and edit them.
-- [ ] **P0** Shifts:
+- [x] **P0** Shifts:
   - create shifts per zone or programme event, with required skills and headcount;
   - suggest shifts from the programme and the expected attendance (back).
-- [ ] **P0** Assignment:
+- [x] **P0** Assignment:
   - assign volunteers to shifts;
   - flag gaps (missing people or skills) and conflicts (same person twice at once);
   - add a printable schedule view.
-- [ ] **P1** "My shifts" page for a logged-in volunteer, with the times, place and the person to call.
-- [ ] **P1** Hours done per volunteer, to feed the volunteer valuation in the grant reports (Person 4).
-- [ ] **P1** Preparation tasks (canvass a partner, call an exhibitor, prepare a grant file): assignee, due date, status.
-- [ ] **P2** Reminders by e-mail the day before a shift.
+- [x] **P1** "My shifts" page for a logged-in volunteer, with the times, place and the person to call.
+- [x] **P1** Hours done per volunteer, to feed the volunteer valuation in the grant reports (Person 4).
+- [x] **P1** Preparation tasks (canvass a partner, call an exhibitor, prepare a grant file): assignee, due date, status.
+- [x] **P2** Reminders by e-mail the day before a shift.
 
 ## Person 3: programme, communication and partners
 
-- [ ] **P0** Programme editor: events by zone and time slot, category, translations. Publishing it shows it on the public fair page.
-- [ ] **P0** Announcements (news) and local offers (accommodation, restaurants, activities): create, translate, publish.
-- [ ] **P1** Sharing:
+- [x] **P0** Programme editor: events by zone and time slot, category, translations. Publishing it shows it on the public fair page.
+- [x] **P0** Announcements (news) and local offers (accommodation, restaurants, activities): create, translate, publish.
+- [x] **P1** Sharing:
   - "Come and see my fair!" buttons for X, Instagram, Facebook and WhatsApp;
   - Open Graph image and text for the fair page.
-- [ ] **P1** Partners, organizer side:
+- [x] **P1** Partners, organizer side:
   - partnership offers;
   - incoming requests;
   - send a quote;
   - track payment;
   - validate the logo and visual before display;
   - booklet list.
-- [ ] **P1** Visitor bookings, organizer side: list, mark as paid, cancel, export.
-- [ ] **P1** Survey results:
+- [x] **P1** Visitor bookings, organizer side: list, mark as paid, cancel, export.
+- [x] **P1** Survey results:
   - survey templates and surveys screens;
   - QR code to print;
   - aggregated statistics per fair and edition, with the "fewer than 5 answers" rule applied in the back.
 - [ ] **P2** Newsletter consent for visitors who want next year's programme. The table is not in the schema yet: decide with the team first.
-- [ ] **P2** Corsican texts: `co.json`, the API e-mails and the demo data, proofread by a native speaker.
+- [ ] **P2** Corsican texts: `co.json`, the API e-mails and the demo data, proofread by a native speaker. Written for all three; still to be proofread by a native speaker.
 
 ## Person 4: payments, logistics, grants and quality
 
-- [ ] **P1** Klarna:
+- [x] **P1** Klarna:
   - payment session for bookings, then registrations and sponsorships;
   - webhook that records the payment;
   - "pay" buttons on the personal-link pages.
 
   No card data on our servers.
-- [ ] **P1** Suppliers and orders: supplier records, orders with lines, quote, delivery and return, order documents.
-- [ ] **P1** Grants:
+- [x] **P1** Suppliers and orders: supplier records, orders with lines, quote, delivery and return, order documents.
+- [x] **P1** Grants:
   - funders, calls and applications;
   - administrative documents uploaded once;
   - budget, volunteer valuation and activity report generated from the other modules.
-- [ ] **P1** Platform admin screens: organizations, users (create, deactivate, assign), every fair.
-- [ ] **P1** End-to-end browser tests (Playwright) of the client flows not yet tested in a browser:
+- [x] **P1** Platform admin screens: organizations, users (create, deactivate, assign), every fair.
+- [x] **P1** End-to-end browser tests (Playwright) of the client flows not yet tested in a browser:
   - forms through server actions;
   - personal link from the e-mail;
   - document upload;
   - survey navigation;
   - invitation then login.
-- [ ] **P1** Production setup:
+- [x] **P1** Production setup:
   - schedule `purge-personal-data` once a day;
   - reverse proxy that sets `X-Forwarded-For` (see README);
   - HTTPS;
   - environment variables.
-- [ ] **P2** Offline survey on the volunteer's tablet (PWA): store answers locally and send them when back online.
-- [ ] **P2** Logistics: parking capacity, public reception, security, shown on the map.
-- [ ] **P2** AI assistant, if its cost is acceptable to the client.
+- [x] **P2** Offline survey on the volunteer's tablet (PWA): store answers locally and send them when back online.
+- [x] **P2** Logistics: parking capacity, public reception, security, shown on the map.
+- [x] **P2** AI assistant, if its cost is acceptable to the client.
 
 ## Together, before the pitch
 

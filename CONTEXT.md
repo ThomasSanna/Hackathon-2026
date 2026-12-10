@@ -152,8 +152,8 @@ Stack: Next.js (React, TypeScript, Tailwind, PWA), FastAPI (Python 3.13, uv), Po
 
 Implemented so far:
 
-- Back: the whole data model of [doc/05-database-schema.md](doc/05-database-schema.md) with its initial migration; JWT auth with invitations (e-mail or phone link); tenant isolation by organization; CRUD API for the ten modules with reference checks across organizations and fairs; business rules (registration fee, stand assignment, booking amount, quote dates, survey template copy); file uploads checked by content; account-free flows (exhibitor registration, partnership request, visitor booking) with hashed expiring links sent by e-mail; anonymous visitor survey; GDPR erasure and retention purge; admin CLI; tests against a real database and Mailpit.
-- Front: Next.js PWA in French and Italian (Corsican falls back to French), large text and controls, keyboard and screen-reader friendly. Public pages: fair list and fair page (places, programme, partners, local offers); exhibitor registration, partnership request and entry booking forms; personal-link pages to follow a file (edit and submit a registration, upload documents, accept a quote, send a logo or visual, see a booking) or ask for a new link; anonymous visitor survey, one question per screen, with a volunteer-tablet mode. Organizers: login, invitation acceptance, and a first dashboard (organizations and fairs, exhibitor registrations, a registration's file with its documents, status and notes).
+- Back: the whole data model of [doc/05-database-schema.md](doc/05-database-schema.md) with its initial migration; JWT auth with invitations (e-mail or phone link); tenant isolation by organization; CRUD API for the ten modules with reference checks across organizations and fairs; business rules (registration fee, stand assignment, booking amount, quote dates, survey template copy); file uploads checked by content; account-free flows (exhibitor registration, partnership request, visitor booking) with hashed expiring links sent by e-mail; programme publication date per fair (the public page shows the programme once published); quotes e-mailed to partners; payments received by cheque, transfer or cash recorded for partnerships and bookings; CSV export of bookings; survey results and statistics per fair and edition, with the "fewer than 5 answers" rule; QR code of a survey's public link; anonymous visitor survey; GDPR erasure and retention purge; admin CLI; tests against a real database and Mailpit.
+- Front: Next.js PWA in French, Italian and Corsican (missing texts fall back to French), large text and controls, keyboard and screen-reader friendly. Public pages: fair list and fair page (places, programme, partners, local offers, share links and Open Graph image); exhibitor registration, partnership request and entry booking forms; personal-link pages to follow a file (edit and submit a registration, upload documents, accept a quote, send a logo or visual, see a booking) or ask for a new link; anonymous visitor survey, one question per screen, with a volunteer-tablet mode. Organizers: login, invitation acceptance, and a first dashboard (organizations and fairs, exhibitor registrations, a registration's file with its documents, status and notes); programme editor with publication; news and local offers; partnership offers, requests, quotes, payments, logo and visual validation, printable booklet list; visitor bookings (mark as paid, cancel, CSV export); survey templates and surveys, questions and answers, printable QR code, results and edition comparison.
 - CI: lint, types, migrations check, tests with PostgreSQL and Mailpit, builds.
 
 Choices made while implementing:
@@ -161,6 +161,9 @@ Choices made while implementing:
 - The electricity fee is added only when the exhibitor needs electricity (0 € in 2027, included in the flat rate).
 - Survey responses and answers have no timestamps, only `submitted_on`, to keep them anonymous.
 - Public forms answer the same way whether or not a record exists, and only reuse an existing exhibitor or partner when the e-mail on file matches, so a link never reaches someone else.
+- Survey results hide the detail of any question, or any edition in the statistics, with fewer than 5 answers; written answers are listed in alphabetical order, never in arrival order.
+- Share buttons are plain links: no social network script is loaded on the site.
+- CSV exports start every cell that could be read as a formula with an apostrophe, so spreadsheets do not run it.
 
 ## 8. Team workflow
 
@@ -176,9 +179,8 @@ From [AGENTS.md](AGENTS.md):
 - **Newsletter consent**: the visitor survey section refers to a `consents` / newsletter table for visitors who want next year's programme; that table is not defined in the schema yet.
 - **Suppliers and partners** are kept separate; a supplier who is also a partner would need a link later.
 - **Young volunteer statistics** were dropped with `users.birth_year`; to restore if the grant reports need them.
-- **AI assistant**: wanted by the client, depending on its cost; not designed yet.
-- **Not built yet in the front**: dashboard screens for the other modules (stands and map, volunteers and shifts, partners and quotes, bookings, suppliers, grants, survey results, members and invitations), offline survey on the tablet, Corsican interface texts.
-- **Not built yet in the back**: Klarna payment session and webhook (payments are recorded manually for now), stand suggestion algorithm, survey statistics with the "fewer than 5 answers" rule, scheduling of the daily purge, proofreading of the Italian and Corsican e-mail texts by native speakers, Corsican labels for the demo data.
+- **AI assistant**: built and off by default. It drafts texts from the fair's public facts only, through any OpenAI-compatible server; the free option is Ollama with a small model on the server itself (no text leaves it, about 4 GB of RAM). The client decides whether to turn it on.
+- **Proofreading by native speakers**: Italian and Corsican texts of the interface, the e-mails and the demo data.
 
 ## 10. Document index
 

@@ -31,6 +31,7 @@ from app.schemas.public import (
     PublicDocumentType,
     PublicExhibitor,
     PublicExhibitorFields,
+    PublicPayment,
     PublicRegistrationCreate,
     PublicRegistrationFields,
     PublicRegistrationRead,
@@ -38,6 +39,7 @@ from app.schemas.public import (
 )
 from app.services.emails import LinkKind
 from app.services.legal_ids import apply_legal_id, normalize_legal_id
+from app.services.payments import payment_summary
 from app.services.pricing import registration_fee
 from app.services.storage import DOCUMENTS, Folder, save_upload
 
@@ -163,6 +165,7 @@ def _registration_view(db: Session, registration: ExhibitorRegistration) -> Publ
         stand_number=stand_number,
         documents=[PublicDocument.model_validate(document) for document in documents],
         document_types=[PublicDocumentType.model_validate(t) for t in document_types],
+        payment=PublicPayment.model_validate(payment_summary(db, registration)),
     )
 
 
