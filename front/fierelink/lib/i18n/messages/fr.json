@@ -928,7 +928,7 @@
     "templateSaved": "Le modèle a été enregistré.",
     "templateDeleted": "Le modèle a été supprimé.",
     "deleteTemplate": "Supprimer le modèle",
-    "openTemplate": "Modifier le modèle : {name}",
+    "openTemplate": "Modifier les questions du modèle : {name}",
     "statisticsTitle": "Comparer les éditions",
     "statisticsIntro": "Questions standard de tous les questionnaires de l'association, foire par foire et édition par édition.",
     "noStatistics": "Pas encore de réponse aux questions standard.",
@@ -945,7 +945,7 @@
   "share": {
     "title": "Partager la foire",
     "intro": "Venez voir ma foire ! Faites-la connaître autour de vous.",
-    "message": "Venez voir ma foire ! {name}, {dates}",
+    "message": "Venez voir ma foire ! {name}. {dates}",
     "x": "Partager sur X",
     "facebook": "Partager sur Facebook",
     "whatsapp": "Envoyer par WhatsApp",

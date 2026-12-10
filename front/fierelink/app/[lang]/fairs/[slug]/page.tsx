@@ -191,7 +191,10 @@ async function FairDetail({ params }: Props) {
               <li key={offer.id} className="text-lg">
                 <span className="font-semibold">{offer.name}</span> ·{" "}
                 {dict.enums.localOfferType[offer.type]}
-                {offer.address && <span className="block">{offer.address}</span>}
+                {offer.description && (
+                  <span className="block whitespace-pre-line">{localized(offer.description, locale)}</span>
+                )}
+                {offer.address &&<span className="block">{offer.address}</span>}
                 {offer.phone && (
                   <a href={`tel:${offer.phone}`} className="block underline">
                     {offer.phone}

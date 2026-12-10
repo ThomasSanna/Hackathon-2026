@@ -66,7 +66,7 @@ async function SponsorshipFile({ params }: Props) {
   return (
     <>
       <BackLink href={`/${locale}/dashboard/fairs/${id}/partners`}>{t.backToPartners}</BackLink>
-      <PageTitle
+      <PageTitle level={2}
         intro={
           <StatusBadge tone={sponsorshipTone[sponsorship.status]}>
             {dict.enums.sponsorshipStatus[sponsorship.status]}

@@ -42,6 +42,8 @@ export function PaymentForm({
       submitLabel={t.record}
       pendingLabel={common.sending}
       doneMessage={t.recorded}
+      // Once paid, the page shows the payment instead of this form.
+      removesItself
     >
       {(field) => (
         <div className="grid gap-6 sm:grid-cols-3">

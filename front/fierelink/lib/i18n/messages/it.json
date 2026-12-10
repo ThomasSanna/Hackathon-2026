@@ -928,7 +928,7 @@
     "templateSaved": "Il modello è stato registrato.",
     "templateDeleted": "Il modello è stato eliminato.",
     "deleteTemplate": "Elimina il modello",
-    "openTemplate": "Modifica il modello: {name}",
+    "openTemplate": "Modifica le domande del modello: {name}",
     "statisticsTitle": "Confronta le edizioni",
     "statisticsIntro": "Domande standard di tutti i questionari dell'associazione, fiera per fiera ed edizione per edizione.",
     "noStatistics": "Ancora nessuna risposta alle domande standard.",
@@ -945,7 +945,7 @@
   "share": {
     "title": "Condividi la fiera",
     "intro": "Venite a vedere la mia fiera! La faccia conoscere intorno a lei.",
-    "message": "Venite a vedere la mia fiera! {name}, {dates}",
+    "message": "Venite a vedere la mia fiera! {name}. {dates}",
     "x": "Condividi su X",
     "facebook": "Condividi su Facebook",
     "whatsapp": "Invia con WhatsApp",

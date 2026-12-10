@@ -928,7 +928,7 @@
     "templateSaved": "U mudellu hè statu arregistratu.",
     "templateDeleted": "U mudellu hè statu suppressu.",
     "deleteTemplate": "Suppreme u mudellu",
-    "openTemplate": "Mudificà u mudellu : {name}",
+    "openTemplate": "Mudificà e quistioni di u mudellu : {name}",
     "statisticsTitle": "Paragunà l'edizioni",
     "statisticsIntro": "Quistioni standard di tutti i questionarii di l'associu, fiera per fiera è edizione per edizione.",
     "noStatistics": "Ùn ci hè ancu risposte à e quistioni standard.",
@@ -945,7 +945,7 @@
   "share": {
     "title": "Sparte a fiera",
     "intro": "Venite à vede a mo fiera ! Fatela cunnosce intornu à voi.",
-    "message": "Venite à vede a mo fiera ! {name}, {dates}",
+    "message": "Venite à vede a mo fiera ! {name}. {dates}",
     "x": "Sparte nant'à X",
     "facebook": "Sparte nant'à Facebook",
     "whatsapp": "Mandà per WhatsApp",

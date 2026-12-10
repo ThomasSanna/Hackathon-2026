@@ -25,6 +25,7 @@ export function CrudForm({
   doneMessage,
   extraActions,
   resetOnSuccess = false,
+  removesItself = false,
   children,
 }: {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
@@ -39,9 +40,14 @@ export function CrudForm({
   extraActions?: ReactNode;
   /** Empty the fields once saved, for forms that add a new item each time. */
   resetOnSuccess?: boolean;
+  /** The form goes away once its action succeeds: announce `doneMessage` page-wide. */
+  removesItself?: boolean;
   children: (field: FieldErrorLookup, state: ActionState) => ReactNode;
 }) {
-  const { state, pending, onSubmit } = useFormAction(action);
+  const { state, pending, onSubmit } = useFormAction(
+    action,
+    removesItself && typeof doneMessage === "string" ? doneMessage : undefined,
+  );
   const { summary, field } = errorsOf(state, errors, labels, targets);
   const form = useRef<HTMLFormElement>(null);
 

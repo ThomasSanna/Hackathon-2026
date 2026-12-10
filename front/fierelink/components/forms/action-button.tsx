@@ -16,6 +16,7 @@ export function ActionButton({
   errorTitle,
   variant,
   fields = {},
+  removesItself = false,
 }: {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
   label: string;
@@ -26,8 +27,10 @@ export function ActionButton({
   variant?: "primary" | "secondary";
   /** Hidden values sent with the click, such as a token held by the page. */
   fields?: Record<string, string>;
+  /** The button goes away with what it deletes or settles: announce the outcome page-wide. */
+  removesItself?: boolean;
 }) {
-  const { state, pending, onSubmit } = useFormAction(action);
+  const { state, pending, onSubmit } = useFormAction(action, removesItself ? doneMessage : undefined);
   const { summary } = errorsOf(state, errors, {});
   return (
     <form onSubmit={onSubmit} className="space-y-4">

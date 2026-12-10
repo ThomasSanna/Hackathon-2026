@@ -122,7 +122,7 @@ async function Booklet({ params }: Props) {
       <div className="print:hidden">
         <BackLink href={`/${locale}/dashboard/fairs/${id}/partners`}>{t.backToPartners}</BackLink>
       </div>
-      <PageTitle intro={t.bookletIntro}>{t.bookletTitle}</PageTitle>
+      <PageTitle level={2} intro={t.bookletIntro}>{t.bookletTitle}</PageTitle>
       <div className="mb-6">
         <PrintButton label={t.print} />
       </div>

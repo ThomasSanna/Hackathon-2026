@@ -88,7 +88,7 @@ async function SurveyResults({ params }: Props) {
       <div className="print:hidden">
         <BackLink href={`/${locale}/dashboard/fairs/${id}/surveys/${surveyId}`}>{fill(t.manage, { title })}</BackLink>
       </div>
-      <PageTitle intro={fill(t.minRule, { min })}>{fill(t.resultsTitle, { title })}</PageTitle>
+      <PageTitle level={2} intro={fill(t.minRule, { min })}>{fill(t.resultsTitle, { title })}</PageTitle>
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <StatusBadge tone="primary">{fill(t.responses, { count: results.response_count })}</StatusBadge>
         <PrintButton label={t.print} />
@@ -97,10 +97,10 @@ async function SurveyResults({ params }: Props) {
         <EmptyState message={t.noQuestions} />
       ) : (
         <ol className="space-y-4">
-          {results.questions.map((question) => (
+          {results.questions.map((question, index) => (
             <li key={question.question_id} className="break-inside-avoid">
               <DetailCard
-                title={`${question.position}. ${localized(question.label, locale)}`}
+                title={`${index + 1}. ${localized(question.label, locale)}`}
                 badge={<StatusBadge>{fill(t.answers, { count: question.answer_count })}</StatusBadge>}
               >
                 <div className="space-y-4">

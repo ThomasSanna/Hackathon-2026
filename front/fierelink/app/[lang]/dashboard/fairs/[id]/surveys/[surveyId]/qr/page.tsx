@@ -50,7 +50,7 @@ async function SurveyQrCode({ params, searchParams }: Props) {
       <div className="print:hidden">
         <BackLink href={`/${locale}/dashboard/fairs/${id}/surveys/${surveyId}`}>{fill(t.manage, { title })}</BackLink>
       </div>
-      <PageTitle intro={t.qrIntro}>{fill(t.qrTitle, { title })}</PageTitle>
+      <PageTitle level={2} intro={t.qrIntro}>{fill(t.qrTitle, { title })}</PageTitle>
       {survey.status !== "open" && (
         <div className="mb-6 print:hidden">
           <Notice tone="info">{t.notOpenWarning}</Notice>

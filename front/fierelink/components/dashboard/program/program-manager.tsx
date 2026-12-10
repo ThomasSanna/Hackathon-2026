@@ -58,7 +58,7 @@ export function ProgramManager({
         ) : (
           [...days].map(([day, dayEvents]) => (
             <section key={day} aria-label={day}>
-              <h3 className="mb-3 text-xl font-bold capitalize text-text-dark">{day}</h3>
+              <h3 className="mb-3 text-xl font-bold text-text-dark first-letter:uppercase">{day}</h3>
               <ul className="space-y-4">
                 {dayEvents.map((event) => {
                   const title = localized(event.title, locale);

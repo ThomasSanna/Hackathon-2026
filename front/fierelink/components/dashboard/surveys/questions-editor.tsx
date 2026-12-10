@@ -48,13 +48,14 @@ export function QuestionsEditor({
           <EmptyState message={t.noQuestions} />
         ) : (
           <ol className="space-y-4">
-            {questions.map((question) => {
+            {questions.map((question, index) => {
               const label = localized(question.label, locale);
               const hasOptions = question.type === "single_choice" || question.type === "multiple_choice";
               return (
                 <li key={question.id}>
                   <DetailCard
-                    title={`${question.position}. ${label}`}
+                    // The rank, not the stored position, which may start at 0 or leave gaps.
+                    title={`${index + 1}. ${label}`}
                     badge={
                       <>
                         <StatusBadge>{dict.enums.questionType[question.type]}</StatusBadge>

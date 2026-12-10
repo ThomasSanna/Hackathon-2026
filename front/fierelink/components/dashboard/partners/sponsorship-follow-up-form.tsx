@@ -44,7 +44,9 @@ export function SponsorshipFollowUpForm({
       doneMessage={t.followUpSaved}
     >
       {(field) => (
-        <div className="grid gap-6 sm:grid-cols-2">
+        // Quote, payment and display buttons change the partnership too: new values remount the
+        // fields with them, so saving here never writes an outdated status back.
+        <div key={sponsorship.updated_at} className="grid gap-6 sm:grid-cols-2">
           <SelectField
             name="status"
             label={t.statusField}

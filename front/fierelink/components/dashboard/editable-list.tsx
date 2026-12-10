@@ -71,6 +71,7 @@ export function ItemActions({
           errors={errors}
           errorTitle={labels.errorSummary}
           variant="secondary"
+          removesItself
         />
       )}
     </>

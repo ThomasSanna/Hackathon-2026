@@ -28,11 +28,13 @@ export function QuestionOptions({
 }) {
   const t = dict.surveysAdmin;
   const idPrefix = `option_${question.id}_label`;
+  // Every question has these controls: its wording tells them apart for screen readers.
+  const questionLabel = localized(question.label, locale);
   const headingId = `options-${question.id}`;
   return (
     <section aria-labelledby={headingId} className="space-y-4">
       <h4 id={headingId} className="text-lg font-bold text-text-dark">
-        {t.optionsTitle}
+        {`${t.optionsTitle} · ${questionLabel}`}
       </h4>
       {options.length === 0 ? (
         <p className="text-base">{t.noOptions}</p>
@@ -52,6 +54,7 @@ export function QuestionOptions({
                     errors={dict.errors}
                     errorTitle={dict.common.errorSummary}
                     variant="secondary"
+                    removesItself
                   />
                 </div>
               </li>
@@ -65,7 +68,7 @@ export function QuestionOptions({
         targets={{ label_fr: `${idPrefix}_fr`, label_it: `${idPrefix}_it`, label_co: `${idPrefix}_co` }}
         errors={dict.errors}
         errorTitle={dict.common.errorSummary}
-        submitLabel={t.addOption}
+        submitLabel={`${t.addOption} · ${questionLabel}`}
         pendingLabel={dict.common.sending}
         doneMessage={t.optionSaved}
         resetOnSuccess

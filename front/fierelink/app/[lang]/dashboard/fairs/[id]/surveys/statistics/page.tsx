@@ -76,7 +76,7 @@ async function Statistics({ params }: Props) {
   return (
     <>
       <BackLink href={`/${locale}/dashboard/fairs/${id}/surveys`}>{t.backToSurveys}</BackLink>
-      <PageTitle intro={`${t.statisticsIntro} ${fill(t.minRule, { min: statistics.min_answers })}`}>
+      <PageTitle level={2} intro={`${t.statisticsIntro} ${fill(t.minRule, { min: statistics.min_answers })}`}>
         {t.statisticsTitle}
       </PageTitle>
       {statistics.series.length === 0 ? (

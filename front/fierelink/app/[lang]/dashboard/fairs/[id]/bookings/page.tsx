@@ -144,6 +144,7 @@ async function Bookings({ params, searchParams }: Props) {
                             errors={dict.errors}
                             errorTitle={dict.common.errorSummary}
                             variant="secondary"
+                            removesItself
                           />
                         </>
                       )}

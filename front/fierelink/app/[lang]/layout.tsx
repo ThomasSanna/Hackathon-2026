@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LanguageLinks, LanguageSwitcher } from "@/components/language-switcher";
+import { ANNOUNCER_ID } from "@/lib/announce";
 import { locales } from "@/lib/i18n/config";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { PUBLIC_APP_URL } from "@/lib/public-url";
@@ -76,6 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             </Link>
           </div>
         </footer>
+        <div id={ANNOUNCER_ID} role="status" className="sr-only" />
       </body>
     </html>
   );
