@@ -247,3 +247,54 @@ def test_confirm_stand_and_request_missing_send_emails(
         for stand in zone["stands"]
     }
     assert public_stands["A2"] == "Couteaux Demo"
+
+
+def test_public_map_links_only_a_web_address_of_the_stand_holder(
+    client: TestClient,
+    db: Session,
+    make_organization: Callable[[str], Organization],
+    make_fair: Callable[..., Fair],
+) -> None:
+    org = make_organization("org-websites")
+    fair = make_fair(org, "fair-websites")
+    _, _, _, stand_small, stand_elec, _ = _seed_layout(db, fair)
+    holders = [
+        (stand_small, "Scierie Site", "https://scierie.example.org"),
+        # Imported spreadsheets can hold anything: never turn it into a link.
+        (stand_elec, "Scierie Script", "javascript:alert(1)"),
+    ]
+    for stand, name, website in holders:
+        exhibitor = Exhibitor(
+            company_name=name,
+            email=f"{name.split()[1].lower()}@example.com",
+            phone="06 00 00 00 00",
+            website=website,
+            activity_category=ActivityCategory.FORESTRY,
+        )
+        db.add(exhibitor)
+        db.flush()
+        db.add(
+            ExhibitorRegistration(
+                exhibitor_id=exhibitor.id,
+                fair_id=fair.id,
+                status=RegistrationStatus.CONFIRMED,
+                stand_id=stand.id,
+                stand_status=StandStatus.ASSIGNED,
+                linear_meters=Decimal(3),
+                needs_electricity=False,
+            )
+        )
+    db.commit()
+
+    response = client.get(f"/api/v1/public/fairs/{fair.slug}")
+    assert response.status_code == 200
+    stands = {
+        stand["number"]: stand for zone in response.json()["zones"] for stand in zone["stands"]
+    }
+    assert stands["A1"]["exhibitor_name"] == "Scierie Site"
+    assert stands["A1"]["exhibitor_website"] == "https://scierie.example.org"
+    assert stands["A2"]["exhibitor_website"] is None
+    assert stands["B1"]["exhibitor_website"] is None
+    # Contact details never reach the public map.
+    assert "example.com" not in response.text
+    assert "06 00 00 00 00" not in response.text

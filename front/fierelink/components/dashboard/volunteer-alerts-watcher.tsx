@@ -28,8 +28,8 @@ async function triggerBrowserNotification(title: string, body: string, url: stri
       if (reg && "showNotification" in reg) {
         await reg.showNotification(title, {
           body,
-          icon: "/icon-192.png",
-          badge: "/icon-192.png",
+          icon: "/icon-192x192.png",
+          badge: "/icon-192x192.png",
           tag: `fierelink-alert-${title}`,
           data: { url },
         });
@@ -40,7 +40,7 @@ async function triggerBrowserNotification(title: string, body: string, url: stri
     // Fall back to direct Notification constructor if SW is unavailable (e.g. dev mode).
   }
   try {
-    const n = new Notification(title, { body, icon: "/icon-192.png" });
+    const n = new Notification(title, { body, icon: "/icon-192x192.png" });
     n.onclick = () => {
       window.focus();
       window.location.href = url;
