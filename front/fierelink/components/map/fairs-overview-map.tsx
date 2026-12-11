@@ -300,10 +300,8 @@ export function FairsOverviewMap({
             fairs={markers}
             enableZoomLod
             onSelectFair={(slug) => selectBySlug(slug, slug === selectedFair?.slug)}
-            onZoomIntoFair={(slug, z) => {
-              setSelectedSlug(slug);
-              if (z >= 13) router.push(`/${locale}/fairs/${slug}`);
-            }}
+            // Zooming only highlights the fair; opening its page stays an explicit click.
+            onZoomIntoFair={(slug) => setSelectedSlug(slug)}
           />
 
           {/* Desktop subtle golden badge */}

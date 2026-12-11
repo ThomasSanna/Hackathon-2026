@@ -1003,6 +1003,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Announcements
+         * @description Published announcements across the volunteer's associations, newest first.
+         */
+        get: operations["list_my_announcements_api_v1_me_announcements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/announcements/{announcement_id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Respond To Announcement
+         * @description Volunteer confirms whether they are available for an organizer's call.
+         */
+        post: operations["respond_to_announcement_api_v1_me_announcements__announcement_id__respond_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairs/{fair_id}/announcements/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fair Announcement Responses
+         * @description Organizers see who answered 'available' or 'unavailable' to each fair announcement.
+         */
+        get: operations["list_fair_announcement_responses_api_v1_fairs__fair_id__announcements_responses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fairs/{fair_id}/cover-image": {
         parameters: {
             query?: never;
@@ -3114,6 +3174,33 @@ export interface components {
             /** Published At */
             published_at: string | null;
         };
+        /** AnnouncementRespondInput */
+        AnnouncementRespondInput: {
+            status: components["schemas"]["AnnouncementResponseStatus"];
+        };
+        /** AnnouncementResponseItemRead */
+        AnnouncementResponseItemRead: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string | null;
+            status: components["schemas"]["AnnouncementResponseStatus"];
+            /**
+             * Responded At
+             * Format: date-time
+             */
+            responded_at: string;
+        };
+        /**
+         * AnnouncementResponseStatus
+         * @enum {string}
+         */
+        AnnouncementResponseStatus: "available" | "unavailable";
         /** AnnouncementUpdate */
         AnnouncementUpdate: {
             /** Title */
@@ -3698,6 +3785,20 @@ export interface components {
             orders: number;
             /** Amount */
             amount: string;
+        };
+        /** FairAnnouncementResponsesRead */
+        FairAnnouncementResponsesRead: {
+            /**
+             * Announcement Id
+             * Format: uuid
+             */
+            announcement_id: string;
+            /** Available Count */
+            available_count: number;
+            /** Unavailable Count */
+            unavailable_count: number;
+            /** Responses */
+            responses: components["schemas"]["AnnouncementResponseItemRead"][];
         };
         /** FairCreate */
         FairCreate: {
@@ -4537,6 +4638,44 @@ export interface components {
         /** MembershipUpdate */
         MembershipUpdate: {
             role: components["schemas"]["MemberRole"];
+        };
+        /** MyAnnouncementRead */
+        MyAnnouncementRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Fair Id
+             * Format: uuid
+             */
+            fair_id: string;
+            /** Fair Name */
+            fair_name: {
+                [key: string]: string;
+            };
+            /** Organization Name */
+            organization_name: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Body */
+            body: {
+                [key: string]: string;
+            };
+            audience: components["schemas"]["AnnouncementAudience"];
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            my_response: components["schemas"]["AnnouncementResponseStatus"] | null;
+            /** Available Count */
+            available_count: number;
+            /** Unavailable Count */
+            unavailable_count: number;
         };
         /** MyAssignmentUpdate */
         MyAssignmentUpdate: {
@@ -5936,6 +6075,8 @@ export interface components {
             /** Exhibitor Name */
             exhibitor_name: string | null;
             exhibitor_activity: components["schemas"]["ActivityCategory"] | null;
+            /** Exhibitor Website */
+            exhibitor_website?: string | null;
         };
         /** PublicSurvey */
         PublicSurvey: {
@@ -10108,6 +10249,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyVolunteering"][];
+                };
+            };
+        };
+    };
+    list_my_announcements_api_v1_me_announcements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAnnouncementRead"][];
+                };
+            };
+        };
+    };
+    respond_to_announcement_api_v1_me_announcements__announcement_id__respond_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementRespondInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAnnouncementRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fair_announcement_responses_api_v1_fairs__fair_id__announcements_responses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairAnnouncementResponsesRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

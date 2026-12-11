@@ -1,5 +1,6 @@
 """Public fair pages: only content validated by organizers is shown."""
 
+import re
 import uuid
 from collections import defaultdict
 from datetime import UTC, date, datetime
@@ -50,6 +51,8 @@ _LISTED_STATUSES = (
     FairStatus.REGISTRATIONS_CLOSED,
     FairStatus.LIVE,
 )
+# Same rule as the Url type of the input schemas.
+_WEB_ADDRESS = re.compile(r"https?://\S+")
 
 
 def get_public_fair(db: Session, slug: str) -> Fair:
@@ -113,6 +116,13 @@ def list_fairs(db: DbSession) -> list[PublicFairSummary]:
     ]
 
 
+def _public_website(website: str | None) -> str | None:
+    """A web address safe to link to; files imported from spreadsheets may hold anything."""
+    if website and _WEB_ADDRESS.fullmatch(website.strip()):
+        return website.strip()
+    return None
+
+
 def _zones(db: Session, fair_id: uuid.UUID) -> list[PublicZone]:
     confirmed = and_(
         ExhibitorRegistration.stand_id == Stand.id,
@@ -120,7 +130,7 @@ def _zones(db: Session, fair_id: uuid.UUID) -> list[PublicZone]:
         ExhibitorRegistration.stand_status == StandStatus.ASSIGNED,
     )
     stand_rows = db.execute(
-        select(Stand, Exhibitor.company_name, Exhibitor.activity_category)
+        select(Stand, Exhibitor.company_name, Exhibitor.activity_category, Exhibitor.website)
         .join(Zone, Zone.id == Stand.zone_id)
         .join(Site, Site.id == Zone.site_id)
         .outerjoin(ExhibitorRegistration, confirmed)
@@ -135,7 +145,7 @@ def _zones(db: Session, fair_id: uuid.UUID) -> list[PublicZone]:
         .order_by(Stand.number)
     ).all()
     stands: dict[uuid.UUID, list[PublicStand]] = defaultdict(list)
-    for stand, exhibitor_name, activity in stand_rows:
+    for stand, exhibitor_name, activity, website in stand_rows:
         stands[stand.zone_id].append(
             PublicStand(
                 id=stand.id,
@@ -145,6 +155,7 @@ def _zones(db: Session, fair_id: uuid.UUID) -> list[PublicZone]:
                 map_geometry=stand.map_geometry,
                 exhibitor_name=exhibitor_name,
                 exhibitor_activity=activity,
+                exhibitor_website=_public_website(website),
             )
         )
     zones = db.scalars(

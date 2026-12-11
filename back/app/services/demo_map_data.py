@@ -13,8 +13,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import (
-    Exhibitor,
-    ExhibitorRegistration,
     Fair,
     Organization,
     ProgramEvent,
@@ -23,15 +21,12 @@ from app.models import (
     Zone,
 )
 from app.models.enums import (
-    ActivityCategory,
     Locale,
     ProgramCategory,
-    RegistrationStatus,
-    StandStatus,
     ZoneType,
 )
+from app.services.demo_exhibitors import fair_stands, seed_demo_exhibitors
 from app.services.demo_extra_fair import seed_second_demo_fair
-from app.services.pricing import registration_fee
 
 
 def _label(fr: str, it: str) -> dict[str, str]:
@@ -256,6 +251,9 @@ def seed_demo_map_and_program(db: Session, fair: Fair) -> bool:
             ):
                 if st.number in stand_by_num:
                     st.map_geometry = stand_by_num[st.number]
+        # Existing demo databases also get the real exhibitors on their stands.
+        if seed_demo_exhibitors(db, fair, fair_stands(db, fair)):
+            changed = True
         return changed
 
     zone_by_key: dict[str, Zone] = {}
@@ -374,120 +372,6 @@ def seed_demo_map_and_program(db: Session, fair: Fair) -> bool:
             )
         )
 
-    demo_exhibitors = [
-        (
-            "Atelier Démo du Châtaignier",
-            "artisan-bois-demo@example.com",
-            ActivityCategory.WOOD_CRAFT,
-            "Planches, cuillères et objets sculptés en châtaignier",
-            Decimal(3),
-            True,
-            "V1",
-            RegistrationStatus.CONFIRMED,
-            StandStatus.ASSIGNED,
-        ),
-        (
-            "Tournage Exemple de Haute-Corse",
-            "tournage-demo@example.com",
-            ActivityCategory.WOOD_CRAFT,
-            "Bols et luminaires tournés en bois local",
-            Decimal(4),
-            True,
-            "V2",
-            RegistrationStatus.CONFIRMED,
-            StandStatus.ASSIGNED,
-        ),
-        (
-            "Miellerie Fictive du Fiumorbo",
-            "miel-demo@example.com",
-            ActivityCategory.FOOD,
-            "Miel du maquis et nougat artisanal",
-            Decimal(3),
-            True,
-            "G1",
-            RegistrationStatus.CONFIRMED,
-            StandStatus.ASSIGNED,
-        ),
-        (
-            "Fromagerie Exemple de la Montagne",
-            "fromage-demo@example.com",
-            ActivityCategory.FOOD,
-            "Tomme corse affinée et brocciu",
-            Decimal(4),
-            True,
-            "G2",
-            RegistrationStatus.CONFIRMED,
-            StandStatus.ASSIGNED,
-        ),
-        (
-            "Scierie Démo de la Padula",
-            "scierie-demo@example.com",
-            ActivityCategory.FORESTRY,
-            "Charpentes et planches en pin laricio",
-            Decimal(6),
-            True,
-            "P1",
-            RegistrationStatus.CONFIRMED,
-            StandStatus.ASSIGNED,
-        ),
-        (
-            "Savonnerie Test de l'Immortelle",
-            "savon-demo@example.com",
-            ActivityCategory.COSMETICS,
-            "Savons à froid et huiles essentielles",
-            Decimal(3),
-            False,
-            None,
-            RegistrationStatus.SUBMITTED,
-            StandStatus.UNASSIGNED,
-        ),
-        (
-            "Coutellerie Exemple du Maquis",
-            "coutellerie-demo@example.com",
-            ActivityCategory.MISC_CRAFT,
-            "Couteaux pliants manche olivier",
-            Decimal(3),
-            False,
-            None,
-            RegistrationStatus.TO_CALL_BACK,
-            StandStatus.UNASSIGNED,
-        ),
-    ]
-    for (
-        company_name,
-        email,
-        activity,
-        products,
-        meters,
-        needs_elec,
-        stand_num,
-        reg_status,
-        st_status,
-    ) in demo_exhibitors:
-        exhibitor = Exhibitor(
-            company_name=company_name,
-            email=email,
-            activity_category=activity,
-            country="FR",
-        )
-        db.add(exhibitor)
-        db.flush()
-        assigned_stand = stand_by_number.get(stand_num) if stand_num else None
-        db.add(
-            ExhibitorRegistration(
-                exhibitor_id=exhibitor.id,
-                fair_id=fair.id,
-                status=reg_status,
-                products=products,
-                linear_meters=meters,
-                needs_electricity=needs_elec,
-                fee_amount=registration_fee(db, fair.id, meters, needs_elec),
-                stand_id=assigned_stand.id if assigned_stand else None,
-                stand_status=st_status if assigned_stand else StandStatus.UNASSIGNED,
-                notes="Dossier fictif de démonstration."
-                if reg_status == RegistrationStatus.TO_CALL_BACK
-                else None,
-            )
-        )
-
+    db.flush()
+    seed_demo_exhibitors(db, fair, stand_by_number)
     return True

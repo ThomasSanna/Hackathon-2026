@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { BuntingGarland } from "@/components/fair/bunting-garland";
 import { LanguageLinks, LanguageSwitcher } from "@/components/language-switcher";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import type { Schemas } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -70,17 +71,9 @@ export function FairHero({
       <header className="relative z-20 flex flex-wrap items-center gap-x-7 gap-y-4 px-5 py-[18px] text-white sm:px-10 print:hidden">
         <Link
           href={`/${locale}`}
-          className="inline-flex min-h-[44px] items-center gap-[10px] font-[var(--font-heading)] text-[22px] font-bold text-white no-underline hover:text-secondary"
+          className="inline-flex min-h-[44px] items-center rounded-[12px] no-underline"
         >
-          <svg
-            className="ic"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            style={{ width: 30, height: 30, color: "#D5B57B" }}
-          >
-            <path d="M4 21V4M4 4h13l-3 4 3 4H4" />
-          </svg>
-          <span>{dict.meta.title}</span>
+          <BrandLogo title={dict.meta.title} inverted />
         </Link>
 
         <nav aria-label={dict.fair.heroNavMenu} className="flex flex-1 flex-wrap gap-1">
