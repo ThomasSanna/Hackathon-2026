@@ -20,7 +20,7 @@ const control =
   "mt-2 block min-h-[52px] w-full min-w-0 rounded-[12px] border border-[#8C7B66] bg-bg-main px-4 py-3 text-lg text-text-dark transition-colors focus:border-primary aria-invalid:border-2 aria-invalid:border-danger";
 
 /** Date and time pickers are wide: on narrow screens they shrink so the minutes stay visible at 320 px. */
-const compactDateTime = "max-sm:px-2.5 max-sm:text-base";
+const compactDateTime = "max-sm:px-2 max-sm:text-[15px]";
 
 function describedBy(id: string, hint?: string, error?: string): string | undefined {
   const ids = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean);
