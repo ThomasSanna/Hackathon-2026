@@ -20,7 +20,7 @@ export async function rememberAccessToken(kind: AccessKind, token: string): Prom
 }
 
 export async function forgetAccessToken(kind: AccessKind): Promise<void> {
-  (await cookies()).delete(cookieName(kind));
+  (await cookies()).delete({ name: cookieName(kind), path: secureCookie.path });
 }
 
 export async function accessToken(kind: AccessKind): Promise<string | undefined> {
