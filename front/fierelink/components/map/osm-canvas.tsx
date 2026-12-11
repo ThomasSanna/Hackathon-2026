@@ -74,6 +74,8 @@ export function OsmCanvas({
   draftPoint = null,
   draftRect = null,
   draftPolygon = null,
+  selectedVertex = null,
+  vertexLabelTemplate,
   onSelectFair,
   onZoomIntoFair,
   onSelectSite,
@@ -82,6 +84,8 @@ export function OsmCanvas({
   onPickPoint,
   onDrawRect,
   onAddPolygonPoint,
+  onSelectVertex,
+  onMoveVertex,
 }: {
   ariaLabel: string;
   center?: LatLngTuple;
@@ -99,6 +103,9 @@ export function OsmCanvas({
   draftPoint?: LatLngTuple | null;
   draftRect?: BoundsTuple | null;
   draftPolygon?: LatLngTuple[] | null;
+  selectedVertex?: number | null;
+  /** Accessible name of a polygon vertex, with an {index} placeholder (1-based). */
+  vertexLabelTemplate?: string;
   onSelectFair?: (slug: string) => void;
   onZoomIntoFair?: (slug: string, zoom: number) => void;
   onSelectSite?: (siteId: string) => void;
@@ -107,6 +114,8 @@ export function OsmCanvas({
   onPickPoint?: (point: LatLngTuple) => void;
   onDrawRect?: (bounds: BoundsTuple) => void;
   onAddPolygonPoint?: (point: LatLngTuple) => void;
+  onSelectVertex?: (index: number) => void;
+  onMoveVertex?: (index: number, point: LatLngTuple) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -126,6 +135,8 @@ export function OsmCanvas({
     onPickPoint,
     onDrawRect,
     onAddPolygonPoint,
+    onSelectVertex,
+    onMoveVertex,
     fairs,
     mode,
   });
@@ -139,6 +150,8 @@ export function OsmCanvas({
       onPickPoint,
       onDrawRect,
       onAddPolygonPoint,
+      onSelectVertex,
+      onMoveVertex,
       fairs,
       mode,
     };
@@ -152,6 +165,8 @@ export function OsmCanvas({
     onPickPoint,
     onDrawRect,
     onAddPolygonPoint,
+    onSelectVertex,
+    onMoveVertex,
     fairs,
     mode,
   ]);
@@ -268,6 +283,9 @@ export function OsmCanvas({
     const group = layerGroupRef.current;
     if (!ready || !leaflet || !map || !group) return;
 
+    // Re-rendering replaces every marker, so keyboard focus on a vertex has to be put back.
+    const focusedVertex = document.activeElement?.closest("[data-polygon-vertex]");
+    const focusIndex = focusedVertex ? Number(focusedVertex.getAttribute("data-polygon-vertex")) : null;
     group.clearLayers();
     if (lodLevel === "fairs") {
       renderFairsLayer(leaflet, map, group, fairs, currentZoom, (slug) =>
@@ -296,7 +314,13 @@ export function OsmCanvas({
       onSelectZone: (id) => callbacksRef.current.onSelectZone?.(id),
       onSelectStand: (id) => callbacksRef.current.onSelectStand?.(id),
     });
-    renderDraftLayer(leaflet, group, mode, draftPoint, firstCorner, draftRect, draftPolygon);
+    renderDraftLayer(leaflet, map, group, mode, draftPoint, firstCorner, draftRect, draftPolygon, {
+      selected: selectedVertex,
+      focusIndex,
+      labelTemplate: vertexLabelTemplate,
+      onSelect: (index) => callbacksRef.current.onSelectVertex?.(index),
+      onMove: (index, point) => callbacksRef.current.onMoveVertex?.(index, point),
+    });
   }, [
     ready,
     currentZoom,
@@ -310,6 +334,8 @@ export function OsmCanvas({
     draftPoint,
     draftRect,
     draftPolygon,
+    selectedVertex,
+    vertexLabelTemplate,
     firstCorner,
     mode,
   ]);
