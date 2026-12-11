@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useId, useState } from "react";
 
 import type { DashboardFairNavItem } from "@/lib/dashboard-nav-data";
 import type { Locale } from "@/lib/i18n/config";
@@ -34,8 +34,8 @@ const iconProps = {
 };
 
 /**
- * Categorized left sidebar matching the FiereLink organizer dashboard mockup:
- * Accueil (violet active pill) -> PRÉPARER -> ÉQUIPE -> PARTENAIRES ET ARGENT -> COMMUNIQUER.
+ * Left sidebar: Accueil and the four everyday fair modules stay visible; every other module and
+ * account utility sits behind a « more actions » toggle so the main list stays short.
  */
 export function DashboardSidebar({
   locale,
@@ -60,34 +60,62 @@ export function DashboardSidebar({
     return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  const groups: SidebarGroup[] = fairBase && activeFair
+  const primaryItems: SidebarItem[] = fairBase
+    ? [
+        {
+          href: `${fairBase}/settings`,
+          label: dict.dashboard.navSettings,
+          icon: (
+            <svg {...iconProps}>
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+          ),
+        },
+        {
+          href: `${fairBase}/map`,
+          label: dict.dashboard.navMap,
+          icon: (
+            <svg {...iconProps}>
+              <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />
+            </svg>
+          ),
+        },
+        {
+          href: `${fairBase}/volunteers`,
+          label: dict.volunteers.navVolunteers,
+          icon: (
+            <svg {...iconProps}>
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          ),
+        },
+        {
+          href: `${fairBase}/communication`,
+          label: dict.dashboard.navCommunication,
+          icon: (
+            <svg {...iconProps}>
+              <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z" />
+              <path d="M16 9a5 5 0 0 1 0 6" />
+              <path d="M19 6a9 9 0 0 1 0 12" />
+            </svg>
+          ),
+        },
+      ]
+    : [];
+
+  const moreGroups: SidebarGroup[] = fairBase && activeFair
     ? [
         {
           heading: locale === "en" ? "PREPARE" : locale === "it" ? "PREPARARE" : "PRÉPARER",
           items: [
-            {
-              href: `${fairBase}/settings`,
-              label: dict.dashboard.navSettings,
-              icon: (
-                <svg {...iconProps}>
-                  <line x1="8" y1="6" x2="21" y2="6" />
-                  <line x1="8" y1="12" x2="21" y2="12" />
-                  <line x1="8" y1="18" x2="21" y2="18" />
-                  <line x1="3" y1="6" x2="3.01" y2="6" />
-                  <line x1="3" y1="12" x2="3.01" y2="12" />
-                  <line x1="3" y1="18" x2="3.01" y2="18" />
-                </svg>
-              ),
-            },
-            {
-              href: `${fairBase}/map`,
-              label: dict.dashboard.navMap,
-              icon: (
-                <svg {...iconProps}>
-                  <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />
-                </svg>
-              ),
-            },
             {
               href: `${fairBase}/program`,
               label: dict.dashboard.navProgram,
@@ -103,18 +131,6 @@ export function DashboardSidebar({
         {
           heading: locale === "en" ? "TEAM" : locale === "it" ? "SQUADRA" : "ÉQUIPE",
           items: [
-            {
-              href: `${fairBase}/volunteers`,
-              label: dict.volunteers.navVolunteers,
-              icon: (
-                <svg {...iconProps}>
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              ),
-            },
             {
               href: `${fairBase}/shifts`,
               label: dict.volunteers.navShifts,
@@ -212,17 +228,6 @@ export function DashboardSidebar({
             locale === "en" ? "COMMUNICATE" : locale === "it" ? "COMUNICARE" : "COMMUNIQUER",
           items: [
             {
-              href: `${fairBase}/communication`,
-              label: dict.dashboard.navCommunication,
-              icon: (
-                <svg {...iconProps}>
-                  <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z" />
-                  <path d="M16 9a5 5 0 0 1 0 6" />
-                  <path d="M19 6a9 9 0 0 1 0 12" />
-                </svg>
-              ),
-            },
-            {
               href: `${fairBase}/surveys`,
               label: dict.dashboard.navSurveys,
               icon: (
@@ -249,6 +254,41 @@ export function DashboardSidebar({
 
   const homeHref = fairBase && pathname.startsWith(fairBase) ? fairBase : dashBase;
   const homeActive = isActive(homeHref, true);
+  const accountHrefs = [`${dashBase}/my-shifts`, `${dashBase}/admin`];
+  // The extra actions stay expanded while the current page lives inside them, unless the user chose otherwise.
+  const hiddenPageActive =
+    moreGroups.some((group) => group.items.some((item) => isActive(item.href, item.exact))) ||
+    accountHrefs.some((href) => isActive(href));
+  const [moreToggled, setMoreToggled] = useState<boolean | null>(null);
+  const moreOpen = moreToggled ?? hiddenPageActive;
+  const morePanelId = useId();
+
+  function renderItems(items: SidebarItem[]) {
+    return (
+      <ul className="space-y-0.5">
+        {items.map((item) => {
+          const active = isActive(item.href, item.exact);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "flex min-h-[44px] items-center gap-3 rounded-[12px] bg-primary px-3.5 py-2 text-[15px] font-bold text-white no-underline hover:text-white"
+                    : "flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-text-dark no-underline transition-colors hover:bg-violet-soft hover:text-primary"
+                }
+              >
+                {item.icon}
+                <span className="truncate">{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
 
   return (
     <nav aria-label={dict.dashboard.fairNavLabel} className="flex h-full flex-col gap-1">
@@ -269,88 +309,84 @@ export function DashboardSidebar({
         <span>{dict.layout.home}</span>
       </Link>
 
-      {/* Grouped fair navigation */}
-      {groups.map((group) => (
-        <div key={group.heading} className="mt-4">
-          <p className="mb-1.5 px-3.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-            {group.heading}
-          </p>
-          <ul className="space-y-0.5">
-            {group.items.map((item) => {
-              const active = isActive(item.href, item.exact);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    className={
-                      active
-                        ? "flex min-h-[44px] items-center gap-3 rounded-[12px] bg-primary px-3.5 py-2 text-[15px] font-bold text-white no-underline hover:text-white"
-                        : "flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-text-dark no-underline transition-colors hover:bg-violet-soft hover:text-primary"
-                    }
-                  >
-                    {item.icon}
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      {primaryItems.length > 0 && renderItems(primaryItems)}
 
-      {/* Bottom account & platform utilities */}
       <div className="mt-6 space-y-1 border-t border-track pt-4">
-        <Link
-          href={`${dashBase}/my-shifts`}
-          onClick={onNavigate}
-          aria-current={isActive(`${dashBase}/my-shifts`) ? "page" : undefined}
-          className={
-            isActive(`${dashBase}/my-shifts`)
-              ? "flex min-h-[44px] items-center gap-3 rounded-[12px] bg-primary px-3.5 py-2 text-[15px] font-bold text-white no-underline"
-              : "flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-text-dark no-underline hover:bg-violet-soft hover:text-primary"
-          }
+        <button
+          type="button"
+          aria-expanded={moreOpen}
+          aria-controls={morePanelId}
+          onClick={() => setMoreToggled(!moreOpen)}
+          className="flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[12px] border-2 border-primary px-3.5 py-2 text-left text-[15px] font-bold text-primary transition-colors hover:bg-violet-soft"
         >
           <svg {...iconProps}>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
+            {moreOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
           </svg>
-          <span className="truncate">{dict.volunteers.myShiftsLink}</span>
-        </Link>
+          <span>{moreOpen ? dict.dashboard.navLessActions : dict.dashboard.navMoreActions}</span>
+        </button>
 
-        {isPlatformAdmin && (
-          <Link
-            href={`${dashBase}/admin`}
-            onClick={onNavigate}
-            aria-current={isActive(`${dashBase}/admin`) ? "page" : undefined}
-            className={
-              isActive(`${dashBase}/admin`)
-                ? "flex min-h-[44px] items-center gap-3 rounded-[12px] bg-primary px-3.5 py-2 text-[15px] font-bold text-white no-underline"
-                : "flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-text-dark no-underline hover:bg-violet-soft hover:text-primary"
-            }
-          >
-            <svg {...iconProps}>
-              <path d="M12 3 4 7v6c0 5 3.5 7.5 8 8 4.5-.5 8-3 8-8V7l-8-4z" />
-            </svg>
-            <span className="truncate">{dict.admin.open}</span>
-          </Link>
-        )}
+        <div id={morePanelId} hidden={!moreOpen}>
+          {moreGroups.map((group) => (
+            <div key={group.heading} className="mt-4">
+              <p className="mb-1.5 px-3.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                {group.heading}
+              </p>
+              {renderItems(group.items)}
+            </div>
+          ))}
 
-        {activeFair && activeFair.status !== "draft" && (
-          <Link
-            href={`/${locale}/fairs/${activeFair.slug}`}
-            onClick={onNavigate}
-            className="flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-primary no-underline hover:bg-secondary-light"
-          >
-            <svg {...iconProps}>
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
-            <span className="truncate">{dict.dashboard.viewPublicPage}</span>
-          </Link>
-        )}
+          <div className="mt-4 space-y-1 border-t border-track pt-4">
+            <Link
+              href={`${dashBase}/my-shifts`}
+              onClick={onNavigate}
+              aria-current={isActive(`${dashBase}/my-shifts`) ? "page" : undefined}
+              className={
+                isActive(`${dashBase}/my-shifts`)
+                  ? "flex min-h-[44px] items-center gap-3 rounded-[12px] bg-primary px-3.5 py-2 text-[15px] font-bold text-white no-underline"
+                  : "flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-text-dark no-underline hover:bg-violet-soft hover:text-primary"
+              }
+            >
+              <svg {...iconProps}>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <span className="truncate">{dict.volunteers.myShiftsLink}</span>
+            </Link>
+
+            {isPlatformAdmin && (
+              <Link
+                href={`${dashBase}/admin`}
+                onClick={onNavigate}
+                aria-current={isActive(`${dashBase}/admin`) ? "page" : undefined}
+                className={
+                  isActive(`${dashBase}/admin`)
+                    ? "flex min-h-[44px] items-center gap-3 rounded-[12px] bg-primary px-3.5 py-2 text-[15px] font-bold text-white no-underline"
+                    : "flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-text-dark no-underline hover:bg-violet-soft hover:text-primary"
+                }
+              >
+                <svg {...iconProps}>
+                  <path d="M12 3 4 7v6c0 5 3.5 7.5 8 8 4.5-.5 8-3 8-8V7l-8-4z" />
+                </svg>
+                <span className="truncate">{dict.admin.open}</span>
+              </Link>
+            )}
+
+            {activeFair && activeFair.status !== "draft" && (
+              <Link
+                href={`/${locale}/fairs/${activeFair.slug}`}
+                onClick={onNavigate}
+                className="flex min-h-[44px] items-center gap-3 rounded-[12px] px-3.5 py-2 text-[15px] font-semibold text-primary no-underline hover:bg-secondary-light"
+              >
+                <svg {...iconProps}>
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                <span className="truncate">{dict.dashboard.viewPublicPage}</span>
+              </Link>
+            )}
+          </div>
+        </div>
 
         {logoutSlot && <div className="pt-2">{logoutSlot}</div>}
       </div>

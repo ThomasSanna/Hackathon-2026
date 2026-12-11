@@ -12,6 +12,7 @@ import {
   type MapZoneOverlay,
   OsmCanvas,
 } from "@/components/map/osm-canvas";
+import { usePolygonDraft } from "@/components/map/use-polygon-draft";
 import { Button } from "@/components/ui/button";
 import { CheckboxField, Fieldset, SelectField, TextField } from "@/components/ui/fields";
 import type { ActionState } from "@/lib/api/errors";
@@ -80,7 +81,8 @@ export function MapEditor({
   const [editingZone, setEditingZone] = useState<Schemas["ZoneRead"] | null>(null);
   const [zoneType, setZoneType] = useState<Schemas["ZoneType"]>("stands");
   const [zoneGeom, setZoneGeom] = useState<MapGeometry | null>(null);
-  const [polygonDraft, setPolygonDraft] = useState<LatLngTuple[]>([]);
+  const polygon = usePolygonDraft(setZoneGeom);
+  const polygonDraft = polygon.points;
 
   const [editingStand, setEditingStand] = useState<Schemas["StandRead"] | null>(null);
   const [standGeom, setStandGeom] = useState<MapGeometry | null>(null);
@@ -154,10 +156,10 @@ export function MapEditor({
     const parsed = parseGeometry(zone.map_geometry);
     setZoneGeom(parsed);
     if (parsed?.type === "polygon") {
-      setPolygonDraft(parsed.points);
+      polygon.reset(parsed.points);
       setEditorMode("zone-polygon");
     } else {
-      setPolygonDraft([]);
+      polygon.reset();
       setEditorMode("zone-rect");
     }
   }
@@ -173,7 +175,12 @@ export function MapEditor({
     setEditingZone(null);
     setZoneType("stands");
     setZoneGeom(null);
-    setPolygonDraft([]);
+    polygon.reset();
+  }
+
+  function changeMode(mode: EditorMode) {
+    setEditorMode(mode);
+    polygon.deselect();
   }
 
   function resetStandForm() {
@@ -213,28 +220,28 @@ export function MapEditor({
           <Button
             type="button"
             variant={editorMode === "inspect" ? "primary" : "secondary"}
-            onClick={() => setEditorMode("inspect")}
+            onClick={() => changeMode("inspect")}
           >
             {t.mapModeInspect}
           </Button>
           <Button
             type="button"
             variant={editorMode === "zone-polygon" ? "primary" : "secondary"}
-            onClick={() => setEditorMode("zone-polygon")}
+            onClick={() => changeMode("zone-polygon")}
           >
             {t.mapModeDrawPolygon}
           </Button>
           <Button
             type="button"
             variant={editorMode === "zone-rect" ? "primary" : "secondary"}
-            onClick={() => setEditorMode("zone-rect")}
+            onClick={() => changeMode("zone-rect")}
           >
             {t.mapModeDrawZone}
           </Button>
           <Button
             type="button"
             variant={editorMode === "stand" ? "primary" : "secondary"}
-            onClick={() => setEditorMode("stand")}
+            onClick={() => changeMode("stand")}
           >
             {t.mapModePlaceStand}
           </Button>
@@ -243,7 +250,11 @@ export function MapEditor({
         <p aria-live="polite" className="text-base font-medium text-text-dark">
           {editorMode === "zone-rect" && (zoneGeom ? t.mapGeometrySet : t.mapDrawHintFirst)}
           {editorMode === "zone-polygon" &&
-            fill(t.mapDrawPolygonHint, { count: polygonDraft.length })}
+            (polygon.selectedVertex !== null
+              ? fill(t.mapVertexSelected, { index: polygon.selectedVertex + 1 })
+              : polygonDraft.length >= 3
+                ? t.mapPolygonEditHint
+                : fill(t.mapDrawPolygonHint, { count: polygonDraft.length }))}
           {editorMode === "stand" && (standGeom ? t.mapGeometrySet : t.mapPlaceStandHint)}
           {editorMode === "inspect" && t.mapEditorIntro}
         </p>
@@ -265,6 +276,8 @@ export function MapEditor({
           mode={interactionMode}
           draftRect={editorMode === "zone-rect" ? draftRect : null}
           draftPolygon={draftPolygon}
+          selectedVertex={polygon.selectedVertex}
+          vertexLabelTemplate={t.mapVertexLabel}
           draftPoint={editorMode === "stand" ? draftPoint : null}
           onSelectZone={(id) => {
             const found = siteZones.find((z) => z.id === id);
@@ -275,16 +288,12 @@ export function MapEditor({
             if (found) selectStandForEdit(found);
           }}
           onDrawRect={(bounds) => {
-            setPolygonDraft([]);
+            polygon.reset();
             setZoneGeom({ type: "rect", bounds });
           }}
-          onAddPolygonPoint={(pt) => {
-            const next = [...polygonDraft, pt];
-            setPolygonDraft(next);
-            if (next.length >= 3) {
-              setZoneGeom({ type: "polygon", points: next });
-            }
-          }}
+          onAddPolygonPoint={polygon.clickAt}
+          onSelectVertex={polygon.selectVertex}
+          onMoveVertex={polygon.moveVertex}
           onPickPoint={([lat, lng]) => setStandGeom({ type: "point", lat, lng })}
         />
       </div>
@@ -368,27 +377,17 @@ export function MapEditor({
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary-light/60 p-3 text-base">
                   <span>{zoneGeom ? t.mapGeometrySet : fill(t.mapDrawPolygonHint, { count: polygonDraft.length })}</span>
                   <div className="flex flex-wrap gap-2">
+                    {polygon.selectedVertex !== null && (
+                      <Button type="button" variant="secondary" onClick={polygon.removeSelected}>
+                        {t.mapDeleteVertex}
+                      </Button>
+                    )}
                     {polygonDraft.length > 0 && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => {
-                          const next = polygonDraft.slice(0, -1);
-                          setPolygonDraft(next);
-                          setZoneGeom(next.length >= 3 ? { type: "polygon", points: next } : null);
-                        }}
-                      >
+                      <Button type="button" variant="secondary" onClick={polygon.undo}>
                         {t.mapUndoPoint}
                       </Button>
                     )}
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => {
-                        setPolygonDraft([]);
-                        setZoneGeom(null);
-                      }}
-                    >
+                    <Button type="button" variant="secondary" onClick={polygon.clear}>
                       {t.mapGeometryClear}
                     </Button>
                   </div>

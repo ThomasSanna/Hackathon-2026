@@ -15,6 +15,7 @@ import type {
   MapStandOverlay,
   MapZoneOverlay,
 } from "@/components/map/osm-canvas";
+import { fill } from "@/lib/i18n/format";
 import {
   type BoundsTuple,
   type LatLngTuple,
@@ -22,6 +23,9 @@ import {
   geometryPoints,
   zoneColors,
 } from "@/lib/map-geometry";
+
+// Screen distance an arrow key moves a polygon vertex: visible at any zoom, fine enough to adjust.
+const VERTEX_NUDGE_PX = 6;
 
 type ClusterItem<T> = { pos: LatLngTuple; data: T };
 type ClusterGroup<T> = { center: LatLngTuple; items: ClusterItem<T>[] };
@@ -324,12 +328,21 @@ export function renderFestivalPlanLayer({
 
 export function renderDraftLayer(
   leaflet: typeof L,
+  map: L.Map,
   group: L.LayerGroup,
   mode: InteractionMode,
   draftPoint: LatLngTuple | null,
   firstCorner: LatLngTuple | null,
   draftRect: BoundsTuple | null,
   draftPolygon: LatLngTuple[] | null,
+  vertices: {
+    selected: number | null;
+    /** Vertex that had keyboard focus before the redraw, to focus again. */
+    focusIndex: number | null;
+    labelTemplate?: string;
+    onSelect: (index: number) => void;
+    onMove: (index: number, point: LatLngTuple) => void;
+  },
 ) {
   if (draftPoint) {
     leaflet
@@ -365,17 +378,21 @@ export function renderDraftLayer(
       .addTo(group);
   }
   if (draftPolygon && draftPolygon.length > 0) {
-    for (const pt of draftPolygon) {
-      leaflet
-        .circleMarker(pt, {
-          radius: 6,
-          color: "#5A3378",
-          fillColor: "#D5B57B",
-          fillOpacity: 0.95,
-          weight: 2,
-        })
-        .addTo(group);
-    }
+    draftPolygon.forEach((pt, index) => {
+      if (mode !== "draw-polygon") {
+        leaflet
+          .circleMarker(pt, {
+            radius: 6,
+            color: "#5A3378",
+            fillColor: "#D5B57B",
+            fillOpacity: 0.95,
+            weight: 2,
+          })
+          .addTo(group);
+        return;
+      }
+      renderPolygonVertex(leaflet, map, group, pt, index, vertices);
+    });
     if (draftPolygon.length >= 3) {
       leaflet
         .polygon(draftPolygon, {
@@ -390,4 +407,64 @@ export function renderDraftLayer(
       leaflet.polyline(draftPolygon, { color: "#5A3378", weight: 3, dashArray: "6 6" }).addTo(group);
     }
   }
+}
+
+const vertexNudgePx: Record<string, [number, number]> = {
+  ArrowUp: [0, -VERTEX_NUDGE_PX],
+  ArrowDown: [0, VERTEX_NUDGE_PX],
+  ArrowLeft: [-VERTEX_NUDGE_PX, 0],
+  ArrowRight: [VERTEX_NUDGE_PX, 0],
+};
+
+function roundLatLng({ lat, lng }: L.LatLng): LatLngTuple {
+  return [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
+}
+
+/**
+ * Numbered vertex of the zone being drawn. Mouse: drag it, or click it then click the map.
+ * Keyboard: Enter or Space selects it, arrow keys move it (Leaflet only makes it focusable).
+ */
+function renderPolygonVertex(
+  leaflet: typeof L,
+  map: L.Map,
+  group: L.LayerGroup,
+  point: LatLngTuple,
+  index: number,
+  vertices: Parameters<typeof renderDraftLayer>[8],
+) {
+  const isSelected = vertices.selected === index;
+  const size = isSelected ? 30 : 24;
+  const icon = leaflet.divIcon({
+    className: "",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${isSelected ? "#5A3378" : "#D5B57B"};color:${isSelected ? "#FFFFFF" : "#000000"};border:${isSelected ? "3px solid #000000" : "2px solid #5A3378"};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;box-shadow:0 2px 5px rgba(0,0,0,.3);cursor:grab;">${index + 1}</div>`,
+  });
+  const label = vertices.labelTemplate ? fill(vertices.labelTemplate, { index: index + 1 }) : "";
+  const marker = leaflet
+    .marker(point, { icon, draggable: true, keyboard: true, title: label, zIndexOffset: 1000 })
+    .on("click", (ev) => {
+      leaflet.DomEvent.stopPropagation(ev);
+      vertices.onSelect(index);
+    })
+    .on("dragend", () => vertices.onMove(index, roundLatLng(marker.getLatLng())))
+    .addTo(group);
+  const element = marker.getElement();
+  if (!element) return;
+  element.setAttribute("data-polygon-vertex", String(index));
+  if (label) element.setAttribute("aria-label", label);
+  element.setAttribute("aria-pressed", String(isSelected));
+  element.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      vertices.onSelect(index);
+      return;
+    }
+    const nudge = vertexNudgePx[event.key];
+    if (!nudge) return;
+    event.preventDefault();
+    const target = map.latLngToContainerPoint(point).add(leaflet.point(nudge));
+    vertices.onMove(index, roundLatLng(map.containerPointToLatLng(target)));
+  });
+  if (vertices.focusIndex === index) element.focus({ preventScroll: true });
 }
