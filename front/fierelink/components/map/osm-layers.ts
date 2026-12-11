@@ -61,6 +61,14 @@ function clusterByPixels<T>(
   }));
 }
 
+/** Accessible name of a group marker (several places drawn as one badge), in the page's language. */
+function clusterTitle(count: number): string {
+  const lang = typeof document === "undefined" ? "fr" : document.documentElement.lang;
+  if (lang === "en") return `${count} places, zoom in`;
+  if (lang === "it") return `${count} luoghi, ingrandisci`;
+  return `${count} lieux, agrandir`;
+}
+
 export function renderFairsLayer(
   leaflet: typeof L,
   map: L.Map,
@@ -84,7 +92,7 @@ export function renderFairsLayer(
         html: fairPillHtml(fair.label, Boolean(fair.isCurrent)),
       });
       leaflet
-        .marker(fair.position, { icon })
+        .marker(fair.position, { icon, title: fair.label })
         .on("click", () => {
           if (fair.isCurrent && onSelectFair) {
             onSelectFair(fair.slug);
@@ -103,7 +111,7 @@ export function renderFairsLayer(
         html: clusterBadgeHtml(cluster.items.length),
       });
       leaflet
-        .marker(cluster.center, { icon })
+        .marker(cluster.center, { icon, title: clusterTitle(cluster.items.length) })
         .on("click", () => map.flyTo(cluster.center, Math.min(currentZoom + 2, 13)))
         .addTo(group);
     }
@@ -138,7 +146,7 @@ export function renderSitesLayer(
       html: sitePillHtml(site.label, site.subtitle),
     });
     leaflet
-      .marker(site.position, { icon })
+      .marker(site.position, { icon, title: site.label })
       .on("click", () => {
         onSelectSite?.(site.id);
         map.flyTo(site.position, 17, { duration: 0.6 });
@@ -196,7 +204,7 @@ export function renderFestivalPlanLayer({
         iconAnchor: [55, 20],
         html: sitePillHtml(site.label, site.subtitle),
       });
-      leaflet.marker(site.position, { icon }).addTo(group);
+      leaflet.marker(site.position, { icon, title: site.label, keyboard: false }).addTo(group);
     }
   }
 
@@ -248,7 +256,7 @@ export function renderFestivalPlanLayer({
         html: zoneBadgeHtml(zone.type, style.stroke, isSelected, showCount),
       });
       leaflet
-        .marker(cluster.center, { icon, interactive: isInspectMode() })
+        .marker(cluster.center, { icon, title: zone.label, interactive: isInspectMode(), keyboard: isInspectMode() })
         .bindTooltip(escapeHtml(zone.label), { direction: "top", offset: [0, -16] })
         .on("click", (ev) => {
           if (isInspectMode()) {
@@ -265,7 +273,7 @@ export function renderFestivalPlanLayer({
         html: clusterBadgeHtml(cluster.items.length),
       });
       leaflet
-        .marker(cluster.center, { icon })
+        .marker(cluster.center, { icon, title: clusterTitle(cluster.items.length) })
         .on("click", () => map.flyTo(cluster.center, Math.min(currentZoom + 2, 18)))
         .addTo(group);
     }
@@ -289,7 +297,7 @@ export function renderFestivalPlanLayer({
           html: `<div style="min-width:42px;height:26px;padding:0 6px;border-radius:9999px;background:${tone.bg};color:${tone.fg};border:${isSelected ? "3px solid #000000" : `2px solid ${tone.border}`};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11.5px;box-shadow:0 2px 5px rgba(0,0,0,.28);white-space:nowrap;">${escapeHtml(stand.number)}</div>`,
         });
         leaflet
-          .marker(cluster.center, { icon })
+          .marker(cluster.center, { icon, title: `${stand.number} ${stand.label}` })
           .bindTooltip(escapeHtml(stand.label), { direction: "top" })
           .on("click", (ev) => {
             if (isInspectMode()) {
@@ -306,7 +314,7 @@ export function renderFestivalPlanLayer({
           html: clusterBadgeHtml(cluster.items.length, "#5A3378"),
         });
         leaflet
-          .marker(cluster.center, { icon })
+          .marker(cluster.center, { icon, title: clusterTitle(cluster.items.length) })
           .on("click", () => map.flyTo(cluster.center, Math.min(currentZoom + 2, 19)))
           .addTo(group);
       }

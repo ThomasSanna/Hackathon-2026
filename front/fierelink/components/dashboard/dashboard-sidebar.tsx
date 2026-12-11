@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { LegalLinks } from "@/components/legal-links";
 import type { DashboardFairNavItem } from "@/lib/dashboard-nav-data";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -354,6 +355,7 @@ export function DashboardSidebar({
 
         {logoutSlot && <div className="pt-2">{logoutSlot}</div>}
       </div>
+      <LegalLinks locale={locale} dict={dict} className="mt-4 flex-col items-start gap-y-0 border-t border-track px-3 pt-3 text-sm" />
     </nav>
   );
 }

@@ -48,61 +48,63 @@ async function PrintableSchedule({ params }: Props) {
           <h3 id={`print-${day}`} className="mb-3 text-xl font-bold text-text-dark">
             {formatDate(day, locale)}
           </h3>
-          <table className="w-full border-collapse text-left text-base">
-            <caption className="sr-only">{`${t.printTitle} – ${formatDate(day, locale)}`}</caption>
-            <thead>
-              <tr className="border-b-2 border-text-dark">
-                <th scope="col" className="p-2">{t.when}</th>
-                <th scope="col" className="p-2">{t.shiftColumn}</th>
-                <th scope="col" className="p-2">{t.people}</th>
-                <th scope="col" className="p-2">{t.contactPerson}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shifts.map((shift) => {
-                const people = shift.assignments.filter(
-                  (item) => item.status !== "declined" && item.status !== "no_show",
-                );
-                const place = shiftPlace(shift, locale);
-                return (
-                  <tr key={shift.id} className="break-inside-avoid border-b border-text-body align-top">
-                    <td className="p-2 whitespace-nowrap">{timeRange(shift, locale, t)}</td>
-                    <th scope="row" className="p-2 font-semibold">
-                      {localized(shift.title, locale)}
-                      {place && <span className="block font-normal">{place}</span>}
-                      {shift.required_skill_label && (
-                        <span className="block font-normal">
-                          {`${t.requiredSkill} : ${localized(shift.required_skill_label, locale)}`}
+          <div role="region" aria-labelledby={`print-${day}`} tabIndex={0} className="overflow-x-auto print:overflow-visible">
+            <table className="w-full border-collapse text-left text-base">
+              <caption className="sr-only">{`${t.printTitle} – ${formatDate(day, locale)}`}</caption>
+              <thead>
+                <tr className="border-b-2 border-text-dark">
+                  <th scope="col" className="p-2">{t.when}</th>
+                  <th scope="col" className="p-2">{t.shiftColumn}</th>
+                  <th scope="col" className="p-2">{t.people}</th>
+                  <th scope="col" className="p-2">{t.contactPerson}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shifts.map((shift) => {
+                  const people = shift.assignments.filter(
+                    (item) => item.status !== "declined" && item.status !== "no_show",
+                  );
+                  const place = shiftPlace(shift, locale);
+                  return (
+                    <tr key={shift.id} className="break-inside-avoid border-b border-text-body align-top">
+                      <td className="p-2 whitespace-nowrap">{timeRange(shift, locale, t)}</td>
+                      <th scope="row" className="p-2 font-semibold">
+                        {localized(shift.title, locale)}
+                        {place && <span className="block font-normal">{place}</span>}
+                        {shift.required_skill_label && (
+                          <span className="block font-normal">
+                            {`${t.requiredSkill} : ${localized(shift.required_skill_label, locale)}`}
+                          </span>
+                        )}
+                      </th>
+                      <td className="p-2">
+                        <ul>
+                          {people.map((person) => (
+                            <li key={person.id}>
+                              {person.full_name}
+                              {person.phone && ` · ${person.phone}`}
+                            </li>
+                          ))}
+                          {Array.from({ length: shift.missing_count }, (_, index) => (
+                            <li key={`missing-${index}`} className="font-semibold">
+                              {`${t.printToFill} : ________________`}
+                            </li>
+                          ))}
+                        </ul>
+                        <span className="sr-only">
+                          {fill(t.headcount, { active: shift.active_count, required: shift.required_count })}
                         </span>
-                      )}
-                    </th>
-                    <td className="p-2">
-                      <ul>
-                        {people.map((person) => (
-                          <li key={person.id}>
-                            {person.full_name}
-                            {person.phone && ` · ${person.phone}`}
-                          </li>
-                        ))}
-                        {Array.from({ length: shift.missing_count }, (_, index) => (
-                          <li key={`missing-${index}`} className="font-semibold">
-                            {`${t.printToFill} : ________________`}
-                          </li>
-                        ))}
-                      </ul>
-                      <span className="sr-only">
-                        {fill(t.headcount, { active: shift.active_count, required: shift.required_count })}
-                      </span>
-                    </td>
-                    <td className="p-2">
-                      {shift.contact_name}
-                      {shift.contact_phone && <span className="block">{shift.contact_phone}</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td className="p-2">
+                        {shift.contact_name}
+                        {shift.contact_phone && <span className="block">{shift.contact_phone}</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       ))}
     </>

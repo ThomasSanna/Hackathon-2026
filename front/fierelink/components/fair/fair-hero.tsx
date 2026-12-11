@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AccessibilityPanel } from "@/components/a11y/accessibility-panel";
 import { BuntingGarland } from "@/components/fair/bunting-garland";
 import { LanguageLinks, LanguageSwitcher } from "@/components/language-switcher";
 import type { Schemas } from "@/lib/api/types";
@@ -115,7 +114,6 @@ export function FairHero({
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <AccessibilityPanel locale={locale} t={dict.a11y} />
           <Suspense fallback={<LanguageLinks label={dict.layout.language} current={locale} />}>
             <LanguageSwitcher label={dict.layout.language} current={locale} />
           </Suspense>

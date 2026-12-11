@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, Suspense, useMemo, useState } from "react";
 
-import { AccessibilityPanel } from "@/components/a11y/accessibility-panel";
 import { StatusBadge } from "@/components/dashboard/shell";
 import { FairCard, FairDates } from "@/components/fair-card";
 import { MobileHomeSheet } from "@/components/home/mobile-home-sheet";
@@ -216,7 +215,7 @@ export function FairsOverviewMap({
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Effacer"
+                aria-label={dict.home.clearSearch}
                 className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-bg-surface text-sm font-bold text-text-dark"
               >
                 ✕
@@ -247,7 +246,6 @@ export function FairsOverviewMap({
 
           {/* Mobile compact Comfort & Language pills tucked neatly top-left below mist */}
           <div className="absolute left-3 top-2 z-[440] flex items-center gap-1.5 md:hidden">
-            <AccessibilityPanel locale={locale} t={dict.a11y} tone="light" />
             <Suspense
               fallback={<LanguageLinks label={dict.layout.language} current={locale} tone="light" />}
             >
@@ -285,7 +283,7 @@ export function FairsOverviewMap({
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Effacer"
+                  aria-label={dict.home.clearSearch}
                   className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-bg-surface text-sm font-bold text-text-dark"
                 >
                   ✕
@@ -340,7 +338,6 @@ export function FairsOverviewMap({
                   : fill(dict.home.upcomingCount, { count: filteredFairs.length })}
               </h1>
               <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <AccessibilityPanel locale={locale} t={dict.a11y} tone="light" />
                 <Suspense
                   fallback={
                     <LanguageLinks label={dict.layout.language} current={locale} tone="light" />

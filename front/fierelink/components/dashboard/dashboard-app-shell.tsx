@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, Suspense, useState } from "react";
 
-import { AccessibilityPanel } from "@/components/a11y/accessibility-panel";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { TextSizeQuickBar } from "@/components/dashboard/text-size-quick-bar";
 import { VolunteerAlertsWatcher } from "@/components/dashboard/volunteer-alerts-watcher";
@@ -125,7 +124,6 @@ export function DashboardAppShell({
 
           <div className="flex flex-wrap items-center gap-2.5">
             <TextSizeQuickBar label={locale === "en" ? "Text" : locale === "it" ? "Testo" : "Texte"} />
-            <AccessibilityPanel locale={locale} t={dict.a11y} tone="light" />
             <Suspense
               fallback={<LanguageLinks label={dict.layout.language} current={locale} tone="light" />}
             >

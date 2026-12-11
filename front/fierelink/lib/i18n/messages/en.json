@@ -20,34 +20,6 @@
     "navPitchExhibitors": "Exhibitors",
     "navMoreModules": "More tools"
   },
-  "a11y": {
-    "button": "Comfort & View",
-    "title": "Reading & Visual Comfort",
-    "intro": "Adjust display settings to your needs. Saved automatically on this device.",
-    "close": "Close",
-    "textSize": "Text size",
-    "sizeNormal": "Normal",
-    "sizeLarge": "Large (+20%)",
-    "sizeXLarge": "Extra large (+40%)",
-    "dyslexia": "Dyslexia-friendly reading",
-    "dyslexiaHint": "Wider letters, words and line spacing.",
-    "dyslexiaOn": "Enabled",
-    "dyslexiaOff": "Disabled",
-    "colorblind": "Colorblindness filters",
-    "cbNone": "Standard",
-    "cbProtanopia": "Protanopia (red)",
-    "cbDeuteranopia": "Deuteranopia (green)",
-    "cbTritanopia": "Tritanopia (blue)",
-    "contrast": "Contrast",
-    "contrastNormal": "Standard",
-    "contrastDark": "Black & Gold",
-    "contrastLight": "White & Black borders",
-    "speech": "Read aloud",
-    "speechStart": "Read this page",
-    "speechStop": "Stop reading",
-    "speechUnsupported": "Speech synthesis is not available in this browser.",
-    "reset": "Reset"
-  },
   "common": {
     "loading": "Loading…",
     "sending": "Sending…",
@@ -132,6 +104,7 @@
     "viewList": "List",
     "searchPlaceholder": "A fair, a village…",
     "searchLabel": "Search for a fair or village",
+    "clearSearch": "Clear search",
     "upcomingCount": "{count} upcoming fairs",
     "upcomingCountOne": "1 upcoming fair",
     "noSearchResults": "No fairs match your search."
@@ -264,5 +237,40 @@
   "privacy": {
     "title": "Personal data & privacy",
     "intro": "FiereLink only collects the information strictly needed to organize village fairs."
+  },
+  "sitemap": {
+    "title": "Site map",
+    "intro": "Every public page of FiereLink, and the way into your space.",
+    "publicTitle": "Fairs",
+    "accountTitle": "Your space",
+    "login": "Log in",
+    "infoTitle": "Information"
+  },
+  "accessibility": {
+    "title": "Accessibility statement",
+    "mention": "Accessibility",
+    "status_full": "fully compliant",
+    "status_partial": "partially compliant",
+    "status_none": "not compliant",
+    "intro": "FiereLink is committed to making its service accessible, in accordance with article 47 of French law no. 2005-102 of 11 February 2005.",
+    "scope": "This accessibility statement applies to the FiereLink website (French version).",
+    "stateTitle": "Compliance status",
+    "state": "FiereLink is {status} with the French accessibility standard RGAA version 4.1.2, because of the non-compliances listed below.",
+    "resultsTitle": "Test results",
+    "results": "The internal audit carried out on {date} shows that {rate}% of the applicable RGAA 4.1.2 criteria are met ({met} criteria out of {applicable}).",
+    "method": "Method: automated testing of {pages} pages with axe-core (WCAG 2.1 A and AA rules) under four profiles (visitor, administrator, organiser, volunteer), keyboard checks, checks at 320 px wide and with increased text spacing, and code review. No screen reader testing has been done yet: some issues may remain.",
+    "issuesTitle": "Non-accessible content",
+    "issue_lang": "Criterion 8.7: in the English, Italian and Corsican versions, some texts remain in French without the change of language being indicated (the Corsican version shows French for any untranslated text).",
+    "issue_dashboard": "Criterion 8.7: in the organiser space, some labels are written in French whatever the chosen language.",
+    "issue_map": "Panning and zooming the interactive map requires a mouse or touch; the list of places next to it gives access to the same information.",
+    "issue_srtest": "User journeys have not yet been checked with a screen reader (NVDA, JAWS, VoiceOver).",
+    "setupTitle": "Preparation of this statement",
+    "setup": "This statement was prepared on {date}. Technologies used: HTML, CSS, JavaScript, WAI-ARIA. Test environment: Chromium, axe-core 4.14.1.",
+    "pagesTitle": "Pages checked",
+    "pages": "Home, fair pages, exhibitor registration, booking, partnership, survey, login, invitation, personal data, and every page of the organiser, administrator and volunteer space.",
+    "contactTitle": "Feedback and contact",
+    "contact": "If you cannot access a content or a service, contact the organiser of the fair concerned to be directed to an accessible alternative or to get the content in another form.",
+    "remedyTitle": "Remedies",
+    "remedy": "If you report an accessibility issue that prevents you from accessing a content or feature and do not get a satisfactory answer, you can write to the French Defender of Rights (online form on defenseurdesdroits.fr), contact their delegate in your region, or write free of charge to: Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07."
   }
 }

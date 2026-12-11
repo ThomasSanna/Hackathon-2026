@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { FairHero } from "@/components/fair/fair-hero";
@@ -9,6 +8,7 @@ import { FairProgressSection } from "@/components/fair/fair-progress-section";
 import { FairQuickCards } from "@/components/fair/fair-quick-cards";
 import { FairVenueBanner } from "@/components/fair/fair-venue-banner";
 import { FairPracticalInfo } from "@/components/fair-practical-info";
+import { LegalLinks } from "@/components/legal-links";
 import { FairProgram } from "@/components/fair-program";
 import { PublicFairMap } from "@/components/map/public-fair-map";
 import { ShareButtons } from "@/components/share-buttons";
@@ -280,12 +280,7 @@ async function FairDetail({ params }: Props) {
       <footer className="mx-auto mt-14 max-w-[1280px] border-t border-track px-5 pb-7 pt-5 text-[15px] text-text-body sm:px-10 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="m-0 max-w-[78ch]">{dict.fair.photoCredits}</p>
-          <Link
-            href={`/${locale}/privacy`}
-            className="inline-flex min-h-[44px] items-center font-bold text-primary underline hover:text-primary-deep"
-          >
-            {dict.layout.privacy}
-          </Link>
+          <LegalLinks locale={locale} dict={dict} />
         </div>
       </footer>
     </div>

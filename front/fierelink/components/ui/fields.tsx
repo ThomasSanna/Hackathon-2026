@@ -172,7 +172,7 @@ export function CheckboxField({
 /** A group of related fields on a warm editorial surface, announced with its title. */
 export function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-6 rounded-[20px] border border-track bg-bg-main p-6 shadow-[0_6px_20px_rgba(60,30,10,0.06)]">
+    <fieldset className="min-w-0 space-y-6 rounded-[20px] border border-track bg-bg-main p-6 shadow-[0_6px_20px_rgba(60,30,10,0.06)]">
       <legend className="disp rounded-[10px] bg-violet-soft px-3.5 py-1 text-lg font-extrabold text-primary">
         {legend}
       </legend>
