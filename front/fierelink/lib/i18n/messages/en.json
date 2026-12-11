@@ -242,6 +242,8 @@
   },
   "dashboard": {
     "title": "Dashboard",
+    "navMoreActions": "Show more actions",
+    "navLessActions": "Hide other actions",
     "hello": "Hello, {name}",
     "logout": "Sign out",
     "organizations": "Your associations",

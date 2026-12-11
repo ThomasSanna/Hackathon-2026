@@ -212,6 +212,18 @@ async function Members({ params }: Props) {
   return (
     <>
       {/* The association layout already shows the way back, its name and its tabs. */}
+      <DashboardSection id="invite" title={t.inviteTitle}>
+        <InviteForm
+          action={createInvitation.bind(null, id)}
+          locale={locale}
+          organizationName={organization.name}
+          roles={roles}
+          t={t}
+          common={dict.common}
+          errors={dict.errors}
+        />
+      </DashboardSection>
+
       <DashboardSection id="members-list" title={fill(t.membersTitle, { name: organization.name })} intro={t.roleHint}>
         {members.length === 0 ? (
           <EmptyState message={t.noMembers} />
@@ -224,18 +236,6 @@ async function Members({ params }: Props) {
             rowKey={(member) => member.membership_id}
           />
         )}
-      </DashboardSection>
-
-      <DashboardSection id="invite" title={t.inviteTitle}>
-        <InviteForm
-          action={createInvitation.bind(null, id)}
-          locale={locale}
-          organizationName={organization.name}
-          roles={roles}
-          t={t}
-          common={dict.common}
-          errors={dict.errors}
-        />
       </DashboardSection>
 
       <DashboardSection id="invitations" title={t.invitationsTitle}>
