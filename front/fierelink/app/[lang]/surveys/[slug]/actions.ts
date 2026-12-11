@@ -3,7 +3,7 @@
 import { api } from "@/lib/api/client";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
-import { defaultLocale, isLocale } from "@/lib/i18n/config";
+import { toApiLocale } from "@/lib/i18n/config";
 import { surveyChannels } from "@/lib/enums";
 
 export async function sendSurvey(
@@ -18,7 +18,7 @@ export async function sendSurvey(
   const { error, response } = await api.POST("/api/v1/public/surveys/{slug}/responses", {
     params: { path: { slug } },
     body: {
-      locale: isLocale(locale) ? locale : defaultLocale,
+      locale: toApiLocale(locale),
       channel: surveyChannels.find((known) => known === channel) ?? "link",
       answers,
       fax_number: faxNumber,

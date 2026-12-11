@@ -126,7 +126,7 @@ async function Report({ params, searchParams }: Props) {
               inputMode="decimal"
               defaultValue={rate ?? volunteers.hourly_rate}
               aria-describedby="hourly-rate-hint"
-              className="mt-2 min-h-12 w-40 rounded-lg border-2 border-text-dark px-3 text-lg"
+              className="mt-2 min-h-[52px] w-44 rounded-[12px] border border-[#D4C7B5] bg-bg-main px-4 text-lg text-text-dark focus:border-primary"
             />
           </div>
           <Button type="submit" variant="secondary">

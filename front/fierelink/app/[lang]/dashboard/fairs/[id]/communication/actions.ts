@@ -72,6 +72,35 @@ export async function deleteAnnouncement(announcementId: string): Promise<Action
   return success;
 }
 
+/** One-click urgent call to volunteers: creates and publishes immediately with audience=organizers. */
+export async function sendUrgentVolunteerCall(
+  fairId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const headers = await authHeaders();
+  if (!headers) return errorState("not_authenticated");
+  const title = text(form, "title");
+  const body = text(form, "body");
+  const errors: Record<string, string> = {};
+  if (!title) errors.title = "missing";
+  if (!body) errors.body = "missing";
+  if (Object.keys(errors).length > 0) return errorState("invalid", errors);
+  const { error, response } = await api.POST("/api/v1/fairs/{parent_id}/announcements", {
+    headers,
+    params: { path: { parent_id: fairId } },
+    body: {
+      title: { fr: title! },
+      body: { fr: body! },
+      audience: "organizers",
+      published_at: new Date().toISOString(),
+    },
+  });
+  if (!response.ok) return toErrorState(response.status, error);
+  refresh();
+  return success;
+}
+
 /** Create a local offer when `offerId` is null, update it otherwise. */
 export async function saveLocalOffer(
   organizationId: string,

@@ -2,12 +2,18 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import COORDINATE, EMAIL, PHONE, Entity, enum_column
-from app.models.enums import AnnouncementAudience, BookingStatus, Locale, LocalOfferType
+from app.models.enums import (
+    AnnouncementAudience,
+    AnnouncementResponseStatus,
+    BookingStatus,
+    Locale,
+    LocalOfferType,
+)
 from app.models.mixins import AccessLinkMixin, access_link_check
 
 
@@ -51,6 +57,24 @@ class Announcement(Entity):
     )
     # Null: draft, not visible yet.
     published_at: Mapped[datetime | None]
+
+
+class AnnouncementResponse(Entity):
+    __tablename__ = "announcement_responses"
+
+    announcement_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("announcements.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[AnnouncementResponseStatus] = enum_column(
+        AnnouncementResponseStatus, "status"
+    )
+
+    __table_args__ = (
+        UniqueConstraint("announcement_id", "user_id", name="uq_announcement_responses_user"),
+    )
 
 
 class VisitorBooking(AccessLinkMixin, Entity):

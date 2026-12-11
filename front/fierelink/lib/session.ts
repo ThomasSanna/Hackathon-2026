@@ -5,13 +5,15 @@ import { notFound, redirect } from "next/navigation";
 
 import { api } from "./api/client";
 import type { Locale } from "./i18n/config";
+import { PUBLIC_APP_URL } from "./public-url";
 
 const SESSION_COOKIE = "fl_session";
 
 export const secureCookie = {
   httpOnly: true,
   sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
+  // Only enforce Secure when served over HTTPS (allows local HTTP Docker on localhost/LAN).
+  secure: process.env.NODE_ENV === "production" && PUBLIC_APP_URL.startsWith("https://"),
   path: "/",
 } as const;
 

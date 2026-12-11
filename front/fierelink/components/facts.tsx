@@ -5,9 +5,9 @@ export function Facts({ items }: { items: [label: string, value: ReactNode][] })
   return (
     <dl className="grid gap-4 text-lg sm:grid-cols-2">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-xl border-2 border-secondary p-4">
-          <dt className="font-semibold text-text-dark">{label}</dt>
-          <dd className="mt-1 break-words">{value}</dd>
+        <div key={label} className="rounded-[16px] border border-track bg-bg-surface p-4">
+          <dt className="text-base font-bold text-text-body">{label}</dt>
+          <dd className="mt-1 break-words font-semibold text-text-dark">{value}</dd>
         </div>
       ))}
     </dl>

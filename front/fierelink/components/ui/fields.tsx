@@ -17,7 +17,7 @@ type Common = {
 };
 
 const control =
-  "mt-2 block w-full rounded-lg border-2 border-text-body bg-bg-main px-4 py-3 text-lg text-text-dark aria-invalid:border-danger";
+  "mt-2 block min-h-[52px] w-full rounded-[12px] border border-[#D4C7B5] bg-bg-main px-4 py-3 text-lg text-text-dark transition-colors focus:border-primary aria-invalid:border-2 aria-invalid:border-danger";
 
 function describedBy(id: string, hint?: string, error?: string): string | undefined {
   const ids = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean);
@@ -26,9 +26,9 @@ function describedBy(id: string, hint?: string, error?: string): string | undefi
 
 function Label({ id, label, optionalLabel }: { id: string } & Pick<Common, "label" | "optionalLabel">) {
   return (
-    <label htmlFor={id} className="block text-lg font-semibold text-text-dark">
+    <label htmlFor={id} className="block text-lg font-bold text-text-dark">
       {label}
-      {optionalLabel && <span className="font-normal"> ({optionalLabel})</span>}
+      {optionalLabel && <span className="font-normal text-text-body"> ({optionalLabel})</span>}
     </label>
   );
 }
@@ -37,12 +37,13 @@ function HintAndError({ id, hint, error }: { id: string } & Pick<Common, "hint" 
   return (
     <>
       {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-base">
+        <p id={`${id}-hint`} className="mt-1 text-base text-text-body">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-base font-semibold text-danger">
+        <p id={`${id}-error`} className="mt-1.5 text-base font-bold text-danger">
+          <span aria-hidden="true">✕ </span>
           {error}
         </p>
       )}
@@ -148,30 +149,33 @@ export function CheckboxField({
 }: Omit<Common, "optionalLabel"> & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "type">) {
   return (
     <div>
-      <div className="flex items-start gap-3">
+      <label
+        htmlFor={id}
+        className="flex min-h-[52px] cursor-pointer items-center gap-3.5 rounded-[14px] border border-track bg-bg-surface px-4 py-2.5 text-lg text-text-dark transition-colors hover:bg-violet-soft/60"
+      >
         <input
           id={id}
           name={name}
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, hint, error)}
-          className="mt-1 size-7 shrink-0 accent-primary"
+          className="size-7 shrink-0 accent-primary"
           {...input}
         />
-        <label htmlFor={id} className="text-lg text-text-dark">
-          {label}
-        </label>
-      </div>
+        <span className="font-semibold">{label}</span>
+      </label>
       <HintAndError id={id} hint={hint} error={error} />
     </div>
   );
 }
 
-/** A group of related fields, announced with its title by screen readers. */
+/** A group of related fields on a warm editorial surface, announced with its title. */
 export function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-6 rounded-xl border-2 border-secondary p-5">
-      <legend className="px-2 text-xl font-bold text-text-dark">{legend}</legend>
+    <fieldset className="space-y-6 rounded-[20px] border border-track bg-bg-main p-6 shadow-[0_6px_20px_rgba(60,30,10,0.06)]">
+      <legend className="disp rounded-[10px] bg-violet-soft px-3.5 py-1 text-lg font-extrabold text-primary">
+        {legend}
+      </legend>
       {children}
     </fieldset>
   );

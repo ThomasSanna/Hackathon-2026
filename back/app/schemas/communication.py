@@ -5,7 +5,13 @@ from typing import Annotated
 
 from pydantic import AwareDatetime, Field
 
-from app.models.enums import AnnouncementAudience, BookingStatus, Locale, LocalOfferType
+from app.models.enums import (
+    AnnouncementAudience,
+    AnnouncementResponseStatus,
+    BookingStatus,
+    Locale,
+    LocalOfferType,
+)
 from app.schemas.common import (
     Email,
     EntityRead,
@@ -17,6 +23,7 @@ from app.schemas.common import (
     LongText,
     Name,
     Phone,
+    ReadModel,
     Url,
     partial_model,
 )
@@ -68,6 +75,39 @@ class AnnouncementRead(EntityRead):
     body: dict[Locale, str]
     audience: AnnouncementAudience
     published_at: datetime | None
+
+
+class AnnouncementRespondInput(InputModel):
+    status: AnnouncementResponseStatus
+
+
+class MyAnnouncementRead(ReadModel):
+    id: uuid.UUID
+    fair_id: uuid.UUID
+    fair_name: dict[Locale, str]
+    organization_name: str
+    title: dict[Locale, str]
+    body: dict[Locale, str]
+    audience: AnnouncementAudience
+    published_at: datetime
+    my_response: AnnouncementResponseStatus | None
+    available_count: int
+    unavailable_count: int
+
+
+class AnnouncementResponseItemRead(ReadModel):
+    user_id: uuid.UUID
+    full_name: str
+    phone: str | None
+    status: AnnouncementResponseStatus
+    responded_at: datetime
+
+
+class FairAnnouncementResponsesRead(ReadModel):
+    announcement_id: uuid.UUID
+    available_count: int
+    unavailable_count: int
+    responses: list[AnnouncementResponseItemRead]
 
 
 class BookingCreate(InputModel):

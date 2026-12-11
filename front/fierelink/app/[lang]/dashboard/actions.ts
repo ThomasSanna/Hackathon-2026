@@ -7,7 +7,7 @@ import { api } from "@/lib/api/client";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
 import { registrationStatuses } from "@/lib/enums";
 import { choice, text } from "@/lib/form-data";
-import { toLocale } from "@/lib/i18n/config";
+import { toApiLocale, toLocale } from "@/lib/i18n/config";
 import { authHeaders, endSession } from "@/lib/session";
 
 export async function logout(locale: string): Promise<void> {
@@ -87,7 +87,7 @@ export async function requestMissingItems(
     {
       headers,
       params: { path: { registration_id: registrationId } },
-      body: { missing_items: missingItems, locale: toLocale(locale) },
+      body: { missing_items: missingItems, locale: toApiLocale(locale) },
     },
   );
   if (!response.ok || !data) return toErrorState(response.status, error);
@@ -124,7 +124,7 @@ export async function confirmStandForRegistration(
     {
       headers,
       params: { path: { registration_id: registrationId } },
-      body: { stand_id: standId, notify_exhibitor: true, locale: toLocale(locale) },
+      body: { stand_id: standId, notify_exhibitor: true, locale: toApiLocale(locale) },
     },
   );
   if (!response.ok || !data) return toErrorState(response.status, error);

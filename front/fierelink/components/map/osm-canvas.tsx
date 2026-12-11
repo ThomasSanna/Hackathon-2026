@@ -220,6 +220,7 @@ export function OsmCanvas({
     void init();
     return () => {
       active = false;
+      mapRef.current?.stop();
       mapRef.current?.remove();
       mapRef.current = null;
       layerGroupRef.current = null;
@@ -319,7 +320,7 @@ export function OsmCanvas({
     <div
       role="region"
       aria-label={ariaLabel}
-      className={`relative w-full overflow-hidden rounded-xl border-2 border-text-dark ${heightClass} ${
+      className={`relative w-full overflow-hidden rounded-[18px] border border-track ${heightClass} ${
         mode === "inspect" ? "" : "cursor-crosshair"
       }`}
     >

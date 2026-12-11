@@ -35,13 +35,19 @@ async function Content({ params }: Props) {
           {offers.length > 0 && (
             <section aria-labelledby="offers" className="mb-10">
               <SectionTitle id="offers">{t.offers}</SectionTitle>
-              <ul className="space-y-4">
+              <ul className="grid gap-4 md:grid-cols-2">
                 {offers.map((offer) => (
-                  <li key={offer.code} className="rounded-xl border-2 border-secondary p-5">
-                    <h3 className="text-xl font-bold text-text-dark">
-                      {localized(offer.name, locale)} · {formatMoney(offer.price, locale)}
+                  <li
+                    key={offer.code}
+                    className="rounded-[20px] border border-track bg-bg-main p-6 shadow-[0_6px_20px_rgba(60,30,10,0.06)]"
+                  >
+                    <h3 className="disp text-xl font-extrabold text-text-dark">
+                      {localized(offer.name, locale)} ·{" "}
+                      <span className="text-primary">{formatMoney(offer.price, locale)}</span>
                     </h3>
-                    {offer.benefits && <p className="mt-2 text-lg">{localized(offer.benefits, locale)}</p>}
+                    {offer.benefits && (
+                      <p className="mt-2 text-base text-text-body">{localized(offer.benefits, locale)}</p>
+                    )}
                   </li>
                 ))}
               </ul>

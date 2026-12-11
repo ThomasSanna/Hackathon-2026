@@ -15,7 +15,7 @@ import { api } from "@/lib/api/client";
 import { sendForm } from "@/lib/api/files";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
 import { choice, file, text } from "@/lib/form-data";
-import { defaultLocale, isLocale } from "@/lib/i18n/config";
+import { toApiLocale } from "@/lib/i18n/config";
 import { registrationFields } from "@/lib/registration-fields";
 
 // Same bounds and alphabet as the tokens the API issues (URL-safe base64).
@@ -120,7 +120,7 @@ export async function resendLink(locale: string, _: ActionState, form: FormData)
       kind,
       fair_slug: text(form, "fair_slug") ?? "",
       email: text(form, "email") ?? "",
-      locale: isLocale(locale) ? locale : defaultLocale,
+      locale: toApiLocale(locale),
       fax_number: text(form, "fax_number") ?? "",
     },
   });
@@ -134,7 +134,7 @@ export async function startPayment(kind: string, locale: string): Promise<Action
   if (!header) return EXPIRED;
   const options = {
     params: { header },
-    body: { locale: isLocale(locale) ? locale : defaultLocale },
+    body: { locale: toApiLocale(locale) },
   };
   const { data, error, response } =
     kind === "registration"

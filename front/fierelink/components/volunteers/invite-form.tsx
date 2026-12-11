@@ -9,7 +9,7 @@ import { Fieldset, type Option, SelectField, TextField } from "@/components/ui/f
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { ActionState } from "@/lib/api/errors";
-import { type Locale, localeNames, locales } from "@/lib/i18n/config";
+import { type Locale, apiLocales, localeNames, toApiLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill } from "@/lib/i18n/format";
 
@@ -134,8 +134,8 @@ export function InviteForm({
             name="locale"
             id="invite-locale"
             label={t.inviteLanguage}
-            defaultValue={locale}
-            options={locales.map((value) => ({ value, label: localeNames[value] }))}
+            defaultValue={toApiLocale(locale)}
+            options={apiLocales.map((value) => ({ value, label: localeNames[value] }))}
           />
         </Fieldset>
         <SubmitButton pending={pending} pendingLabel={common.sending}>

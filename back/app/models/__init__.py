@@ -1,6 +1,11 @@
 """Importing this package registers every table on Base.metadata (needed by Alembic)."""
 
-from app.models.communication import Announcement, LocalOffer, VisitorBooking
+from app.models.communication import (
+    Announcement,
+    AnnouncementResponse,
+    LocalOffer,
+    VisitorBooking,
+)
 from app.models.exhibitor import (
     Exhibitor,
     ExhibitorQualityLabel,
@@ -38,6 +43,7 @@ from app.models.volunteer import (
 
 __all__ = [
     "Announcement",
+    "AnnouncementResponse",
     "Availability",
     "DocumentType",
     "Exhibitor",

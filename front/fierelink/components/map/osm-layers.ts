@@ -79,7 +79,8 @@ export function renderFairsLayer(
       const fair = cluster.items[0].data;
       const icon = leaflet.divIcon({
         className: "",
-        iconAnchor: [70, 18],
+        iconSize: [128, 74],
+        iconAnchor: [64, 24],
         html: fairPillHtml(fair.label, Boolean(fair.isCurrent)),
       });
       leaflet

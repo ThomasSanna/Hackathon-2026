@@ -21,9 +21,15 @@ export function LoginForm({
   const { state, pending, onSubmit } = useFormAction(action);
   const { summary, field } = errorsOf(state, errors, { email: t.email, password: t.password });
   return (
-    <form onSubmit={onSubmit} noValidate className="max-w-xl space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       {summary && <ErrorSummary title={common.errorSummary} {...summary} />}
-      <TextField name="email" label={t.email} type="email" autoComplete="email" error={field("email")} />
+      <TextField
+        name="email"
+        label={t.email}
+        type="email"
+        autoComplete="email"
+        error={field("email")}
+      />
       <TextField
         name="password"
         label={t.password}
@@ -31,9 +37,11 @@ export function LoginForm({
         autoComplete="current-password"
         error={field("password")}
       />
-      <SubmitButton pending={pending} pendingLabel={common.sending}>
-        {t.submit}
-      </SubmitButton>
+      <div className="pt-2">
+        <SubmitButton pending={pending} pendingLabel={common.sending}>
+          {t.submit}
+        </SubmitButton>
+      </div>
     </form>
   );
 }
