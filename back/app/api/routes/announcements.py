@@ -21,7 +21,7 @@ from app.schemas.communication import (
 router = APIRouter(tags=["communication"])
 
 
-def _member_announcements(user: User) -> Select[tuple[Announcement, Fair, Organization]]:
+def _member_announcements(user: User) -> Select[Announcement, Fair, Organization]:
     """Published announcements from fairs of organizations the user belongs to."""
     return (
         select(Announcement, Fair, Organization)
@@ -70,7 +70,7 @@ def _to_my_announcement(
     available_count: int,
     unavailable_count: int,
 ) -> MyAnnouncementRead:
-    assert announcement.published_at is not None
+    assert announcement.published_at is not None  # noqa: S101  # query keeps published rows only
     return MyAnnouncementRead(
         id=announcement.id,
         fair_id=fair.id,
@@ -90,9 +90,7 @@ def _to_my_announcement(
 def list_my_announcements(user: CurrentUser, db: DbSession) -> list[MyAnnouncementRead]:
     """Published announcements across the volunteer's associations, newest first."""
     rows = list(
-        db.execute(
-            _member_announcements(user).order_by(Announcement.published_at.desc()).limit(30)
-        )
+        db.execute(_member_announcements(user).order_by(Announcement.published_at.desc()).limit(30))
     )
     ids = [announcement.id for announcement, _, _ in rows]
     available, unavailable, mine = _response_counts(db, ids, user.id)
@@ -117,9 +115,7 @@ def respond_to_announcement(
     db: DbSession,
 ) -> MyAnnouncementRead:
     """Volunteer confirms whether they are available for an organizer's call."""
-    row = db.execute(
-        _member_announcements(user).where(Announcement.id == announcement_id)
-    ).first()
+    row = db.execute(_member_announcements(user).where(Announcement.id == announcement_id)).first()
     if row is None:
         raise not_found()
     announcement, fair, organization = row

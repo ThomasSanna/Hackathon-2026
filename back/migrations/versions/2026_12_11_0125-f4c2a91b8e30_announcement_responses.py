@@ -60,9 +60,7 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_announcement_responses")),
-        sa.UniqueConstraint(
-            "announcement_id", "user_id", name="uq_announcement_responses_user"
-        ),
+        sa.UniqueConstraint("announcement_id", "user_id", name="uq_announcement_responses_user"),
     )
     op.create_index(
         op.f("ix_announcement_responses_announcement_id"),
@@ -80,9 +78,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
-    op.drop_index(
-        op.f("ix_announcement_responses_user_id"), table_name="announcement_responses"
-    )
+    op.drop_index(op.f("ix_announcement_responses_user_id"), table_name="announcement_responses")
     op.drop_index(
         op.f("ix_announcement_responses_announcement_id"),
         table_name="announcement_responses",

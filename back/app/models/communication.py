@@ -68,9 +68,7 @@ class AnnouncementResponse(Entity):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    status: Mapped[AnnouncementResponseStatus] = enum_column(
-        AnnouncementResponseStatus, "status"
-    )
+    status: Mapped[AnnouncementResponseStatus] = enum_column(AnnouncementResponseStatus, "status")
 
     __table_args__ = (
         UniqueConstraint("announcement_id", "user_id", name="uq_announcement_responses_user"),

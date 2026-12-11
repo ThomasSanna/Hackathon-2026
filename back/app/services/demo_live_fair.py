@@ -43,20 +43,55 @@ from app.services.demo_map_data import _organic
 
 LIVE_FAIR_SLUG = "fiera-di-a-castagna-live-2026"
 DEMO_VOLUNTEER_EMAIL = "benevole@a-leva.corsica"
-DEMO_VOLUNTEER_PASSWORD = "Benevole2026!"
+DEMO_VOLUNTEER_PASSWORD = "Benevole2026!"  # noqa: S105  # public demo account, seeded only by the CLI
 _PARIS = ZoneInfo("Europe/Paris")
 
 _VOLUNTEERS: list[tuple[str, str, str, list[str]]] = [
-    (DEMO_VOLUNTEER_EMAIL, "Lisandru Rossi", "+33 6 12 34 56 78", ["parking", "reception", "bar", "setup"]),
-    ("marcu.santoni@a-leva.corsica", "Marcu Santoni", "+33 6 21 11 22 33", ["parking", "security", "setup"]),
-    ("chiara.mattei@a-leva.corsica", "Chiara Mattei", "+33 6 22 33 44 55", ["reception", "bar", "social_media"]),
-    ("ghjuvanni.luciani@a-leva.corsica", "Ghjuvanni Luciani", "+33 6 23 44 55 66", ["setup", "parking"]),
+    (
+        DEMO_VOLUNTEER_EMAIL,
+        "Lisandru Rossi",
+        "+33 6 12 34 56 78",
+        ["parking", "reception", "bar", "setup"],
+    ),
+    (
+        "marcu.santoni@a-leva.corsica",
+        "Marcu Santoni",
+        "+33 6 21 11 22 33",
+        ["parking", "security", "setup"],
+    ),
+    (
+        "chiara.mattei@a-leva.corsica",
+        "Chiara Mattei",
+        "+33 6 22 33 44 55",
+        ["reception", "bar", "social_media"],
+    ),
+    (
+        "ghjuvanni.luciani@a-leva.corsica",
+        "Ghjuvanni Luciani",
+        "+33 6 23 44 55 66",
+        ["setup", "parking"],
+    ),
     ("paulu.casanova@a-leva.corsica", "Paulu Casanova", "+33 6 24 55 66 77", ["kitchen", "bar"]),
-    ("maria.colonna@a-leva.corsica", "Maria-Francesca Colonna", "+33 6 25 66 77 88", ["first_aid", "reception"]),
+    (
+        "maria.colonna@a-leva.corsica",
+        "Maria-Francesca Colonna",
+        "+33 6 25 66 77 88",
+        ["first_aid", "reception"],
+    ),
     ("antone.pietri@a-leva.corsica", "Antone Pietri", "+33 6 26 77 88 99", ["parking", "security"]),
-    ("dumenica.albertini@a-leva.corsica", "Dumenica Albertini", "+33 6 27 88 99 10", ["bar", "kitchen"]),
+    (
+        "dumenica.albertini@a-leva.corsica",
+        "Dumenica Albertini",
+        "+33 6 27 88 99 10",
+        ["bar", "kitchen"],
+    ),
     ("stefanu.poli@a-leva.corsica", "Stefanu Poli", "+33 6 28 99 10 20", ["setup", "first_aid"]),
-    ("camille.orsini@a-leva.corsica", "Camille Orsini", "+33 6 29 10 20 30", ["reception", "social_media"]),
+    (
+        "camille.orsini@a-leva.corsica",
+        "Camille Orsini",
+        "+33 6 29 10 20 30",
+        ["reception", "social_media"],
+    ),
 ]
 
 
@@ -319,7 +354,8 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
                 type=LocalOfferType.RESTAURANT,
                 name="Auberge U Frascone",
                 description=_label(
-                    "Cuisine corse traditionnelle : pulenta de châtaigne, figatellu grillé et fromages.",
+                    "Cuisine corse traditionnelle : pulenta de châtaigne, "
+                    "figatellu grillé et fromages.",
                     "Cucina corsa tradizionale: polenta di castagne, figatellu e formaggi.",
                 ),
                 address="Route du Village, 20136 Bocognano",
@@ -349,7 +385,9 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
             ProgramEvent(
                 fair_id=fair.id,
                 zone_id=zones["stage"].id,
-                title=_label("Inauguration & démonstration de meunerie", "Inaugurazione e dimostrazione"),
+                title=_label(
+                    "Inauguration & démonstration de meunerie", "Inaugurazione e dimostrazione"
+                ),
                 category=ProgramCategory.CEREMONY,
                 starts_at=_at(start_day, 14, 0),
                 ends_at=_at(start_day, 16, 0),
@@ -358,7 +396,9 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
             ProgramEvent(
                 fair_id=fair.id,
                 zone_id=zones["bar"].id,
-                title=_label("Grand repas corse — Pulenta & Figatellu", "Pranzo corso tradizionale"),
+                title=_label(
+                    "Grand repas corse — Pulenta & Figatellu", "Pranzo corso tradizionale"
+                ),
                 category=ProgramCategory.MEAL,
                 starts_at=_at(mid_day, 12, 0),
                 ends_at=_at(mid_day, 14, 30),
@@ -386,8 +426,7 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
     )
 
     skills_by_code = {
-        s.code: s
-        for s in db.scalars(select(Skill).where(Skill.organization_id == organization.id))
+        s.code: s for s in db.scalars(select(Skill).where(Skill.organization_id == organization.id))
     }
     volunteers = _ensure_volunteers(db, organization, fair, skills_by_code)
     demo_volunteer = volunteers[0]  # Lisandru Rossi (benevole@a-leva.corsica)
@@ -405,7 +444,10 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
             _at(start_day, 14, 0),
             _at(start_day, 18, 0),
             2,
-            [(demo_volunteer, ShiftAssignmentStatus.ACCEPTED), (volunteers[2], ShiftAssignmentStatus.ACCEPTED)],
+            [
+                (demo_volunteer, ShiftAssignmentStatus.ACCEPTED),
+                (volunteers[2], ShiftAssignmentStatus.ACCEPTED),
+            ],
         ),
         # 1: Saturday morning — OPEN SHIFT (missing 2 volunteers, demo volunteer NOT assigned!)
         (
@@ -425,7 +467,10 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
             _at(mid_day, 12, 0),
             _at(mid_day, 15, 0),
             4,
-            [(volunteers[4], ShiftAssignmentStatus.ACCEPTED), (volunteers[7], ShiftAssignmentStatus.ACCEPTED)],
+            [
+                (volunteers[4], ShiftAssignmentStatus.ACCEPTED),
+                (volunteers[7], ShiftAssignmentStatus.ACCEPTED),
+            ],
         ),
         # 3: Saturday afternoon — proposed to demo volunteer (can accept/decline!)
         (
@@ -449,7 +494,10 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
             _at(mid_day, 10, 0),
             _at(mid_day, 16, 0),
             2,
-            [(volunteers[5], ShiftAssignmentStatus.ACCEPTED), (volunteers[8], ShiftAssignmentStatus.ACCEPTED)],
+            [
+                (volunteers[5], ShiftAssignmentStatus.ACCEPTED),
+                (volunteers[8], ShiftAssignmentStatus.ACCEPTED),
+            ],
         ),
         # 5: Sunday morning — OPEN SHIFT (missing 1 volunteer!)
         (
@@ -485,7 +533,9 @@ def seed_live_demo_fair(db: Session, organization: Organization) -> bool:
             starts_at=starts_at,
             ends_at=ends_at,
             required_count=required_count,
-            required_skill_id=skills_by_code[skill_code].id if skill_code in skills_by_code else None,
+            required_skill_id=skills_by_code[skill_code].id
+            if skill_code in skills_by_code
+            else None,
             contact_id=organizer_contact.id if organizer_contact else None,
         )
         db.add(shift)
