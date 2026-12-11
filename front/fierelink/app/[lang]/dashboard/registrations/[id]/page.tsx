@@ -124,7 +124,7 @@ async function RegistrationFile({ params }: Props) {
     const zone = zoneById.get(stand.zone_id);
     const site = zone ? siteById.get(zone.site_id) : undefined;
     const zoneLabel = zone ? localized(zone.name, locale) : "";
-    const elec = stand.has_electricity ? ` · ⚡` : "";
+    const elec = stand.has_electricity ? ` · ${t.electricity}` : "";
     return {
       value: stand.id,
       label: `Stand ${stand.number} (${stand.length_m} m${elec}) — ${zoneLabel}${site ? ` (${site.name})` : ""}`,

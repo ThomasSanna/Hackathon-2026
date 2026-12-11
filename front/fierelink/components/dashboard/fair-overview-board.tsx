@@ -299,7 +299,6 @@ export function FairOverviewBoard({
                       : "inline-flex items-center gap-1.5 rounded-full bg-violet-soft px-3 py-1 text-xs font-extrabold text-primary"
                   }
                 >
-                  <span aria-hidden="true">{card.urgent ? "⚠" : "🕒"}</span>
                   <span>{card.urgent ? "Urgent" : "Cette semaine"}</span>
                 </span>
                 <h3 className="mt-3 text-lg font-extrabold leading-snug text-text-dark">

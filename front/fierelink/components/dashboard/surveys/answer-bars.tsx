@@ -25,7 +25,7 @@ export function AnswerBars({
               <span>{row.label}</span>
               <span className="font-semibold text-text-dark">{fill(shareTemplate, { count: row.count, percent })}</span>
             </div>
-            <div aria-hidden="true" className="mt-1 h-5 border-l border-text-body">
+            <div aria-hidden="true" className="mt-1 h-5">
               <div className="h-full rounded-r-[4px] bg-primary" style={{ width: `${percent}%` }} />
             </div>
           </li>

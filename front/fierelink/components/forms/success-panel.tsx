@@ -20,7 +20,7 @@ export function SuccessPanel({
   }, []);
 
   return (
-    <div role="status" className="rounded-xl border-l-8 border-success bg-success-light p-6 text-text-dark">
+    <div role="status" className="rounded-xl border-2 border-success bg-success-light p-6 text-text-dark">
       <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold">
         {title}
       </h2>

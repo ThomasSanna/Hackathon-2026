@@ -282,12 +282,11 @@ export function renderFestivalPlanLayer({
         const stand = cluster.items[0].data;
         const tone = standToneColors[stand.tone ?? "free"];
         const isSelected = selectedId === stand.id;
-        const elec = stand.hasElectricity ? " ⚡" : "";
         const icon = leaflet.divIcon({
           className: "",
           iconSize: [48, 26],
           iconAnchor: [24, 13],
-          html: `<div style="min-width:42px;height:26px;padding:0 6px;border-radius:9999px;background:${tone.bg};color:${tone.fg};border:${isSelected ? "3px solid #000000" : `2px solid ${tone.border}`};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11.5px;box-shadow:0 2px 5px rgba(0,0,0,.28);white-space:nowrap;">${escapeHtml(stand.number)}${elec}</div>`,
+          html: `<div style="min-width:42px;height:26px;padding:0 6px;border-radius:9999px;background:${tone.bg};color:${tone.fg};border:${isSelected ? "3px solid #000000" : `2px solid ${tone.border}`};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11.5px;box-shadow:0 2px 5px rgba(0,0,0,.28);white-space:nowrap;">${escapeHtml(stand.number)}</div>`,
         });
         leaflet
           .marker(cluster.center, { icon })

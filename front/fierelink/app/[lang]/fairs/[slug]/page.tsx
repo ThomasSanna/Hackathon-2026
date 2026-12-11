@@ -121,7 +121,7 @@ async function FairDetail({ params }: Props) {
               {announcements.map((item) => (
                 <li
                   key={item.id}
-                  className="lift rounded-[22px] border-l-[6px] border-l-secondary bg-bg-main p-6 shadow-[0_8px_24px_rgba(60,30,10,0.08)]"
+                  className="lift rounded-[22px] bg-bg-main p-6 shadow-[0_8px_24px_rgba(60,30,10,0.08)]"
                 >
                   <h3 className="m-0 text-[21px] font-bold text-text-dark">
                     {localized(item.title, locale)}

@@ -92,7 +92,7 @@ export function MapDirectory({
                               <div className="space-y-1">
                                 <p className="text-lg font-semibold text-text-dark">
                                   Stand {stand.number} · {stand.length_m} m
-                                  {stand.has_electricity && ` · ⚡ ${t.electricity}`}
+                                  {stand.has_electricity && ` · ${t.electricity}`}
                                 </p>
                                 {occ && (
                                   <p className="text-base text-text-body">

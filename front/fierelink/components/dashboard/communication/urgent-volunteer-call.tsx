@@ -102,7 +102,7 @@ export function UrgentVolunteerCall({
     <div className="mb-8 rounded-[22px] border-2 border-primary/25 bg-bg-main p-6 shadow-[0_8px_24px_rgba(60,30,10,0.08)]">
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center rounded-full bg-secondary px-3 py-0.5 text-xs font-extrabold uppercase tracking-wide text-text-dark">
-          📣 En direct
+          En direct
         </span>
         <h3 className="disp m-0 text-[24px] font-extrabold text-text-dark">
           Appel urgent aux bénévoles
@@ -165,7 +165,7 @@ export function UrgentVolunteerCall({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={pending}>
-            {pending ? "Envoi en cours..." : "📣 Envoyer la notification aux bénévoles"}
+            {pending ? "Envoi en cours..." : "Envoyer la notification aux bénévoles"}
           </Button>
           {state.status === "success" && (
             <span role="status" className="text-base font-extrabold text-maquis">

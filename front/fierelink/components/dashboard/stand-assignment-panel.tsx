@@ -109,7 +109,7 @@ export function StandAssignmentPanel({
                   </p>
                   <p className="text-base text-text-body">
                     {suggestion.length_m} m
-                    {suggestion.has_electricity && ` · ⚡ ${t.electricity}`} ·{" "}
+                    {suggestion.has_electricity && ` · ${t.electricity}`} ·{" "}
                     {fill(t.scoreLabel, { score: suggestion.score })}
                   </p>
                   <ul className="flex flex-wrap gap-2 pt-1">

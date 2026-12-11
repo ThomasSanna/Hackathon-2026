@@ -76,7 +76,7 @@ export function OfflineQueue({
 
   if (count === 0 && !report) return null;
   return (
-    <div className="mb-6 space-y-3 rounded-xl border-l-8 border-secondary bg-bg-main p-5 text-lg text-text-dark">
+    <div className="mb-6 space-y-3 rounded-xl border-2 border-secondary bg-bg-main p-5 text-lg text-text-dark">
       <p role="status">
         {count > 0 ? fill(t.offlineWaiting, { count }) : ""} {report}
       </p>

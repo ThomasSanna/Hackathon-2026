@@ -80,7 +80,7 @@ export function VolunteerAlertsWatcher({ locale }: { locale: Locale }) {
         for (const item of volunteerCalls) {
           if (!seenIdsRef.current.has(item.id)) {
             seenIdsRef.current.add(item.id);
-            const title = `📣 ${localized(item.title, locale)}`;
+            const title = localized(item.title, locale);
             const body = `${localized(item.body, locale)} — ${localized(item.fair_name, locale)}`;
             void triggerBrowserNotification(title, body, `/${locale}/dashboard/my-shifts`);
           }
@@ -147,7 +147,7 @@ export function VolunteerAlertsWatcher({ locale }: { locale: Locale }) {
       {permission === "default" && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-secondary bg-bg-main px-4 py-3 shadow-sm">
           <p className="m-0 text-sm font-semibold text-text-dark">
-            🔔 Activez les notifications pour recevoir les appels bénévoles en direct pendant la foire.
+            Activez les notifications pour recevoir les appels bénévoles en direct pendant la foire.
           </p>
           <button
             type="button"
@@ -176,7 +176,7 @@ export function VolunteerAlertsWatcher({ locale }: { locale: Locale }) {
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center rounded-full bg-secondary px-3 py-0.5 text-xs font-extrabold uppercase tracking-wide text-text-dark">
-                    📣 Appel bénévoles en direct
+                    Appel bénévoles en direct
                   </span>
                   <span className="text-sm font-bold text-primary">{fairName}</span>
                 </div>
