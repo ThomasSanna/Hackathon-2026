@@ -39,6 +39,19 @@ export function PublicMapDetailCard({
             {selectedStand.stand.exhibitor_activity &&
               ` · ${dict.enums.activity[selectedStand.stand.exhibitor_activity]}`}
           </p>
+          {selectedStand.stand.exhibitor_name && selectedStand.stand.exhibitor_website && (
+            <p className="mt-2">
+              <a
+                href={selectedStand.stand.exhibitor_website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center font-semibold text-primary underline"
+              >
+                {fill(t.mapStandWebsite, { name: selectedStand.stand.exhibitor_name })}
+                <span className="sr-only"> {dict.common.newTab}</span>
+              </a>
+            </p>
+          )}
           {selectedStand.partners.length > 0 && (
             <p className="mt-2 text-base font-semibold text-success">
               {t.mapPartnersOnMap} :{" "}

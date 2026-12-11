@@ -421,6 +421,7 @@
     "mapNoActivities": "Aucune activité planifiée sur cette zone.",
     "mapZoneActivities": "Activités dans cette zone",
     "mapPartnersOnMap": "Partenaires présents sur le plan",
+    "mapStandWebsite": "Site internet de {name}",
     "mapParkingSpots": "{count} places de parking",
     "mapCapacity": "Capacité : {count} personnes",
     "mapShowOnMap": "Centrer sur la carte",

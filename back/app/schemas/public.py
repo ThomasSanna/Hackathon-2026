@@ -88,6 +88,8 @@ class PublicStand(ReadModel):
     # Shown only once the organizer has confirmed the exhibitor on this stand.
     exhibitor_name: str | None
     exhibitor_activity: ActivityCategory | None
+    # Only an http(s) address: no contact details are published.
+    exhibitor_website: str | None = None
 
 
 class PublicZone(ReadModel):

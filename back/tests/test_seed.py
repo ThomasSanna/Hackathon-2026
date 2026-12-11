@@ -1,10 +1,12 @@
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models import (
     DocumentType,
+    Exhibitor,
+    ExhibitorRegistration,
     Fair,
     FairPricing,
     PartnershipOffer,
@@ -40,3 +42,55 @@ def test_seed_loads_the_reference_data_once(db: Session) -> None:
     assert (db.scalar(select(func.count()).select_from(Zone)) or 0) >= 10
     assert (db.scalar(select(func.count()).select_from(Stand)) or 0) >= 10
     assert (db.scalar(select(func.count()).select_from(ProgramEvent)) or 0) >= 5
+
+
+def _stand_holders(db: Session, fair: Fair) -> dict[str, str]:
+    rows = db.execute(
+        select(Stand.number, Exhibitor.company_name)
+        .join(ExhibitorRegistration, ExhibitorRegistration.stand_id == Stand.id)
+        .join(Exhibitor, Exhibitor.id == ExhibitorRegistration.exhibitor_id)
+        .where(ExhibitorRegistration.fair_id == fair.id)
+    )
+    return {number: name for number, name in rows}
+
+
+def test_seed_puts_the_fair_exhibitors_on_the_padula_stands(db: Session) -> None:
+    seed_demo(db)
+    fair = db.scalars(select(Fair).where(Fair.slug == FAIR_SLUG)).one()
+
+    holders = _stand_holders(db, fair)
+    assert holders["P1"] == "Tradibois"
+    assert holders["P2"] == "Delta Bois — Scierie Sud Corse"
+    assert holders["P3"] == "Tèra Structures"
+    assert holders["V1"] == "Bois et Déco Rive Sud"
+    # Only fictitious e-mails: no contact detail of a real company is seeded.
+    emails = db.scalars(select(Exhibitor.email).where(Exhibitor.email.is_not(None)))
+    assert all(email.endswith("@example.com") for email in emails if email)
+
+
+def test_seed_renames_the_fictitious_exhibitors_of_an_older_demo(db: Session) -> None:
+    seed_demo(db)
+    fair = db.scalars(select(Fair).where(Fair.slug == FAIR_SLUG)).one()
+    tradibois = db.scalars(
+        select(Exhibitor).where(Exhibitor.email == "scierie-demo@example.com")
+    ).one()
+    tradibois.company_name = "Scierie Démo de la Padula"
+    db.execute(
+        delete(ExhibitorRegistration).where(
+            ExhibitorRegistration.exhibitor_id.in_(
+                select(Exhibitor.id).where(
+                    Exhibitor.email.in_(
+                        ["delta-bois-demo@example.com", "tera-structures-demo@example.com"]
+                    )
+                )
+            )
+        )
+    )
+    db.commit()
+
+    assert seed_demo(db) is True
+    holders = _stand_holders(db, fair)
+    assert holders["P1"] == "Tradibois"
+    assert holders["P2"] == "Delta Bois — Scierie Sud Corse"
+    assert holders["P3"] == "Tèra Structures"
+    assert seed_demo(db) is False
