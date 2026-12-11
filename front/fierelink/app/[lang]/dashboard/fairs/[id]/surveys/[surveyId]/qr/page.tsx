@@ -72,7 +72,7 @@ async function SurveyQrCode({ params, searchParams }: Props) {
         <PrintButton label={t.print} />
       </form>
 
-      <figure lang={language} className="mx-auto max-w-md text-center">
+      <figure lang={language} role="figure" aria-label={title} className="mx-auto max-w-md text-center">
         {/* A data URI from the API: next/image would add nothing to an inline SVG. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qr.qr_code_svg} alt={t.qrAlt} className="mx-auto w-full max-w-sm" />

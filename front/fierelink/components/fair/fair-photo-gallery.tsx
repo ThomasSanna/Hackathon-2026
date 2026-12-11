@@ -13,7 +13,7 @@ export function FairPhotoGallery({ dict }: { dict: Dictionary }) {
       <p className="-mt-2 max-w-[60ch] text-[18px] text-text-body">{dict.fair.galleryIntro}</p>
 
       <div className="grid auto-rows-[200px] grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-4">
-        <figure className="tile relative m-0 rounded-[22px] sm:col-span-2 lg:col-span-2 lg:row-span-2">
+        <figure role="figure" aria-label={dict.fair.galleryAregno} className="tile relative m-0 rounded-[22px] sm:col-span-2 lg:col-span-2 lg:row-span-2">
           <div
             role="img"
             aria-label={dict.fair.galleryAregnoAlt}
@@ -25,7 +25,7 @@ export function FairPhotoGallery({ dict }: { dict: Dictionary }) {
           </figcaption>
         </figure>
 
-        <figure className="tile relative m-0 rounded-[22px] sm:col-span-2 lg:col-span-2">
+        <figure role="figure" aria-label={dict.fair.galleryFrancardo} className="tile relative m-0 rounded-[22px] sm:col-span-2 lg:col-span-2">
           <div
             role="img"
             aria-label={dict.fair.galleryFrancardoAlt}
@@ -37,7 +37,7 @@ export function FairPhotoGallery({ dict }: { dict: Dictionary }) {
           </figcaption>
         </figure>
 
-        <figure className="tile relative m-0 rounded-[22px]">
+        <figure role="figure" aria-label={dict.fair.galleryVenaco} className="tile relative m-0 rounded-[22px]">
           <div
             role="img"
             aria-label={dict.fair.galleryVenacoAlt}
@@ -49,7 +49,7 @@ export function FairPhotoGallery({ dict }: { dict: Dictionary }) {
           </figcaption>
         </figure>
 
-        <figure className="tile relative m-0 rounded-[22px]">
+        <figure role="figure" aria-label={dict.fair.galleryMusee} className="tile relative m-0 rounded-[22px]">
           <div
             role="img"
             aria-label={dict.fair.galleryMuseeAlt}

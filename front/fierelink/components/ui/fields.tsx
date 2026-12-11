@@ -17,7 +17,7 @@ type Common = {
 };
 
 const control =
-  "mt-2 block min-h-[52px] w-full rounded-[12px] border border-[#D4C7B5] bg-bg-main px-4 py-3 text-lg text-text-dark transition-colors focus:border-primary aria-invalid:border-2 aria-invalid:border-danger";
+  "mt-2 block min-h-[52px] w-full min-w-0 rounded-[12px] border border-[#8C7B66] bg-bg-main px-4 py-3 text-lg text-text-dark transition-colors focus:border-primary aria-invalid:border-2 aria-invalid:border-danger";
 
 function describedBy(id: string, hint?: string, error?: string): string | undefined {
   const ids = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean);
@@ -61,7 +61,7 @@ export function TextField({
   ...input
 }: Common & Omit<InputHTMLAttributes<HTMLInputElement>, "name">) {
   return (
-    <div>
+    <div className="min-w-0">
       <Label id={id} label={label} optionalLabel={optionalLabel} />
       <HintAndError id={id} hint={hint} error={error} />
       <input
@@ -87,7 +87,7 @@ export function TextArea({
   ...textarea
 }: Common & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "name">) {
   return (
-    <div>
+    <div className="min-w-0">
       <Label id={id} label={label} optionalLabel={optionalLabel} />
       <HintAndError id={id} hint={hint} error={error} />
       <textarea
@@ -117,7 +117,7 @@ export function SelectField({
   ...select
 }: Common & { options: Option[] } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "name">) {
   return (
-    <div>
+    <div className="min-w-0">
       <Label id={id} label={label} optionalLabel={optionalLabel} />
       <HintAndError id={id} hint={hint} error={error} />
       <select
@@ -148,7 +148,7 @@ export function CheckboxField({
   ...input
 }: Omit<Common, "optionalLabel"> & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "type">) {
   return (
-    <div>
+    <div className="min-w-0">
       <label
         htmlFor={id}
         className="flex min-h-[52px] cursor-pointer items-center gap-3.5 rounded-[14px] border border-track bg-bg-surface px-4 py-2.5 text-lg text-text-dark transition-colors hover:bg-violet-soft/60"

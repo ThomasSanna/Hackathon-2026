@@ -145,7 +145,8 @@ html[data-shell="dashboard"] .site-global-footer {
 
 .flag {
   transform-origin: 50% 0;
-  animation: sway 2.8s ease-in-out infinite alternate;
+  /* Two swings (under 5 s): moving content must stop by itself (RGAA 13.8). */
+  animation: sway 2.4s ease-in-out 2 alternate;
 }
 
 @keyframes sway {

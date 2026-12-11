@@ -25,7 +25,7 @@ export default async function AccessibilityPage() {
       ],
     ],
   ] as const;
-  const issues = [t.issue_lang, t.issue_dashboard, t.issue_map, t.issue_srtest];
+  const issues = [t.issue_lang, t.issue_dashboard, t.issue_srtest];
   const after = [
     ["a11y-setup", t.setupTitle, fill(t.setup, { date })],
     ["a11y-pages", t.pagesTitle, t.pages],

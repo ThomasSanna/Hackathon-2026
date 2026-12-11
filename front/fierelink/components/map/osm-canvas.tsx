@@ -172,6 +172,13 @@ export function OsmCanvas({
         })
         .addTo(map);
 
+      // Escape hides the hover tooltips of zones and stands (RGAA 10.13).
+      const closeTooltips = (event: KeyboardEvent) => {
+        if (event.key === "Escape") map.eachLayer((layer) => void layer.closeTooltip());
+      };
+      document.addEventListener("keydown", closeTooltips);
+      map.on("unload", () => document.removeEventListener("keydown", closeTooltips));
+
       const group = leaflet.layerGroup().addTo(map);
       mapRef.current = map;
       layerGroupRef.current = group;
