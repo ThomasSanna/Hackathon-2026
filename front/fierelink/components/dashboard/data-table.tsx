@@ -52,7 +52,7 @@ export function DataTable<T>({
                 return (
                   <div key={column.key} className="flex flex-wrap items-baseline justify-between gap-2">
                     <dt className="text-base font-bold text-text-body">{column.header}</dt>
-                    <dd className="font-semibold text-text-dark">{value}</dd>
+                    <dd className="min-w-0 font-semibold text-text-dark [overflow-wrap:anywhere]">{value}</dd>
                   </div>
                 );
               })}

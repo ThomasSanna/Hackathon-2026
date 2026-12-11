@@ -67,7 +67,7 @@ export function DashboardSection({
           </SectionTitle>
           {intro && <p className="mt-1 text-base text-text-body">{intro}</p>}
         </div>
-        {action && <div className="shrink-0">{action}</div>}
+        {action && <div className="max-w-full">{action}</div>}
       </div>
       {children}
     </section>

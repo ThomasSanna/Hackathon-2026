@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, Suspense, useState } from "react";
 
-import { AccessibilityPanel } from "@/components/a11y/accessibility-panel";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { TextSizeQuickBar } from "@/components/dashboard/text-size-quick-bar";
 import { VolunteerAlertsWatcher } from "@/components/dashboard/volunteer-alerts-watcher";
 import { LanguageLinks, LanguageSwitcher } from "@/components/language-switcher";
+import { LegalLinks } from "@/components/legal-links";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import type { DashboardFairNavItem } from "@/lib/dashboard-nav-data";
 import type { Locale } from "@/lib/i18n/config";
@@ -125,7 +125,6 @@ export function DashboardAppShell({
 
           <div className="flex flex-wrap items-center gap-2.5">
             <TextSizeQuickBar label={locale === "en" ? "Text" : locale === "it" ? "Testo" : "Texte"} />
-            <AccessibilityPanel locale={locale} t={dict.a11y} tone="light" />
             <Suspense
               fallback={<LanguageLinks label={dict.layout.language} current={locale} tone="light" />}
             >
@@ -200,6 +199,9 @@ export function DashboardAppShell({
           <div className="mx-auto max-w-[1160px]">
             <VolunteerAlertsWatcher locale={locale} />
             {children}
+            <footer className="mt-14 border-t border-track pt-4 text-base print:hidden">
+              <LegalLinks locale={locale} dict={dict} />
+            </footer>
           </div>
         </div>
       </div>

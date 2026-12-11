@@ -3,9 +3,8 @@ import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AccessibilityPanel } from "@/components/a11y/accessibility-panel";
-import { ColorblindFilters } from "@/components/a11y/colorblind-filters";
 import { LanguageLinks, LanguageSwitcher } from "@/components/language-switcher";
+import { LegalLinks } from "@/components/legal-links";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { RouteShellSync, StandardShellOnly } from "@/components/site-chrome";
 import { BrandLogo } from "@/components/ui/brand-logo";
@@ -59,7 +58,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <Suspense fallback={null}>
           <RouteShellSync />
         </Suspense>
-        <ColorblindFilters />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1100] focus:rounded-xl focus:bg-secondary focus:px-5 focus:py-3 focus:text-lg focus:font-bold focus:text-text-dark"
@@ -67,7 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {dict.layout.skipToContent}
         </a>
 
-        <div id="a11y-filter-root" className="flex min-h-full flex-1 flex-col">
+        <div className="flex min-h-full flex-1 flex-col">
           <Suspense fallback={null}>
             <StandardShellOnly>
               <header className="site-global-header sticky top-0 z-[450] bg-primary text-text-light shadow-[0_4px_18px_rgba(40,18,58,0.18)] print:hidden">
@@ -119,7 +117,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
                   </nav>
 
                   <div className="flex items-center gap-2.5">
-                    <AccessibilityPanel locale={locale} t={dict.a11y} />
                     <Suspense
                       fallback={<LanguageLinks label={dict.layout.language} current={locale} />}
                     >
@@ -143,12 +140,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
                     <BrandLogo title={dict.meta.title} />
                     <span className="hidden sm:inline">· {dict.layout.footer}</span>
                   </div>
-                  <Link
-                    href={`/${locale}/privacy`}
-                    className="inline-flex min-h-[48px] items-center rounded-xl px-4 font-bold text-primary underline hover:text-primary-deep"
-                  >
-                    {dict.layout.privacy}
-                  </Link>
+                  <LegalLinks locale={locale} dict={dict} />
                 </div>
               </footer>
             </StandardShellOnly>

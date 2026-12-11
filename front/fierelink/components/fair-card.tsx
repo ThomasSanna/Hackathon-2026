@@ -73,14 +73,14 @@ export function FairCard({
             </span>
           )}
         </div>
-        <h3 className="disp absolute bottom-4 left-4 right-4 m-0 text-[28px] font-extrabold leading-[1.05] text-white">
+        <h2 className="disp absolute bottom-4 left-4 right-4 m-0 text-[28px] font-extrabold leading-[1.05] text-white">
           <Link
             href={`/${locale}/fairs/${fair.slug}`}
             className="text-white no-underline hover:text-secondary"
           >
             {name}
           </Link>
-        </h3>
+        </h2>
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-6">

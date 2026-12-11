@@ -90,8 +90,7 @@ function LanguageDropdown({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label={`${label} : ${localeNames[current]}`}
-        aria-haspopup="menu"
+        aria-label={`${current.toUpperCase()}, ${label} : ${localeNames[current]}`}
         aria-expanded={open}
         className={
           tone === "light"
@@ -119,16 +118,14 @@ function LanguageDropdown({
 
       {open && (
         <ul
-          role="menu"
           aria-label={label}
           className="absolute right-0 top-[calc(100%+8px)] z-[600] min-w-[180px] overflow-hidden rounded-[16px] border border-track bg-bg-main p-1.5 text-text-dark shadow-[0_14px_34px_rgba(40,18,58,0.22)]"
         >
           {locales.map((locale) => {
             const active = locale === current;
             return (
-              <li key={locale} role="none">
+              <li key={locale}>
                 <a
-                  role="menuitem"
                   href={href(locale)}
                   lang={locale}
                   hrefLang={locale}

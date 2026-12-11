@@ -22,7 +22,8 @@ export async function startSession(token: string, maxAgeSeconds: number): Promis
 }
 
 export async function endSession(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  // Same path as when it was set, or the browser keeps the cookie (e.g. under a basePath).
+  (await cookies()).delete({ name: SESSION_COOKIE, path: secureCookie.path });
 }
 
 export async function authHeaders(): Promise<{ Authorization: string } | undefined> {

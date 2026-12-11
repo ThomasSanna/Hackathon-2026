@@ -30,7 +30,7 @@
   --font-heading: var(--font-bricolage), var(--font-atkinson), sans-serif;
 }
 
-/* 18px base: comfortable for senior readers, scalable by AccessibilityPanel & dashboard A/A+/A++. */
+/* 18px base: comfortable for senior readers, scalable by the dashboard A/A+/A++ text size bar. */
 html {
   font-size: 112.5%;
   scroll-behavior: smooth;
@@ -145,7 +145,8 @@ html[data-shell="dashboard"] .site-global-footer {
 
 .flag {
   transform-origin: 50% 0;
-  animation: sway 2.8s ease-in-out infinite alternate;
+  /* Two swings (under 5 s): moving content must stop by itself (RGAA 13.8). */
+  animation: sway 2.4s ease-in-out 2 alternate;
 }
 
 @keyframes sway {
@@ -235,150 +236,6 @@ html[data-shell="dashboard"] .site-global-footer {
 
 .btn-or:active {
   transform: scale(0.97);
-}
-
-/* --- Accessibility Modes (controlled by <AccessibilityPanel />) --- */
-
-html.a11y-dyslexia body,
-html.a11y-dyslexia p,
-html.a11y-dyslexia li,
-html.a11y-dyslexia label,
-html.a11y-dyslexia input,
-html.a11y-dyslexia select,
-html.a11y-dyslexia textarea,
-html.a11y-dyslexia button,
-html.a11y-dyslexia h1,
-html.a11y-dyslexia h2,
-html.a11y-dyslexia h3,
-html.a11y-dyslexia h4 {
-  font-family: var(--font-atkinson), Verdana, Arial, sans-serif !important;
-  letter-spacing: 0.08em !important;
-  word-spacing: 0.16em !important;
-  line-height: 1.8 !important;
-  text-align: left !important;
-}
-
-/* High contrast DARK (Black & Gold): overrides ALL soft surfaces & guarantees black text on gold fills. */
-html.a11y-contrast-dark {
-  --color-primary: #ffd700;
-  --color-primary-dark: #ffea70;
-  --color-primary-deep: #ffea70;
-  --color-secondary: #ffd700;
-  --color-secondary-hover: #ffea70;
-  --color-secondary-light: #161616;
-  --color-terra: #ffd700;
-  --color-terra-dark: #ffd700;
-  --color-terra-soft: #161616;
-  --color-maquis: #7bed9f;
-  --color-maquis-dark: #7bed9f;
-  --color-maquis-soft: #161616;
-  --color-violet-soft: #161616;
-  --color-track: #ffd700;
-  --color-tabs-bg: #161616;
-  --color-bg-main: #000000;
-  --color-bg-surface: #0a0a0a;
-  --color-text-dark: #ffd700;
-  --color-text-body: #fff3b0;
-  --color-text-light: #000000;
-  --color-danger: #ff7675;
-  --color-danger-light: #2b0a0a;
-  --color-success: #7bed9f;
-  --color-success-light: #0a2912;
-}
-
-html.a11y-contrast-dark body {
-  background: #000000 !important;
-  color: #fff3b0 !important;
-}
-
-/* Gold-filled buttons, badges & active pills MUST have crisp BLACK text (15:1 contrast). */
-html.a11y-contrast-dark .btn,
-html.a11y-contrast-dark .btn-or,
-html.a11y-contrast-dark .bg-primary,
-html.a11y-contrast-dark .bg-secondary {
-  background-color: #ffd700 !important;
-  color: #000000 !important;
-  border-color: #ffd700 !important;
-}
-
-html.a11y-contrast-dark .btn *,
-html.a11y-contrast-dark .btn-or *,
-html.a11y-contrast-dark .bg-secondary *,
-html.a11y-contrast-dark .bg-primary:not(header):not(section) * {
-  color: #000000 !important;
-}
-
-/* Keep dark headers/hero sections readable with black background + gold border & text. */
-html.a11y-contrast-dark header.bg-primary,
-html.a11y-contrast-dark section.bg-primary,
-html.a11y-contrast-dark .dash-hero-banner {
-  background-color: #000000 !important;
-  color: #ffd700 !important;
-  border: 2px solid #ffd700 !important;
-}
-
-html.a11y-contrast-dark header.bg-primary a,
-html.a11y-contrast-dark header.bg-primary button,
-html.a11y-contrast-dark section.bg-primary h1,
-html.a11y-contrast-dark section.bg-primary h2,
-html.a11y-contrast-dark section.bg-primary h3,
-html.a11y-contrast-dark section.bg-primary p {
-  color: #ffd700 !important;
-}
-
-html.a11y-contrast-dark .bg-violet-soft,
-html.a11y-contrast-dark .bg-terra-soft,
-html.a11y-contrast-dark .bg-maquis-soft,
-html.a11y-contrast-dark .bg-tabs-bg,
-html.a11y-contrast-dark .bg-bg-main,
-html.a11y-contrast-dark .tactile-card,
-html.a11y-contrast-dark .tactile-card-ink {
-  border: 1.5px solid #ffd700 !important;
-  box-shadow: none !important;
-}
-
-html.a11y-contrast-dark :focus-visible {
-  outline: 3px solid #ffffff;
-  box-shadow: none;
-}
-
-/* High contrast LIGHT: pure white + pure black + strong 2px borders (21:1 contrast). */
-html.a11y-contrast-light {
-  --color-bg-main: #ffffff;
-  --color-bg-surface: #ffffff;
-  --color-violet-soft: #ffffff;
-  --color-terra-soft: #ffffff;
-  --color-maquis-soft: #ffffff;
-  --color-tabs-bg: #ffffff;
-  --color-secondary-light: #ffffff;
-  --color-track: #000000;
-  --color-text-dark: #000000;
-  --color-text-body: #000000;
-  --color-terra-dark: #000000;
-  --color-maquis: #000000;
-  --color-maquis-dark: #000000;
-}
-
-html.a11y-contrast-light button,
-html.a11y-contrast-light input,
-html.a11y-contrast-light select,
-html.a11y-contrast-light textarea,
-html.a11y-contrast-light .tactile-card,
-html.a11y-contrast-light .tactile-card-ink {
-  border-width: 2px !important;
-  border-color: #000000 !important;
-  box-shadow: none !important;
-}
-
-/* Colorblind SVG filters applied to the main page wrapper (keeps fixed modals intact). */
-html.a11y-cb-protanopia #a11y-filter-root {
-  filter: url(#a11y-protanopia);
-}
-html.a11y-cb-deuteranopia #a11y-filter-root {
-  filter: url(#a11y-deuteranopia);
-}
-html.a11y-cb-tritanopia #a11y-filter-root {
-  filter: url(#a11y-tritanopia);
 }
 
 @media (prefers-reduced-motion: reduce) {

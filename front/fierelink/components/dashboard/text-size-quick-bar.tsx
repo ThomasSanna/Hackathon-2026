@@ -35,13 +35,14 @@ function applyScale(next: TextScale) {
   }
 }
 
-/** Quick « Texte [ A | A+ | A++ ] » pill in the dashboard top bar, synced with AccessibilityPanel. */
+/** Quick « Texte [ A | A+ | A++ ] » pill in the dashboard top bar, remembered between visits. */
 export function TextSizeQuickBar({ label }: { label: string }) {
   const [scale, setScale] = useState<TextScale>("normal");
 
   useEffect(() => {
     const sync = () => {
       const next = readScale();
+      document.documentElement.style.fontSize = SCALE_FONT_SIZE[next];
       setScale((prev) => (prev === next ? prev : next));
     };
     const id = window.requestAnimationFrame(sync);
