@@ -4,6 +4,19 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill, formatTime, localized } from "@/lib/i18n/format";
 
+/** Says where the link leads: a social network page is not announced as a website. */
+function websiteLabel(url: string, t: Dictionary["fair"]): string {
+  let host: string;
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return t.mapStandWebsite;
+  }
+  if (host === "facebook.com" || host.endsWith(".facebook.com")) return t.mapStandFacebook;
+  if (host === "instagram.com" || host.endsWith(".instagram.com")) return t.mapStandInstagram;
+  return t.mapStandWebsite;
+}
+
 export function PublicMapDetailCard({
   selectedStand,
   selectedZone,
@@ -47,7 +60,9 @@ export function PublicMapDetailCard({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-12 items-center font-semibold text-primary underline"
               >
-                {fill(t.mapStandWebsite, { name: selectedStand.stand.exhibitor_name })}
+                {fill(websiteLabel(selectedStand.stand.exhibitor_website, t), {
+                  name: selectedStand.stand.exhibitor_name,
+                })}
                 <span className="sr-only"> {dict.common.newTab}</span>
               </a>
             </p>

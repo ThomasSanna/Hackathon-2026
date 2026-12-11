@@ -1,10 +1,10 @@
 """Demo exhibitors of the Vezzani fair, placed on the stands of the demo map.
 
-Stand holders are real companies from the fair's 2026 exhibitor list: only their trade name
-and activity are kept (no contact, no SIRET, no person's name). Their e-mails are fictitious
-``example.com`` addresses. Companies trading under a person's name are left out (GDPR).
-The two pending files stay fictitious: a follow-up status is not something to attribute to
-a real company.
+Stand holders are real companies from the fair's 2026 exhibitor list: only their trade
+name, activity and public web page are kept (no contact, no SIRET, no person's name).
+Their e-mails are fictitious ``example.com`` addresses. Companies trading under a
+person's name are left out (GDPR). The two pending files stay fictitious: a follow-up
+status is not something to attribute to a real company.
 """
 
 from dataclasses import dataclass
@@ -31,6 +31,8 @@ class _DemoExhibitor:
     stand_status: StandStatus
     # Fictitious name used by earlier seeds, renamed in place on existing databases.
     legacy_name: str | None = None
+    # Public page given by the organizers (website or social network).
+    website: str | None = None
 
 
 _CONFIRMED = (RegistrationStatus.CONFIRMED, StandStatus.ASSIGNED)
@@ -46,6 +48,7 @@ DEMO_EXHIBITORS: tuple[_DemoExhibitor, ...] = (
         "V1",
         *_CONFIRMED,
         legacy_name="Atelier Démo du Châtaignier",
+        website="https://www.facebook.com/p/BoisD%C3%A9co-Rive-Sud-100063641019978/",
     ),
     _DemoExhibitor(
         "Passion du Bois",
@@ -57,6 +60,7 @@ DEMO_EXHIBITORS: tuple[_DemoExhibitor, ...] = (
         "V2",
         *_CONFIRMED,
         legacy_name="Tournage Exemple de Haute-Corse",
+        website="https://www.facebook.com/passionduboispb",
     ),
     _DemoExhibitor(
         "A Schelta",
@@ -79,6 +83,7 @@ DEMO_EXHIBITORS: tuple[_DemoExhibitor, ...] = (
         "G2",
         *_CONFIRMED,
         legacy_name="Fromagerie Exemple de la Montagne",
+        website="https://www.instagram.com/dolci_monti/",
     ),
     _DemoExhibitor(
         "Tradibois",
@@ -90,6 +95,7 @@ DEMO_EXHIBITORS: tuple[_DemoExhibitor, ...] = (
         "P1",
         *_CONFIRMED,
         legacy_name="Scierie Démo de la Padula",
+        website="https://charpentetradibois.fr/",
     ),
     _DemoExhibitor(
         "Delta Bois — Scierie Sud Corse",
@@ -100,6 +106,7 @@ DEMO_EXHIBITORS: tuple[_DemoExhibitor, ...] = (
         True,
         "P2",
         *_CONFIRMED,
+        website="https://deltaboisnegoce.com/",
     ),
     _DemoExhibitor(
         "Tèra Structures",
@@ -110,6 +117,7 @@ DEMO_EXHIBITORS: tuple[_DemoExhibitor, ...] = (
         False,
         "P3",
         *_CONFIRMED,
+        website="https://tera-structures.fr/",
     ),
     _DemoExhibitor(
         "Savonnerie Test de l'Immortelle",
@@ -157,16 +165,22 @@ def _exhibitor(db: Session, seed: _DemoExhibitor) -> tuple[Exhibitor, bool]:
             company_name=seed.company_name,
             email=seed.email,
             activity_category=seed.activity,
+            website=seed.website,
             country="FR",
         )
         db.add(exhibitor)
         db.flush()
         return exhibitor, True
+    touched = False
     if seed.legacy_name is not None and exhibitor.company_name == seed.legacy_name:
         exhibitor.company_name = seed.company_name
         exhibitor.activity_category = seed.activity
-        return exhibitor, True
-    return exhibitor, False
+        touched = True
+    # Never overwrite a page the exhibitor entered themselves.
+    if seed.website is not None and exhibitor.website is None:
+        exhibitor.website = seed.website
+        touched = True
+    return exhibitor, touched
 
 
 def _free_stand(db: Session, stand: Stand | None) -> Stand | None:

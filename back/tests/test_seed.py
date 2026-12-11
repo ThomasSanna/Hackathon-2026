@@ -63,6 +63,11 @@ def test_seed_puts_the_fair_exhibitors_on_the_padula_stands(db: Session) -> None
     assert holders["P2"] == "Delta Bois — Scierie Sud Corse"
     assert holders["P3"] == "Tèra Structures"
     assert holders["V1"] == "Bois et Déco Rive Sud"
+    rows = db.execute(select(Exhibitor.company_name, Exhibitor.website))
+    websites = {name: website for name, website in rows}
+    assert websites["Tradibois"] == "https://charpentetradibois.fr/"
+    assert websites["Dolci Monti"] == "https://www.instagram.com/dolci_monti/"
+    assert websites["A Schelta"] is None
     # Only fictitious e-mails: no contact detail of a real company is seeded.
     emails = db.scalars(select(Exhibitor.email).where(Exhibitor.email.is_not(None)))
     assert all(email.endswith("@example.com") for email in emails if email)
@@ -75,6 +80,7 @@ def test_seed_renames_the_fictitious_exhibitors_of_an_older_demo(db: Session) ->
         select(Exhibitor).where(Exhibitor.email == "scierie-demo@example.com")
     ).one()
     tradibois.company_name = "Scierie Démo de la Padula"
+    tradibois.website = None
     db.execute(
         delete(ExhibitorRegistration).where(
             ExhibitorRegistration.exhibitor_id.in_(
@@ -93,4 +99,5 @@ def test_seed_renames_the_fictitious_exhibitors_of_an_older_demo(db: Session) ->
     assert holders["P1"] == "Tradibois"
     assert holders["P2"] == "Delta Bois — Scierie Sud Corse"
     assert holders["P3"] == "Tèra Structures"
+    assert tradibois.website == "https://charpentetradibois.fr/"
     assert seed_demo(db) is False

@@ -261,6 +261,8 @@
     "mapServicesList": "Servizii è zone di u situ",
     "mapPartnersOnMap": "Partenarii prisenti nant'à u pianu",
     "mapStandWebsite": "Situ internet di {name}",
+    "mapStandFacebook": "Pagina Facebook di {name}",
+    "mapStandInstagram": "Instagram di {name}",
     "mapParkingSpots": "{count} piazze di parcheghju",
     "mapCapacity": "Capacità : {count} persone",
     "mapShowOnMap": "Vede nant'à a carta",
