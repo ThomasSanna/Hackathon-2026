@@ -248,7 +248,7 @@
   },
   "accessibility": {
     "title": "Accessibility statement",
-    "mention": "Accessibility",
+    "mention": "Accessibility: {status} ({rate}%)",
     "status_full": "fully compliant",
     "status_partial": "partially compliant",
     "status_none": "not compliant",

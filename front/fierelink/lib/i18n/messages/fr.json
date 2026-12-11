@@ -1831,7 +1831,7 @@
   },
   "accessibility": {
     "title": "Déclaration d’accessibilité",
-    "mention": "Accessibilité",
+    "mention": "Accessibilité : {status} ({rate} %)",
     "status_full": "totalement conforme",
     "status_partial": "partiellement conforme",
     "status_none": "non conforme",
