@@ -111,6 +111,11 @@ class AnnouncementAudience(StrEnum):
     ORGANIZERS = "organizers"
 
 
+class AnnouncementResponseStatus(StrEnum):
+    AVAILABLE = "available"
+    UNAVAILABLE = "unavailable"
+
+
 class BookingStatus(StrEnum):
     PENDING = "pending"
     PAID = "paid"

@@ -4,7 +4,7 @@ import { api } from "@/lib/api/client";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
 import { sponsorshipTypes } from "@/lib/enums";
 import { checked, choice, text } from "@/lib/form-data";
-import { defaultLocale, isLocale } from "@/lib/i18n/config";
+import { toApiLocale } from "@/lib/i18n/config";
 import { registrationFields } from "@/lib/registration-fields";
 
 // Consent is checked here so the API only ever receives an explicit agreement.
@@ -27,7 +27,7 @@ export async function registerExhibitor(
         .split(",")
         .map((label) => label.trim())
         .filter(Boolean),
-      locale: isLocale(locale) ? locale : defaultLocale,
+      locale: toApiLocale(locale),
       consent: true,
       fax_number: text(form, "fax_number") ?? "",
     },
@@ -54,7 +54,7 @@ export async function requestPartnership(
       offer_code: text(form, "offer_code"),
       type: choice(form, "type", sponsorshipTypes),
       message: text(form, "message"),
-      locale: isLocale(locale) ? locale : defaultLocale,
+      locale: toApiLocale(locale),
       consent: true,
       fax_number: text(form, "fax_number") ?? "",
     },
@@ -75,7 +75,7 @@ export async function bookEntry(
       full_name: text(form, "full_name") ?? "",
       email: text(form, "email") ?? "",
       quantity: Number(text(form, "quantity")),
-      locale: isLocale(locale) ? locale : defaultLocale,
+      locale: toApiLocale(locale),
       consent: true,
       fax_number: text(form, "fax_number") ?? "",
     },

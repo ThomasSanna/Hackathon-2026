@@ -4,6 +4,7 @@ from app.api.crud import build_router
 from app.api.resources import RESOURCES
 from app.api.routes import (
     admin,
+    announcements,
     assistant,
     auth,
     bookings,
@@ -44,6 +45,7 @@ api_router.include_router(fairs.router)
 api_router.include_router(volunteers.router)
 api_router.include_router(schedule.router)
 api_router.include_router(me.router)
+api_router.include_router(announcements.router)
 api_router.include_router(files.router)
 api_router.include_router(public_fairs.router)
 api_router.include_router(public_registrations.router)

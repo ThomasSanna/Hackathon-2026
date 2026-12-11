@@ -6,7 +6,7 @@ import { api } from "@/lib/api/client";
 import { type ActionState, errorState, success, toErrorState } from "@/lib/api/errors";
 import { memberRoles } from "@/lib/enums";
 import { choice, localizedText, text } from "@/lib/form-data";
-import { locales } from "@/lib/i18n/config";
+import { apiLocales } from "@/lib/i18n/config";
 import { authHeaders } from "@/lib/session";
 
 /** Invite by e-mail (sent by the API) or by phone: the link comes back to be passed on by SMS. */
@@ -29,7 +29,7 @@ export async function createInvitation(
       body: {
         email: email ?? null,
         phone: phone ?? null,
-        locale: choice(form, "locale", locales) ?? "fr",
+        locale: choice(form, "locale", apiLocales) ?? "fr",
         role: choice(form, "role", memberRoles) ?? "volunteer",
       },
     },

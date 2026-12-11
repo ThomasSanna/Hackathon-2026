@@ -21,6 +21,7 @@ export function useFormAction(
 ) {
   const [state, dispatch, pending] = useActionState(async (previous: ActionState, form: FormData) => {
     const next = await action(previous, form);
+    if (!next) return previous;
     if (next.status === "success" && announceOnSuccess) announce(announceOnSuccess);
     return next;
   }, idle);

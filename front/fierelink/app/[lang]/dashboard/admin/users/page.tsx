@@ -82,7 +82,7 @@ async function Users({ searchParams }: Props) {
               maxLength={100}
               defaultValue={search}
               aria-describedby="user-search-hint"
-              className="mt-2 min-h-12 w-full rounded-lg border-2 border-text-dark px-3 text-lg"
+              className="mt-2 min-h-[52px] w-full rounded-[12px] border border-[#D4C7B5] bg-bg-main px-4 text-lg text-text-dark focus:border-primary"
             />
           </div>
           <Button type="submit">{t.searchButton}</Button>

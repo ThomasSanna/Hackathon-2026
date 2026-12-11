@@ -65,16 +65,25 @@ export function clusterBadgeHtml(count: number, bg = "#5A3378"): string {
   );
 }
 
+/** Circular violet pennant pin + crisp white village pill label (matches mobile visitor mockup). */
 export function fairPillHtml(label: string, active: boolean): string {
-  const bg = active ? "#5A3378" : "#FFFFFF";
-  const fg = active ? "#FFFFFF" : "#5A3378";
-  const border = active ? "#D5B57B" : "#5A3378";
+  const ring = active ? "#D5B57B" : "#FFFFFF";
+  const ringW = active ? "3.5px" : "3px";
+  const scale = active ? "transform:scale(1.08);" : "";
+  const shadow = active
+    ? "0 6px 18px rgba(90,51,120,.45)"
+    : "0 4px 12px rgba(40,18,58,.28)";
   return (
-    `<div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9999px;` +
-    `background:${bg};color:${fg};border:2.5px solid ${border};font-weight:800;font-size:13px;` +
-    `white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.28);">` +
-    `<span style="width:10px;height:10px;border-radius:9999px;background:#D5B57B;display:inline-block;"></span>` +
-    `${escapeHtml(label)}</div>`
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:128px;${scale}transition:transform .15s ease;">` +
+    `<span style="width:46px;height:46px;border-radius:9999px;background:#5A3378;border:${ringW} solid ${ring};` +
+    `display:flex;align-items:center;justify-content:center;box-shadow:${shadow};color:#FFFFFF;">` +
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+    `<path d="M5 20V4M5 4h12l-3 4 3 4H5"/>` +
+    `</svg></span>` +
+    `<span style="max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;` +
+    `padding:2px 10px;border-radius:9999px;background:#FFFFFF;color:#000000;font-weight:800;font-size:12px;` +
+    `line-height:1.45;box-shadow:0 2px 8px rgba(40,18,58,.18);border:1px solid ${active ? "#D5B57B" : "#EADFD0"};">` +
+    `${escapeHtml(label)}</span></div>`
   );
 }
 

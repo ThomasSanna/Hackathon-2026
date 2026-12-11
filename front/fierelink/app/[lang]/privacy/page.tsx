@@ -20,11 +20,15 @@ export default async function PrivacyPage() {
   return (
     <>
       <PageTitle intro={privacy.intro}>{privacy.title}</PageTitle>
-      <div className="space-y-8">
+      <div className="grid gap-5 md:grid-cols-2">
         {sections.map(([id, title, body]) => (
-          <section key={id} aria-labelledby={id}>
+          <section
+            key={id}
+            aria-labelledby={id}
+            className="rounded-[20px] border border-track bg-bg-main p-6 shadow-[0_6px_20px_rgba(60,30,10,0.06)]"
+          >
             <SectionTitle id={id}>{title}</SectionTitle>
-            <p className="text-lg">{body}</p>
+            <p className="mt-2 text-base leading-relaxed text-text-body">{body}</p>
           </section>
         ))}
       </div>

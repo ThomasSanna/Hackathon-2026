@@ -12,9 +12,11 @@ export function PageTitle({
 }) {
   const Heading = level === 1 ? "h1" : "h2";
   return (
-    <div className="mb-8">
-      <Heading className="text-3xl font-bold text-text-dark sm:text-4xl">{children}</Heading>
-      {intro && <p className="mt-4 text-xl">{intro}</p>}
+    <div className="mb-8 border-b border-track pb-4">
+      <Heading className="disp text-3xl font-extrabold text-text-dark sm:text-4xl">
+        {children}
+      </Heading>
+      {intro && <p className="mt-2.5 text-lg text-text-body">{intro}</p>}
     </div>
   );
 }
@@ -23,7 +25,7 @@ export function PageTitle({
 export function SectionTitle({ id, level = 2, children }: { id: string; level?: 2 | 3; children: ReactNode }) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
-    <Heading id={id} className="mb-4 text-2xl font-bold text-text-dark">
+    <Heading id={id} className="disp mb-2 text-2xl font-extrabold text-text-dark">
       {children}
     </Heading>
   );

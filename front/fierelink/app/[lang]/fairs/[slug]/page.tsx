@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 
-import { FairDates } from "@/components/fair-card";
+import { FairHero } from "@/components/fair/fair-hero";
+import { FairPhotoGallery } from "@/components/fair/fair-photo-gallery";
+import { FairProgressSection } from "@/components/fair/fair-progress-section";
+import { FairQuickCards } from "@/components/fair/fair-quick-cards";
+import { FairVenueBanner } from "@/components/fair/fair-venue-banner";
 import { FairPracticalInfo } from "@/components/fair-practical-info";
 import { FairProgram } from "@/components/fair-program";
 import { PublicFairMap } from "@/components/map/public-fair-map";
-import { PageTitle, SectionTitle } from "@/components/page-title";
 import { ShareButtons } from "@/components/share-buttons";
-import { ButtonLink } from "@/components/ui/button";
 import { getPublicFair, getPublicFairs } from "@/lib/api/public";
 import type { Locale } from "@/lib/i18n/config";
 import { type Dictionary, getDictionary, getLocale } from "@/lib/i18n/dictionaries";
-import { fill, formatDate, formatMoney, localized } from "@/lib/i18n/format";
+import { fill, formatDate, localized } from "@/lib/i18n/format";
 import { PUBLIC_APP_URL } from "@/lib/public-url";
 
 type Props = PageProps<"/[lang]/fairs/[slug]">;
@@ -22,13 +25,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [fair, locale, dict] = await Promise.all([getPublicFair(slug), getLocale(), getDictionary()]);
   const title = localized(fair.name, locale);
   const description =
-    localized(fair.description, locale) || fill(dict.share.message, { name: title, dates: fairDates(fair, locale, dict) });
-  // The preview image comes from opengraph-image.tsx next to this page.
+    localized(fair.description, locale) ||
+    fill(dict.share.message, { name: title, dates: fairDates(fair, locale, dict) });
   return {
     title,
     description,
     alternates: { canonical: `/${locale}/fairs/${slug}` },
-    openGraph: { type: "website", title, description, url: `/${locale}/fairs/${slug}`, siteName: dict.meta.title },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: `/${locale}/fairs/${slug}`,
+      siteName: dict.meta.title,
+    },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -51,195 +60,242 @@ async function FairDetail({ params }: Props) {
   const base = `/${locale}/fairs/${slug}`;
   const partners = fair.partners.filter((partner) => partner.shown_on_website);
   const announcements = fair.announcements.filter((item) => item.audience === "public");
+  const hasMap = fair.zones.length > 0 || fair.sites.some((s) => s.latitude && s.longitude);
+  const hasPracticalDetails =
+    fair.zones.some((zone) => zone.type !== "stands") ||
+    fair.sites.some((s) => s.latitude && s.longitude);
 
   return (
-    <>
-      <PageTitle intro={localized(fair.description, locale) || undefined}>
-        {localized(fair.name, locale)}
-      </PageTitle>
-      {fair.has_cover_image && (
-        <Image
-          src={`/api/fairs/${slug}/cover`}
-          alt=""
-          width={1200}
-          height={600}
-          unoptimized
-          priority
-          className="mb-8 h-auto w-full rounded-xl"
-        />
-      )}
-      <p className="text-xl font-semibold text-text-dark">
-        <FairDates
-          start={fair.start_date}
-          end={fair.end_date}
-          locale={locale}
-          template={dict.common.dateRange}
-        />
-      </p>
-      <p className="text-lg">{fill(dict.home.organizedBy, { name: fair.organization_name })}</p>
+    <div data-fullbleed-hero="fair" className="min-h-screen bg-bg-surface pb-20 md:pb-0">
+      {/* 1. Full-bleed photographic hero with transparent header & 30 swaying bunting flags */}
+      <FairHero fair={fair} locale={locale} dict={dict} hasMap={hasMap} />
 
-      <section aria-labelledby="actions" className="mt-10">
-        <SectionTitle id="actions">{dict.fair.actions}</SectionTitle>
-        {!fair.registrations_open && <p className="mb-4 text-lg">{dict.fair.registrationsClosed}</p>}
-        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-          {fair.registrations_open && (
-            <ButtonLink href={`${base}/register`}>{dict.fair.register}</ButtonLink>
-          )}
-          {fair.status !== "archived" && (
-            <ButtonLink href={`${base}/partner`} variant="secondary">
-              {dict.fair.partner}
-            </ButtonLink>
-          )}
-          {fair.entry_fee !== null && fair.status !== "archived" && (
-            <ButtonLink href={`${base}/book`} variant="secondary">
-              {dict.fair.book}
-            </ButtonLink>
-          )}
-        </div>
-        {fair.entry_fee !== null && (
-          <p className="mt-4 text-lg">
-            {fill(dict.fair.entryFee, { amount: formatMoney(fair.entry_fee, locale) })}
-          </p>
-        )}
-      </section>
+      {/* Main editorial container (1280px, 40px desktop gutters — exact mockup width) */}
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+        {/* 2. Floating 4-card « En bref » summary strip */}
+        <FairQuickCards fair={fair} locale={locale} dict={dict} />
 
-      <section aria-labelledby="share" className="mt-10">
-        <SectionTitle id="share">{dict.share.title}</SectionTitle>
-        <p className="mb-4 text-lg">{dict.share.intro}</p>
-        <ShareButtons
-          url={`${PUBLIC_APP_URL}${base}`}
-          message={fill(dict.share.message, {
-            name: localized(fair.name, locale),
-            dates: fairDates(fair, locale, dict),
-          })}
-          t={dict.share}
-          newTab={dict.common.newTab}
-        />
-      </section>
+        {/* 3. « La foire se remplit » live progress bars */}
+        <FairProgressSection fair={fair} locale={locale} dict={dict} />
 
-      {fair.sites.length > 0 && (
-        <section aria-labelledby="places" className="mt-10">
-          <SectionTitle id="places">{dict.fair.places}</SectionTitle>
-          <ul className="space-y-2 text-lg">
-            {fair.sites.map((site) => (
-              <li key={site.id}>
-                <span className="font-semibold">{site.name}</span>
-                {site.address && ` · ${site.address}`}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {(fair.zones.some((zone) => zone.type !== "stands") || fair.sites.some((s) => s.latitude && s.longitude)) && (
-        <section aria-labelledby="practical" className="mt-10">
-          <SectionTitle id="practical">{dict.fair.practicalTitle}</SectionTitle>
-          <FairPracticalInfo
-            sites={fair.sites}
-            zones={fair.zones}
-            locale={locale}
-            dict={dict}
-            hasMap={fair.zones.length > 0 || fair.sites.some((s) => s.latitude && s.longitude)}
-          />
-        </section>
-      )}
-
-      {(fair.zones.length > 0 || fair.sites.some((s) => s.latitude && s.longitude)) && (
-        <section aria-labelledby="fair-map" className="mt-10">
-          <SectionTitle id="fair-map">{dict.fair.mapTitle}</SectionTitle>
-          <PublicFairMap
-            currentFairSlug={fair.slug}
-            allFairs={allFairs}
-            sites={fair.sites}
-            zones={fair.zones}
-            program={fair.program}
-            partners={fair.partners}
-            locale={locale}
-            dict={dict}
-          />
-        </section>
-      )}
-
-      {announcements.length > 0 && (
-        <section aria-labelledby="news" className="mt-10">
-          <SectionTitle id="news">{dict.fair.news}</SectionTitle>
-          <ul className="space-y-4">
-            {announcements.map((item) => (
-              <li key={item.id} className="rounded-xl border-2 border-secondary p-5">
-                <h3 className="text-xl font-bold text-text-dark">{localized(item.title, locale)}</h3>
-                <p className="mt-2 whitespace-pre-line text-lg">{localized(item.body, locale)}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="program" className="mt-10">
-        <SectionTitle id="program">{dict.fair.program}</SectionTitle>
+        {/* 4. « Au programme » interactive day switcher + 4-color festival cards */}
         <FairProgram events={fair.program} locale={locale} dict={dict} />
-      </section>
 
-      {partners.length > 0 && (
-        <section aria-labelledby="partners" className="mt-10">
-          <SectionTitle id="partners">{dict.fair.partners}</SectionTitle>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {partners.map((partner) => (
-              <li
-                key={partner.sponsorship_id}
-                className="flex flex-col items-center gap-2 rounded-xl border-2 border-secondary p-4 text-center"
+        {/* 5. « Un air de déjà-vu ? » 4-photo Corsican village fair gallery */}
+        <FairPhotoGallery dict={dict} />
+
+        {/* 6. Interactive OpenStreetMap Fair Plan */}
+        {hasMap && (
+          <section id="plan" aria-labelledby="fair-map" className="mt-[72px] space-y-5">
+            <h2
+              id="fair-map"
+              className="disp m-0 text-[36px] font-extrabold leading-[1.05] text-text-dark sm:text-[44px]"
+            >
+              {dict.fair.mapTitle}
+            </h2>
+            <div className="rounded-[22px] bg-bg-main p-5 shadow-[0_8px_24px_rgba(60,30,10,0.09)] sm:p-7">
+              <PublicFairMap
+                currentFairSlug={fair.slug}
+                allFairs={allFairs}
+                sites={fair.sites}
+                zones={fair.zones}
+                program={fair.program}
+                partners={fair.partners}
+                locale={locale}
+                dict={dict}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* 7. Announcements (when published) */}
+        {announcements.length > 0 && (
+          <section aria-labelledby="news" className="mt-[72px] space-y-5">
+            <h2
+              id="news"
+              className="disp m-0 text-[36px] font-extrabold leading-[1.05] text-text-dark sm:text-[44px]"
+            >
+              {dict.fair.news}
+            </h2>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {announcements.map((item) => (
+                <li
+                  key={item.id}
+                  className="lift rounded-[22px] bg-bg-main p-6 shadow-[0_8px_24px_rgba(60,30,10,0.08)]"
+                >
+                  <h3 className="m-0 text-[21px] font-bold text-text-dark">
+                    {localized(item.title, locale)}
+                  </h3>
+                  <p className="mt-2 whitespace-pre-line text-[17px] text-text-body">
+                    {localized(item.body, locale)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* 8. Local offers: sleep, eat, visit */}
+        {fair.local_offers.length > 0 && (
+          <section aria-labelledby="local" className="mt-[72px] space-y-5">
+            <h2
+              id="local"
+              className="disp m-0 text-[36px] font-extrabold leading-[1.05] text-text-dark sm:text-[44px]"
+            >
+              {dict.fair.localOffers}
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {fair.local_offers.map((offer) => (
+                <li
+                  key={offer.id}
+                  className="lift flex flex-col rounded-[22px] bg-bg-main p-6 shadow-[0_8px_24px_rgba(60,30,10,0.08)]"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h3 className="m-0 text-[20px] font-bold text-text-dark">{offer.name}</h3>
+                    <span className="rounded-full bg-violet-soft px-3 py-0.5 text-sm font-bold text-primary">
+                      {dict.enums.localOfferType[offer.type]}
+                    </span>
+                  </div>
+                  {offer.description && (
+                    <p className="mt-2 flex-1 whitespace-pre-line text-[16px] text-text-body">
+                      {localized(offer.description, locale)}
+                    </p>
+                  )}
+                  {offer.address && (
+                    <p className="mt-2 text-[15px] font-semibold text-text-body">{offer.address}</p>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-4">
+                    {offer.phone && (
+                      <a
+                        href={`tel:${offer.phone}`}
+                        className="inline-flex min-h-[44px] items-center font-bold text-primary underline"
+                      >
+                        {offer.phone}
+                      </a>
+                    )}
+                    {offer.url && (
+                      <a
+                        href={offer.url}
+                        className="inline-flex min-h-[44px] items-center font-bold text-primary underline"
+                        rel="noopener noreferrer"
+                      >
+                        {offer.url}
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* 9. Partners */}
+        {partners.length > 0 && (
+          <section aria-labelledby="partners" className="mt-[72px] space-y-5">
+            <h2
+              id="partners"
+              className="disp m-0 text-[36px] font-extrabold leading-[1.05] text-text-dark sm:text-[44px]"
+            >
+              {dict.fair.partners}
+            </h2>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {partners.map((partner) => (
+                <li
+                  key={partner.sponsorship_id}
+                  className="lift flex flex-col items-center justify-center gap-3 rounded-[22px] bg-bg-main p-6 text-center shadow-[0_8px_24px_rgba(60,30,10,0.08)]"
+                >
+                  {partner.has_logo && (
+                    <Image
+                      src={`/api/partners/${partner.sponsorship_id}/logo`}
+                      alt={fill(dict.fair.logoOf, { name: partner.company_name })}
+                      width={160}
+                      height={96}
+                      unoptimized
+                      className="h-20 w-auto object-contain"
+                    />
+                  )}
+                  <span className="text-[18px] font-bold text-text-dark">
+                    {partner.company_name}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* 10. « Venir à la foire » signature rounded purple practical card */}
+        <FairVenueBanner fair={fair} dict={dict} />
+
+        {/* 11. Detailed GPS directions & Share strip */}
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {hasPracticalDetails && (
+            <section
+              aria-labelledby="practical-details"
+              className="rounded-[22px] bg-bg-main p-6 shadow-[0_8px_24px_rgba(60,30,10,0.08)]"
+            >
+              <h2
+                id="practical-details"
+                className="disp m-0 text-[26px] font-extrabold text-text-dark"
               >
-                {partner.has_logo && (
-                  <Image
-                    src={`/api/partners/${partner.sponsorship_id}/logo`}
-                    alt={fill(dict.fair.logoOf, { name: partner.company_name })}
-                    width={160}
-                    height={96}
-                    unoptimized
-                    className="h-24 w-auto object-contain"
-                  />
-                )}
-                <span className="text-lg font-semibold">{partner.company_name}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                {dict.fair.places}
+              </h2>
+              <div className="mt-4">
+                <FairPracticalInfo
+                  sites={fair.sites}
+                  zones={fair.zones}
+                  locale={locale}
+                  dict={dict}
+                  hasMap={hasMap}
+                />
+              </div>
+            </section>
+          )}
 
-      {fair.local_offers.length > 0 && (
-        <section aria-labelledby="local" className="mt-10">
-          <SectionTitle id="local">{dict.fair.localOffers}</SectionTitle>
-          <ul className="space-y-4">
-            {fair.local_offers.map((offer) => (
-              <li key={offer.id} className="text-lg">
-                <span className="font-semibold">{offer.name}</span> ·{" "}
-                {dict.enums.localOfferType[offer.type]}
-                {offer.description && (
-                  <span className="block whitespace-pre-line">{localized(offer.description, locale)}</span>
-                )}
-                {offer.address &&<span className="block">{offer.address}</span>}
-                {offer.phone && (
-                  <a href={`tel:${offer.phone}`} className="block underline">
-                    {offer.phone}
-                  </a>
-                )}
-                {offer.url && (
-                  <a href={offer.url} className="block underline" rel="noopener noreferrer">
-                    {offer.url}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </>
+          <section
+            aria-labelledby="share"
+            className={`rounded-[22px] bg-bg-main p-6 shadow-[0_8px_24px_rgba(60,30,10,0.08)] ${
+              hasPracticalDetails ? "" : "lg:col-span-2"
+            }`}
+          >
+            <h2 id="share" className="disp m-0 text-[26px] font-extrabold text-text-dark">
+              {dict.share.title}
+            </h2>
+            <p className="mt-2 text-[17px] text-text-body">{dict.share.intro}</p>
+            <div className="mt-4">
+              <ShareButtons
+                url={`${PUBLIC_APP_URL}${base}`}
+                message={fill(dict.share.message, {
+                  name: localized(fair.name, locale),
+                  dates: fairDates(fair, locale, dict),
+                })}
+                t={dict.share}
+                newTab={dict.common.newTab}
+              />
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Exact mockup footer with Wikimedia Commons CC BY-SA photo credit + Privacy link */}
+      <footer className="mx-auto mt-14 max-w-[1280px] border-t border-track px-5 pb-7 pt-5 text-[15px] text-text-body sm:px-10 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="m-0 max-w-[78ch]">{dict.fair.photoCredits}</p>
+          <Link
+            href={`/${locale}/privacy`}
+            className="inline-flex min-h-[44px] items-center font-bold text-primary underline hover:text-primary-deep"
+          >
+            {dict.layout.privacy}
+          </Link>
+        </div>
+      </footer>
+    </div>
   );
 }
 
 export default async function FairPage(props: Props) {
   const dict = await getDictionary();
   return (
-    <Suspense fallback={<p className="text-lg">{dict.common.loading}</p>}>
+    <Suspense fallback={<p className="p-10 text-lg">{dict.common.loading}</p>}>
       <FairDetail {...props} />
     </Suspense>
   );

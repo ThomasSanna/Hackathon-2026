@@ -5,6 +5,7 @@ import { lang } from "next/root-params";
 
 import { type Locale, isLocale } from "./config";
 import co from "./messages/co.json";
+import en from "./messages/en.json";
 import fr from "./messages/fr.json";
 import it from "./messages/it.json";
 
@@ -13,7 +14,7 @@ export type Dictionary = typeof fr;
 type Translation<T> = { [K in keyof T]?: T[K] extends string ? string : Translation<T[K]> };
 
 // French is complete; the other languages fall back to it key by key.
-const translations: Record<Locale, Translation<Dictionary>> = { fr, it, co };
+const translations: Record<Locale, Translation<Dictionary>> = { fr, co, it, en };
 
 function withFallback<T extends object>(base: T, override: Translation<T> | undefined): T {
   if (override === undefined) return base;

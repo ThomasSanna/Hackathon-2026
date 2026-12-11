@@ -7,7 +7,7 @@ import { type ActionState, errorState, success, toErrorState } from "@/lib/api/e
 import { sendForm } from "@/lib/api/files";
 import { bookletFormats, sponsorshipStatuses, visualStatuses } from "@/lib/enums";
 import { checked, choice, decimal, file, localizedText, text } from "@/lib/form-data";
-import { toLocale } from "@/lib/i18n/config";
+import { toApiLocale } from "@/lib/i18n/config";
 import { receivedPayment } from "@/lib/payment-form";
 import { authHeaders } from "@/lib/session";
 
@@ -80,7 +80,7 @@ export async function sendQuote(
   const { data, error, response } = await api.POST("/api/v1/sponsorships/{sponsorship_id}/send-quote", {
     headers,
     params: { path: { sponsorship_id: sponsorshipId } },
-    body: { quote_amount: amount, locale: toLocale(locale) },
+    body: { quote_amount: amount, locale: toApiLocale(locale) },
   });
   if (!response.ok || !data) return toErrorState(response.status, error);
   refresh();

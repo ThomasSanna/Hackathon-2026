@@ -8,7 +8,7 @@ import { SelectField } from "@/components/ui/fields";
 import { Notice } from "@/components/ui/notice";
 import { buttonClass } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
-import { localeNames, locales, toLocale } from "@/lib/i18n/config";
+import { apiLocales, localeNames, toApiLocale } from "@/lib/i18n/config";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import { fill, localized } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
@@ -29,7 +29,8 @@ async function SurveyQrCode({ params, searchParams }: Props) {
   const t = dict.surveysAdmin;
   const { headers } = await requireUser(locale);
   // Visitors answer in the language of the printed code, whatever the organizer reads.
-  const language = typeof query.language === "string" ? toLocale(query.language) : locale;
+  const language =
+    typeof query.language === "string" ? toApiLocale(query.language) : toApiLocale(locale);
   const link = (channel: "qr_code" | "volunteer_tablet") =>
     api.GET("/api/v1/surveys/{survey_id}/public-link", {
       headers,
@@ -61,7 +62,7 @@ async function SurveyQrCode({ params, searchParams }: Props) {
           <SelectField
             name="language"
             label={t.qrLanguage}
-            options={locales.map((value) => ({ value, label: localeNames[value] }))}
+            options={apiLocales.map((value) => ({ value, label: localeNames[value] }))}
             defaultValue={language}
           />
         </div>

@@ -26,7 +26,7 @@ export function ErrorSummary({
       ref={box}
       tabIndex={-1}
       role="alert"
-      className="rounded-xl border-l-8 border-danger bg-danger-light p-5 text-lg text-text-dark"
+      className="rounded-xl border-2 border-danger bg-danger-light p-5 text-lg text-text-dark"
     >
       {fieldErrors.length > 0 ? (
         <>

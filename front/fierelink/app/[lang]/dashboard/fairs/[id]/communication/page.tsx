@@ -3,10 +3,12 @@ import { Suspense } from "react";
 
 import { AnnouncementsManager } from "@/components/dashboard/communication/announcements-manager";
 import { LocalOffersManager } from "@/components/dashboard/communication/local-offers-manager";
+import { UrgentVolunteerCall } from "@/components/dashboard/communication/urgent-volunteer-call";
 import { DashboardSection } from "@/components/dashboard/shell";
 import { api } from "@/lib/api/client";
 import { allPages } from "@/lib/api/pages";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
+import { localized } from "@/lib/i18n/format";
 import { expectData, requireUser } from "@/lib/session";
 
 import {
@@ -14,6 +16,7 @@ import {
   deleteLocalOffer,
   saveAnnouncement,
   saveLocalOffer,
+  sendUrgentVolunteerCall,
   setAnnouncementPublished,
 } from "./actions";
 
@@ -59,12 +62,24 @@ async function Communication({ params }: Props) {
     errors: dict.errors,
   };
 
+  const newestAnnouncements = [...announcements].reverse();
+
   return (
     <>
       <DashboardSection id="announcements" title={t.announcementsTitle} intro={t.announcementsIntro}>
+        <UrgentVolunteerCall
+          fairId={id}
+          announcements={newestAnnouncements.map((item) => ({
+            id: item.id,
+            title: localized(item.title, locale),
+            publishedAt: item.published_at ?? null,
+            audience: item.audience,
+          }))}
+          onSend={sendUrgentVolunteerCall.bind(null, id)}
+        />
         <AnnouncementsManager
           // Newest first: the list reads like a news feed.
-          announcements={[...announcements].reverse()}
+          announcements={newestAnnouncements}
           onSave={saveAnnouncement.bind(null, id)}
           onPublish={setAnnouncementPublished}
           onDelete={deleteAnnouncement}
